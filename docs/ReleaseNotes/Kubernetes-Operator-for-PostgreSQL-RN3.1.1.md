@@ -40,7 +40,7 @@ The Operator now recognizes both the old and the new wording. Pause and resume w
 
 ### New Features
 
-* [K8SPG-1283](https://perconadev.atlassian.net/browse/K8SPG-1283) - Added Percona Distribution for PostgreSQL 19 so you can run PostgreSQL 19 on Kubernetes. The Operator uses PostgreSQL 19 by default, and this release includes the PostgreSQL 19, PostGIS, pgBouncer, pgBackRest, and major-upgrade images.
+* [K8SPG-1283](https://perconadev.atlassian.net/browse/K8SPG-1283) - Added Percona Distribution for PostgreSQL 19 so you can run PostgreSQL 19 on Kubernetes. 
 
 ### Improvements
 
@@ -75,7 +75,7 @@ This Operator version is developed and tested with Percona Distribution for Post
 ### PostgreSQL Community
 
 * PostgreSQL 14.24, 15.19, 16.15, 17.11, 18.6, and 19 (tech preview) as the database.
-* pgBackRest 2.59.0 for backup and recovery
+* pgBackRest 2.59.1 for backup and recovery
 * pgBouncer 1.25.2 for connection pooling
 
 
@@ -102,7 +102,7 @@ This list only includes the platforms that the Percona Operators are specificall
 
 ## PostgreSQL Community images
 
-Community images are available on UBI 9 and UBI 8. PostgreSQL 19 is a tech preview and ships on UBI 9 only. pgBouncer and pgBackRest community images are compatible with both UBI 8 and 9. See [PostgreSQL community images](../images-community.md).
+Community images are available on UBI 9 and UBI 8. pgBouncer and pgBackRest community images are compatible with both UBI 8 and 9. See [PostgreSQL community images](../images-community.md).
 
 ## Percona certified images
 
@@ -118,17 +118,18 @@ PostgreSQL, PostGIS, and the upgrade images are built separately for each UBI ve
 
 | Image | Digest |
 | :------ | :------- |
-| percona/percona-postgresql-operator:3.1.0 (x86_64) | a15ac0f3fc4183e6f3096a2ae5802454846721ba92c4462c472fc5bc33151f52 |
-| percona/percona-postgresql-operator:3.1.0 (ARM64) | 29e063555a7ae437be1a04e369424eaa9ac4bcc7bd94ed20b94f952615f4980e |
-| percona/percona-pgbouncer:1.25.2-8 (x86_64) | 1cfc120aa41e2e3131962900248a0272b5e9176e839171d9894e21b2024ce2d6 |
-| percona/percona-pgbouncer:1.25.2-8 (ARM64) | cc2ce09fb5818e1cc61e6a56f631e9320d35cce965d182c0f2be5ce0c3fcc0c5 |
-| percona/percona-pgbackrest:2.59.1-2 (x86_64) | ed613bd66ac18c014674034d020a18705d5ae9bc3c5b95cd43d0861acda866a6 |
-| percona/percona-pgbackrest:2.59.1-2 (ARM64) | ac63cad70311b495db24a09e376eceeb29d9123477bd5ef5324ded96828c978b |
-| percona/fluentbit:5.1.1-1 (x86_64) | 332ac2386031925cef314367366abea5cb6ec1ac0bc601b824422753346bc5df |
-| percona/fluentbit:5.1.1-1 (ARM64) | 1d528ec4a8c9bab32762c83eb4e33458f2e48d9af94f0aa59bba0ce4e89904dd |
-| percona/pmm-client:3.9.1 (x86_64) | 6b4309035f1fc4c0dcb6b7374ac7a01526319374a071759282a21eb016f754bf |
-| percona/pmm-client:3.9.1 (ARM64) | ab419b7e10cd81fa44dd198e4a10c44dc056e87ea73fd836a66b6a2356bc4efc |
-| percona/pmm-server:3.9.1 (x86_64) | f7011cf6723aba28d06b09bd7f8a1e7e1c6ba84a80a45e62cbfec80f98f20e60 |
+| percona/percona-postgresql-operator:3.1.1 (x86_64) | 44a420ef076472c746fd4cbb9c029f7cb1c27f06574c327449190152a459dda8 |
+| percona/percona-postgresql-operator:3.1.1 (ARM64) | 6b42ce89105d964f6693ca21aca7befd460ce3ec00e95dfb2f0f3a4296523f72 |
+| percona/percona-pgbouncer:1.26.1-2 (x86_64) | b287badba4efcbbffdfe7ddefdee48f5e137e8b41c7592f974d9c0848dc4e499 |
+| percona/percona-pgbouncer:1.26.1-2 (ARM64) | 440cb20fc3c2c0db600546b3ca6d7c74a35fc8571d8ff0630959ad3977274683 |
+| percona/percona-pgbackrest:2.60.1-2 (x86_64) | d2df21807ebb6f878647491e056621575d930bec3b22b4340e32951db2a70940 |
+| percona/percona-pgbackrest:2.60.1-2 (ARM64) | da98bbca9167b1523832352cb8a4656b745f06493c0a96809912b82fc9ca7084 |
+| percona/fluentbit:5.1.4-2 (x86_64) | efbf283bd8922c66c5e05e638f1409ce2c8f2481f4ca099ec9e6fbf62c7d8136 |
+| percona/fluentbit:5.1.4-2 (ARM64) | 63e2c8ee4bf413f6aebc1a97940e165ccdee9dc71b0adb302c3b6807c98eb14a |
+| percona/pmm-client:3.11.0 (x86_64) | 39c7a93467cfbbd85603c788011acc09efdf18c2208824486f2aff0c00d63fd4 |
+| percona/pmm-client:3.11.0 (ARM64) | fe1097d4ad6966b31a3bf4c907cb583ca64fb24e25a7a5f32ae22b5382662c8c |
+| percona/pmm-server:3.11.0 (x86_64) | 7acf355d224bd41531e4b2bd5769caf64db9e24ee403d53d8a97f3ccfd5fcef6 |
+| percona/pmm-server:3.11.0 (ARM64) | 855278c3fc43118628926ad266de69cecaa36cce7a87afff857eb03278ff061b |
 
 ### Percona Distribution for PostgreSQL images by UBI
 
@@ -136,83 +137,95 @@ PostgreSQL, PostGIS, and the upgrade images are built separately for each UBI ve
 
     | Image | Digest |
     | :------ | :------- |
-    | percona/percona-distribution-postgresql-upgrade:18.6-17.11-16.15-15.19-14.24-3 (x86_64) | 313e077dbdd1db878a5cdd2e6633419bd8c5071d2ea387c6c6cae682d5864304 |
-    | percona/percona-distribution-postgresql-upgrade:18.6-17.11-16.15-15.19-14.24-3 (ARM64) | 4a063fc89f9c22dc23f4fa094a6e8f3e78bae96f83652aa8f3818be8ee10a5e2 |
-    | percona/percona-distribution-postgresql:18.6.1-3 (x86_64) | 91ffd3f3cef11ebbac6e18211869a736dd1c8a7aa733c7a8c951c976c4afcfa4 |
-    | percona/percona-distribution-postgresql:18.6.1-3 (ARM64) | 0e9598318eb9bd89ba6d423fb81ab9d94d37938b22203501d50b003fbd4197ae |
-    | percona/percona-distribution-postgresql:17.11.1-3 (x86_64) | e80b7d694e25e5bd46a571c30faf1e7db9d5ae477c547e99a7c321923079418b |
-    | percona/percona-distribution-postgresql:17.11.1-3 (ARM64) | 797482ccedb17b8f2bf1a873c125b6080f99d07e2d09850167f2fa19c498ae9b |
-    | percona/percona-distribution-postgresql:16.15-3 (x86_64) | c4746bb052182bde94f6b80b0f3d42029d0b0c78cba53f43ad5b19cf722d5f3e |
-    | percona/percona-distribution-postgresql:16.15-3 (ARM64) | cbc54ef5619bc4b1c4f7268cc2e64e6c288039ef02253b95f057e60bd98d4b80 |
-    | percona/percona-distribution-postgresql:15.19-3 (x86_64) | 41a5de1ba4889078b6813f141126e6c29325ae6b849c318cff7acb4cd4e3ab9a |
-    | percona/percona-distribution-postgresql:15.19-3 (ARM64) | 38c7d2fe9a8880179874e5577c6d9ac14875805000abfe2ee4dfccf4837f71b7 |
-    | percona/percona-distribution-postgresql:14.24-3 (x86_64) | 600a731a7b7ff4e9f22cee7486def38c9b2d9faa3a324896eedd4ed025db422a |
-    | percona/percona-distribution-postgresql:14.24-3 (ARM64) | edc65db23d1c183bfa1b1dcc6d7d9470a82251e97464e4daacfa417d82f2352b |
-    | percona/percona-distribution-postgresql-with-postgis:18.6.1-3 (x86_64) | 7ac2782afc11321cfd3fb5f5f393b1cf9cada727e32c404cd6f5285604e504e3 |
-    | percona/percona-distribution-postgresql-with-postgis:18.6.1-3 (ARM64) | 9c33db4aacb426d6573c03e29c68a48ee35883e5ea4623f48ce82717f54abb60 |
-    | percona/percona-distribution-postgresql-with-postgis:17.11.1-3 (x86_64) | 5d391ae90335aa472eccf1b7d72dd22e9331a7e1028e56beab5386f62d71a302 |
-    | percona/percona-distribution-postgresql-with-postgis:17.11.1-3 (ARM64) | 18508d2925aa138a9f89fd725be0446c99dce4e4fe914588d8c10a8d71443c88 |
-    | percona/percona-distribution-postgresql-with-postgis:16.15-3 (x86_64) | b35ddd1dfa7472622e3ad75d24635216a28c4797701aa71ac5b56431b4616f0f |
-    | percona/percona-distribution-postgresql-with-postgis:16.15-3 (ARM64) | baf204a4a74a458c7e4a39563c93ce6c25ba77343ec977b54e54dfc152b7351c |
-    | percona/percona-distribution-postgresql-with-postgis:15.19-3 (x86_64) | 6a8e070600f446c4e3d01a4bca38741dace31b7a9e17f830294f9bf2b8f58055 |
-    | percona/percona-distribution-postgresql-with-postgis:15.19-3 (ARM64) | c07a7a379c503ba5b5a4117bc1f8809dcdadd821bf3419fe361ca3f0e3349b63 |
-    | percona/percona-distribution-postgresql-with-postgis:14.24-3 (x86_64) | 4f4605c90b74d48e35df21c08ddff9985b9d3a733b52fd735524df8203c9ea43 |
-    | percona/percona-distribution-postgresql-with-postgis:14.24-3 (ARM64) | a5dee8ca9d8156abd2598e1996f9ae6bfd5770985b256d8c01b8b0c18b743910 |
+    | percona/percona-distribution-postgresql-upgrade:19.0-18.7-17.12-16.16-15.20-3 (x86_64) | 59da4236b0406fd5370cc500073005406763fbd5bf2237b16a421f6ab5696751 |
+    | percona/percona-distribution-postgresql-upgrade:19.0-18.7-17.12-16.16-15.20-3 (ARM64) | fdba7552fb2fe70577721ba292bb06aa400e8affd6406d83802501c262ab0fd7 |
+    | percona/percona-distribution-postgresql:19.0.1-2 (x86_64) | 887b5f5438333e18038dd567fca81cce78658d00f44337735033aa2e9b9fdc68 |
+    | percona/percona-distribution-postgresql:19.0.1-2 (ARM64) | 9c3fcf3200d53a25d53712942862750955e820dab668198623edebd87513d36f |
+    | percona/percona-distribution-postgresql:18.7.1-2 (x86_64) | 4a3b461dbf1d3971e1bb9b5ebf45eeb8cb59af5b1ce8c3f3a45a8ef1c474770a |
+    | percona/percona-distribution-postgresql:18.7.1-2 (ARM64) | c3285aa46f18d7ff36effc0ada84c498db2e922870fcd4c0accd5e234d66def7 |
+    | percona/percona-distribution-postgresql:17.12.1-2 (x86_64) | c40c0830440d1e730e3f56e0d04652c473c2517a5ac15b57ffbc70cd2a6df87e |
+    | percona/percona-distribution-postgresql:17.12.1-2 (ARM64) | 9b7d626aa8de835b5cfca10f72a197c6227b19a65d8497b976acdf46f37ba60d |
+    | percona/percona-distribution-postgresql:16.16-2 (x86_64) | 11e20945f58d6e0407f5321385f84996b724160aff2fac3c29ee9ff4d18f06af |
+    | percona/percona-distribution-postgresql:16.16-2 (ARM64) | e347306d88b98fa65ed7efcfa5fe9f47b9b4c0b81d445e95d76441708c2d4c1a |
+    | percona/percona-distribution-postgresql:15.20-2 (x86_64) | e86420a51306b42c4f696ef5dc8e221e9a588b02006f74613489c63cba43885c |
+    | percona/percona-distribution-postgresql:15.20-2 (ARM64) | 5ba900efdc326d431a564d3f49249031adafa67bb5b9b29098dbbc28d0b5b8e6 |
+    | percona/percona-distribution-postgresql:14.25-2 (x86_64) | 12e70d04d8c920caceba2c8fb52e8443e34a6f053de61292d8a46ae0a56409f8 |
+    | percona/percona-distribution-postgresql:14.25-2 (ARM64) | 2bd75fb835c092a19b175709ce3834b792da7ace2cc7b3c93f57e9c49bb266d9 |
+    | percona/percona-distribution-postgresql-with-postgis:19.0.1-2 (x86_64) | 39e9478847c69b4d5d2e333540ee34de742cb3fb0f5030cda42bd3a94046a1d4 |
+    | percona/percona-distribution-postgresql-with-postgis:19.0.1-2 (ARM64) | f06df4473179c273daab69be869b06ef762d3fca0068850056e7797c0dd0fedd |
+    | percona/percona-distribution-postgresql-with-postgis:18.7.1-2 (x86_64) | 6452ef405d44318df25e2385d0de07cf39f7392bcf1c2260035d9e1feea60bb7 |
+    | percona/percona-distribution-postgresql-with-postgis:18.7.1-2 (ARM64) | a0aac25ddfec25d9fd1b16818ec01403cb8170a2f647613eef6db013462bcecb |
+    | percona/percona-distribution-postgresql-with-postgis:17.12.1-2 (x86_64) | 96326f25f95dc53117c0b8f9299cffa8ba841e6f2a0e01538f64ae54a1a0177d |
+    | percona/percona-distribution-postgresql-with-postgis:17.12.1-2 (ARM64) | a74ac9a060db88edbe336e0a9a3129d8937cced22c9adf2a7dc504873128ecf0 |
+    | percona/percona-distribution-postgresql-with-postgis:16.16-2 (x86_64) | 14659b2fae771409b3b5aca3bc5e32b90950e2bfa298df1b25e352f84fb49691 |
+    | percona/percona-distribution-postgresql-with-postgis:16.16-2 (ARM64) | 88d98410bfefdde6e16dda74d0a2f966e9010afe7b8a2b08d077c1ea5d12cbfe |
+    | percona/percona-distribution-postgresql-with-postgis:15.20-2 (x86_64) | 770996dfe15471976bbb2380d8bd5cc1238ae5029b97b98e79abc96a29b6e0dd |
+    | percona/percona-distribution-postgresql-with-postgis:15.20-2 (ARM64) | 73e113339ab108b0abef8fe2db894a8a3511909413177125c77f6310a68efa18 |
+    | percona/percona-distribution-postgresql-with-postgis:14.25-2 (x86_64) | 0c2c5caec0618077111eab6dd058daa8d0ff86d9677aa9806db640d975118ef7 |
+    | percona/percona-distribution-postgresql-with-postgis:14.25-2 (ARM64) | d16faf58ae848bbcfe928f937f61b1fd7afd969473e3121afc07a2f07114c042 |
 
 === "UBI 8"
 
     | Image | Digest |
     | :------ | :------- |
-    | percona/percona-distribution-postgresql-upgrade:18.6-17.11-16.15-15.19-14.24-3-ubi8 (x86_64) | ac5f270495da920f3df0d989d661b9e3e5610f7a60460c006689af33aec660ef |
-    | percona/percona-distribution-postgresql-upgrade:18.6-17.11-16.15-15.19-14.24-3-ubi8 (ARM64) | bc34828429ff2ff30f24d1da3ff8628c5fc881827adf0c4267fa2dea88de04e3 |
-    | percona/percona-distribution-postgresql:18.6.1-3-ubi8 (x86_64) | 25bf72cf497b8208a4fe2ba032392f45a7da966cb9962c7ee30fc79bfed3ec4a |
-    | percona/percona-distribution-postgresql:18.6.1-3-ubi8 (ARM64) | ef4052027353da4637f080f19bb757b0b1925a640d1c816c123eb5b4faf14d2f |
-    | percona/percona-distribution-postgresql:17.11.1-3-ubi8 (x86_64) | 69c823155f3edacdd2a8f19a40bd3e253819b7a80a63f976a74dbffe00599979 |
-    | percona/percona-distribution-postgresql:17.11.1-3-ubi8 (ARM64) | 3c0291d71c0674c321284607fd497c94611159ad7f158ab229b24402f5290408 |
-    | percona/percona-distribution-postgresql:16.15-3-ubi8 (x86_64) | 5b9888f849a8ba36f6a066968933801df9a045fcf9a7538b9f6ce13963dea94e |
-    | percona/percona-distribution-postgresql:16.15-3-ubi8 (ARM64) | e2fc2562f4f1644e9eab17485d32e96e1ea8d09294fbed0746a744814b04a6e6 |
-    | percona/percona-distribution-postgresql:15.19-3-ubi8 (x86_64) | f0f564edc98ed6878e5bd6b8c5da8930b38c9319a7f80ea4a5064ec6e6131213 |
-    | percona/percona-distribution-postgresql:15.19-3-ubi8 (ARM64) | f8516acc6c247e4e5bfb7354e2fcde2ba68cabe3a35fdf932b7588bf01c7cf14 |
-    | percona/percona-distribution-postgresql:14.24-3-ubi8 (x86_64) | 858784721db2d235ecbf9a44ea6904aad28463f80a674ec2da656daffbf4de1f |
-    | percona/percona-distribution-postgresql:14.24-3-ubi8 (ARM64) | 9fb51063212b2eddddc0769ac27a8f9c3ccb6ae53a32c6afa8475771e0d6966e |
-    | percona/percona-distribution-postgresql-with-postgis:18.6.1-3-ubi8 (x86_64) | c7060d88bb4f2e15aa272b88fcb6b003f76ee11c3d69ab0fdc31554c393818ac |
-    | percona/percona-distribution-postgresql-with-postgis:18.6.1-3-ubi8 (ARM64) | 40dd3f1d4370a74ba1de1d3bd490af75c1687e753696176f9049ad35a76c364f |
-    | percona/percona-distribution-postgresql-with-postgis:17.11.1-3-ubi8 (x86_64) | 4ff16f0f8a61aa7edfeb0af53ee24bc97d75f477ccffba238d42313495271a71 |
-    | percona/percona-distribution-postgresql-with-postgis:17.11.1-3-ubi8 (ARM64) | f9806285af50c823a0f28ceb3adb912a070491d3a0af2871a2fe7a55afff7a58 |
-    | percona/percona-distribution-postgresql-with-postgis:16.15-3-ubi8 (x86_64) | e9f069174a741fdaea4decd9caeb1321e04737ac5c8c0d62dde37b7527dbeea1 |
-    | percona/percona-distribution-postgresql-with-postgis:16.15-3-ubi8 (ARM64) | 06f50b54389240ab3ef1371fd19804b6e94ad7fd051d22fd02ddb41ef8227cf7 |
-    | percona/percona-distribution-postgresql-with-postgis:15.19-3-ubi8 (x86_64) | e4fdc0e84f106f9df545c65978c4571d703319df7f34749a21f360126a34e632 |
-    | percona/percona-distribution-postgresql-with-postgis:15.19-3-ubi8 (ARM64) | 82cd6e53ab563c8c2c3c8dfe3a3194b053dba56027f87cc8700f665af616aa92 |
-    | percona/percona-distribution-postgresql-with-postgis:14.24-3-ubi8 (x86_64) | c00f6280b72cbd2492cb0923ec5876f0a0002f61d85cc808779ec5173ad7c1bc |
-    | percona/percona-distribution-postgresql-with-postgis:14.24-3-ubi8 (ARM64) | d26df1855f2913bea8dca3c69b52554c35c74df690ae1a46565a5f95da7a78f1 |
+    | percona/percona-distribution-postgresql-upgrade:19.0-18.7-17.12-16.16-15.20-3-ubi8 (x86_64) | 55d7d56c0e8f25cb6274af0894c616a38b2638a3389e87e3cb908dd29a80bfac |
+    | percona/percona-distribution-postgresql-upgrade:19.0-18.7-17.12-16.16-15.20-3-ubi8 (ARM64) | 7e01f4e4aacbe420ce8b5a770067fa30ddf5cea1159f8f7ad4e59c0a2d54e171 |
+    | percona/percona-distribution-postgresql:19.0.1-2-ubi8 (x86_64) | 7d3a62c39eec0ec2b6350262e56fc22074f0f66c098f1216f204c6f6d32ef6df |
+    | percona/percona-distribution-postgresql:19.0.1-2-ubi8 (ARM64) | 7b191e852fcebdd151f487c3893c064377dc8fb7aa9c3e514064b2b44d8ccebb |
+    | percona/percona-distribution-postgresql:18.7.1-2-ubi8 (x86_64) | 170b8c6d818ae17fd8df1314350cb1ee4c2ed44ab793b512d4235a523fade63b |
+    | percona/percona-distribution-postgresql:18.7.1-2-ubi8 (ARM64) | b4fef5747fcf331774728a5c93e2773d93e71426fedc5d02558beea359256aa6 |
+    | percona/percona-distribution-postgresql:17.12.1-2-ubi8 (x86_64) | da41d129405dbe1d7b8a85ffcd0d66646d37b62e090b4af5630708e1f7acf7da |
+    | percona/percona-distribution-postgresql:17.12.1-2-ubi8 (ARM64) | aecc207337e2290521de3f66a8e152c9f81fdb502f9043a3e7c70442101899f1 |
+    | percona/percona-distribution-postgresql:16.16-2-ubi8 (x86_64) | ba2227caf10313763c73a6b6a695763762dc6c24c91dad0ef2c1d51bd4849ae4 |
+    | percona/percona-distribution-postgresql:16.16-2-ubi8 (ARM64) | 1958d9d026c24d967669f310d35309425d4b02a28594a1a338878b3ae7d5023b |
+    | percona/percona-distribution-postgresql:15.20-2-ubi8 (x86_64) | 26a030411e140e42f4e4250caec0d9ff7be021a922095b57e88509d84eb4d043 |
+    | percona/percona-distribution-postgresql:15.20-2-ubi8 (ARM64) | 0b9eb21d5167e9f8a518d4b3037a4d4a7e43fd7a471b924cb0db09403f481daf |
+    | percona/percona-distribution-postgresql:14.25-2-ubi8 (x86_64) | 9f2f9d5196cbc6f89091db57031e2f2648efd16c423f8759b78c51fd9136f248 |
+    | percona/percona-distribution-postgresql:14.25-2-ubi8 (ARM64) | ff7c8093a7c10338ef0e1ceb67ba9cfe1eb7d9ca32997ad8762fc4dab962ed95 |
+    | percona/percona-distribution-postgresql-with-postgis:19.0.1-2-ubi8 (x86_64) | 24520a89b1ccb97f7f55cb1e97009f15cbcb7a2d8d1b7d81527c8ae796032e66 |
+    | percona/percona-distribution-postgresql-with-postgis:19.0.1-2-ubi8 (ARM64) | 5bf557a8b9fa15beb3b5a586350fe803b398c15208a801af6dbbc82769b6e56f |
+    | percona/percona-distribution-postgresql-with-postgis:18.7.1-2-ubi8 (x86_64) | a32005a16e11571f529e5acbe83900dbccdac5a179dc937bec9cfe9847d74027 |
+    | percona/percona-distribution-postgresql-with-postgis:18.7.1-2-ubi8 (ARM64) | 8086d7077911d35f0bd45c46e76924a6ac22af0720262bb94bad612812760740 |
+    | percona/percona-distribution-postgresql-with-postgis:17.12.1-2-ubi8 (x86_64) | d3c8e7c16d640c7f6204752fe68bd34a951feabe8efed9a1b96192eba5f21ee6 |
+    | percona/percona-distribution-postgresql-with-postgis:17.12.1-2-ubi8 (ARM64) | 48774f891e3f987c0dac2fdd8c0119adea2050caafe465bbffa34b50e425ff17 |
+    | percona/percona-distribution-postgresql-with-postgis:16.16-2-ubi8 (x86_64) | 1685653a1d61839431606da905925140a4962a6fdf377dfb7629c0f728b7e110 |
+    | percona/percona-distribution-postgresql-with-postgis:16.16-2-ubi8 (ARM64) | 6c63545f98032658cff1d4bd87f227a08d272dcd80585ac0c5f1cb3c1b07ea23 |
+    | percona/percona-distribution-postgresql-with-postgis:15.20-2-ubi8 (x86_64) | 6a59b3c7fa091e10e34e02c2b136b48d7215bf0c1a84e5bd68a3dc93918f3020 |
+    | percona/percona-distribution-postgresql-with-postgis:15.20-2-ubi8 (ARM64) | 7393a9d98644f7eb702443d81905632c8cb9da7057c880c462e999509c29d95d |
+    | percona/percona-distribution-postgresql-with-postgis:14.25-2-ubi8 (x86_64) | d2960c98f52a635ed9ada208961d73eb20e2f20a485935f2560a3c4e4e829c63 |
+    | percona/percona-distribution-postgresql-with-postgis:14.25-2-ubi8 (ARM64) | a14fccc9890a4a0a50a906b21ab22f0ca0ab3f2cd1601e265aeb06add9ac9e43 |
 
 === "UBI 10"
 
     | Image | Digest |
     | :------ | :------- |
-    | percona/percona-distribution-postgresql-upgrade:18.6-17.11-16.15-15.19-14.24-3-ubi10 (x86_64) | 32a26957c322d0568927aa4e4a950da87174d2fa1d39c4eaee67580a1511143a |
-    | percona/percona-distribution-postgresql-upgrade:18.6-17.11-16.15-15.19-14.24-3-ubi10 (ARM64) | 0e655d4d4cc98c66e0c2fcb0899af54f0a2713f8a5eae9d76d7141abf683a378 |
-    | percona/percona-distribution-postgresql:18.6.1-3-ubi10 (x86_64) | 9b3187302d32d66a0c9273c6fd28f586e0c56e10bc49180f00aa82b063df1108 |
-    | percona/percona-distribution-postgresql:18.6.1-3-ubi10 (ARM64) | 234554e2305ea171eddbf63d23cfa570e1de6a1800dbe141d7e73d356fd78572 |
-    | percona/percona-distribution-postgresql:17.11.1-3-ubi10 (x86_64) | 2d018b5428b96060cdfe226b267afec9600e84c644966cef42324dd0062ae928 |
-    | percona/percona-distribution-postgresql:17.11.1-3-ubi10 (ARM64) | 1cf5d1a02288a56bcb2b2e1fb594dfeb77dc8ec8b24755e7c3cd942fddc4c9de |
-    | percona/percona-distribution-postgresql:16.15-3-ubi10 (x86_64) | c9bab91d6bc0ceaa63ff098b034717fc50cd681fe2ddba725b3383f9be3eb72a |
-    | percona/percona-distribution-postgresql:16.15-3-ubi10 (ARM64) | 8de1292fe4849c8b785df3567e3a5cdc119225625e7a8b8bf5d6d663d4a6478b |
-    | percona/percona-distribution-postgresql:15.19-3-ubi10 (x86_64) | 6095a0f4431ad81392c17ab465514e208903cbf06a5fe6f3532e342dbd01a6d3 |
-    | percona/percona-distribution-postgresql:15.19-3-ubi10 (ARM64) | 3cd2647c6b3274612b04b6a560ea707dddfc968c591e24e173e17ed4338fa5da |
-    | percona/percona-distribution-postgresql:14.24-3-ubi10 (x86_64) | 25a6f697ab55a599e18f8953b46010b184ebf4c709e8c9141d566ccf4659b2d0 |
-    | percona/percona-distribution-postgresql:14.24-3-ubi10 (ARM64) | 7116fb94c01ec31ff0d67926a48da4b143f417eb4c4fecab45ed64e9bd5a2e2d |
-    | percona/percona-distribution-postgresql-with-postgis:18.6.1-3-ubi10 (x86_64) | ae0d50698dc94da1d9c892b93a58ae420910f01ddbe3c52199d063d4cd8d0aea |
-    | percona/percona-distribution-postgresql-with-postgis:18.6.1-3-ubi10 (ARM64) | d56c3d7629d49d9276ec8acd062caa40e0b46a6be8a9336a55fcc71b7576bc67 |
-    | percona/percona-distribution-postgresql-with-postgis:17.11.1-3-ubi10 (x86_64) | 7530a7b43be9d727d10036450e415094a66eb73923583da96644164e1d02b3d3 |
-    | percona/percona-distribution-postgresql-with-postgis:17.11.1-3-ubi10 (ARM64) | a3c91b4eb2c5e53122aeb020221ee015ed023a36f3c2e560c5fb9ccfbc2ede27 |
-    | percona/percona-distribution-postgresql-with-postgis:16.15-3-ubi10 (x86_64) | 54721d6cef5af7b3f89710e406913051ede817f1b1a44b4cf4b167d328ee288e |
-    | percona/percona-distribution-postgresql-with-postgis:16.15-3-ubi10 (ARM64) | c2d7769ee6dbfb89ccf94c754e465bcb6c77278d0ba2841a632ab004d856a1d7 |
-    | percona/percona-distribution-postgresql-with-postgis:15.19-3-ubi10 (x86_64) | 78354b4cd46255ffa8009ff432b3574616290d766a6abde5e5c8a576467c8c75 |
-    | percona/percona-distribution-postgresql-with-postgis:15.19-3-ubi10 (ARM64) | 59ebcafb1e3e1ae80ab0134495ea99a8124f63f896b04b3a86c5299f71d0a0b0 |
-    | percona/percona-distribution-postgresql-with-postgis:14.24-3-ubi10 (x86_64) | e40485ad24d1f50ee2967b28ce27e877c17101396c9910736d0d931c35a7f475 |
-    | percona/percona-distribution-postgresql-with-postgis:14.24-3-ubi10 (ARM64) | 7e4980cd2dfecf3acf84cd74e3b93e170a9a6fdbe32f2bf962c048e80ca3c052 |
-    | percona/fluentbit:5.1.1-1-ubi10 (x86_64) | 6deee2b13c03511605ecfb3fec1d5e5121aee63fa425c5bd4c9b51fe1a76ff7d |
-    | percona/fluentbit:5.1.1-1-ubi10 (ARM64) | 77dd38e8bee9ddadfe5e0813519415c780ab044b17832a7faa5e940d8e2b6017 |
+    | percona/percona-distribution-postgresql-upgrade:19.0-18.7-17.12-16.16-15.20-3-ubi10 (x86_64) | a30e4dc61bac6719e6f926d65fbdb37e06027b6a37a2f0d09d26dc3159eb6898 |
+    | percona/percona-distribution-postgresql-upgrade:19.0-18.7-17.12-16.16-15.20-3-ubi10 (ARM64) | abd126e41c890408d5dd56468e014a03a8667f155c854f5773e9399c65d15b6b |
+    | percona/percona-distribution-postgresql:19.0.1-2-ubi10 (x86_64) | a4a927d88adbafbeeee1bfae19ed1359504628b21d98ed05ed1011ca68cdbd5b |
+    | percona/percona-distribution-postgresql:19.0.1-2-ubi10 (ARM64) | dfc2bd97577bf7c68c4537e0eddc885f89ddbd191852704a907177ef05a433fe |
+    | percona/percona-distribution-postgresql:18.7.1-2-ubi10 (x86_64) | cc649ad4cf4afaab20702e7d360be745766432c9beb99854bd275aa8a47f0070 |
+    | percona/percona-distribution-postgresql:18.7.1-2-ubi10 (ARM64) | d0c2519e820522bd39eeddbbd9c15c113fca5d8aac0713722dea606de8a8157a |
+    | percona/percona-distribution-postgresql:17.12.1-2-ubi10 (x86_64) | b3a94b78b84e61ebd0616981767f793cc584e29b1e422b4d73d337c105cc1eb7 |
+    | percona/percona-distribution-postgresql:17.12.1-2-ubi10 (ARM64) | fde115316cfdfc3e5d8bbf5c10a7c0f8f6aa55f3de28c9b8872a267ce76d70a9 |
+    | percona/percona-distribution-postgresql:16.16-2-ubi10 (x86_64) | 57e4bcd39ca58c68eceb04cd08bd6f390e6e26dba495b2dec332054a6ba141f6 |
+    | percona/percona-distribution-postgresql:16.16-2-ubi10 (ARM64) | 29a67c4ef81b22105c58ca0a16ee2a4a610d7657451a75a0c82f8fd328c0b34e |
+    | percona/percona-distribution-postgresql:15.20-2-ubi10 (x86_64) | ed97637b75c2aa0bb37bdfc73e1c8272cd0e0f238aee5aa21ac42616eb859181 |
+    | percona/percona-distribution-postgresql:15.20-2-ubi10 (ARM64) | 30b8bae876fab2caa1be122b3c787168feb06d90ef1234c2d79a1cb00c07a86f |
+    | percona/percona-distribution-postgresql:14.25-2-ubi10 (x86_64) | be32fd7e2232906936e69723e5512a8955804b2b08a5a551526814a7b995b45b |
+    | percona/percona-distribution-postgresql:14.25-2-ubi10 (ARM64) | 6ac859b79827d6a19764a732c11625d0016f66253a73c9d4f3aee6a29da2ecfc |
+    | percona/percona-distribution-postgresql-with-postgis:19.0.1-2-ubi10 (x86_64) | 777336b2e76e360e0d2df5ef040a6e952bc4c1eeb732ad97a6f03ec59811d122 |
+    | percona/percona-distribution-postgresql-with-postgis:19.0.1-2-ubi10 (ARM64) | 1ea78c9d6febff794a767ea8708e0e1750177f2846bbe79574bc466319fb0bce |
+    | percona/percona-distribution-postgresql-with-postgis:18.7.1-2-ubi10 (x86_64) | 29e149c6253d7c37972e4c19b200faea64e6a349f6371e3dc1ae69b0a2d19da9 |
+    | percona/percona-distribution-postgresql-with-postgis:18.7.1-2-ubi10 (ARM64) | 17c9f03f3a0df1498256dd1ae19b91dcc9eb912e7c50bf687be42b5c7c3ccb1b |
+    | percona/percona-distribution-postgresql-with-postgis:17.12.1-2-ubi10 (x86_64) | 48de996ebd4b4f9eb799667460265a0a44f47ce500374153f4bf67aa67449b2c |
+    | percona/percona-distribution-postgresql-with-postgis:17.12.1-2-ubi10 (ARM64) | 0728a20ad7ffa5d601d0fb21311418f3d840e4aab8657dc66b2f41ad8b1a9f6d |
+    | percona/percona-distribution-postgresql-with-postgis:16.16-2-ubi10 (x86_64) | f9b98866e95b19eacf920e053a6f7b7c921049b9c8a700f601fae778d858b496 |
+    | percona/percona-distribution-postgresql-with-postgis:16.16-2-ubi10 (ARM64) | 86375794093588c4c7ba97efa6ac283bccd7af13c10ecdca8e6986b38a30afce |
+    | percona/percona-distribution-postgresql-with-postgis:15.20-2-ubi10 (x86_64) | 05f59cea77004930d8911cd349f7d14b661662dd10da941d420b4f6a462704a9 |
+    | percona/percona-distribution-postgresql-with-postgis:15.20-2-ubi10 (ARM64) | 45d22509a769d8c24cb3dcd03b5c84186901387d2afd9ecec8b9aa5147f9320d |
+    | percona/percona-distribution-postgresql-with-postgis:14.25-2-ubi10 (x86_64) | e2e2ed24e7dac8b321f468b7eeb81a8e5000e3322098e53eff78646523ba3634 |
+    | percona/percona-distribution-postgresql-with-postgis:14.25-2-ubi10 (ARM64) | 4440af416d5575773fdb788e790f82a98b6c923e54340d3218397106d526adcb |
+    | percona/fluentbit:5.1.4-2-ubi10 (x86_64) | b47868d05d0f888f7f1c66629e9be0018692f9dd471aacdaddd341930c830ad6 |
+    | percona/fluentbit:5.1.4-2-ubi10 (ARM64) | 624073bce9ee7990ef19bb7f2a88acb5b1dbf9888a5822b97fe05ec7e3be452f |
 
 --8<-- [end:images]
