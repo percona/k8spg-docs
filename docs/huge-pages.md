@@ -38,6 +38,10 @@ Kubernetes treats huge pages differently from CPU and memory:
 
 When you request huge pages for an instance set, the Operator sets the PostgreSQL parameter `huge_pages` to `try` for the whole cluster and mounts a huge pages volume into the database container.
 
+!!! warning "Request huge pages in every instance set"
+
+    If your cluster has several instance sets, request the same huge pages in all of them. The Operator adds the huge pages volume to the Pods of every instance set, so the Pods of a set without a huge pages request stay in the `Init` state. See [Pods without huge pages stay in the Init state](#pods-without-huge-pages-stay-in-the-init-state).
+
 PostgreSQL requests its whole shared memory segment in one piece at startup. What happens depends on your huge pages request and on the `huge_pages` parameter:
 
 | Situation | Result |
@@ -308,7 +312,7 @@ On PostgreSQL 14, which doesn't report the size, [estimate the size](#estimate-w
     Kubernetes sets the request to the same value if you specify only the limit. Follow these rules:
 
     * Keep a `cpu` or `memory` limit together with the huge pages limit. Kubernetes rejects a huge pages limit without one of them, and the Operator reports the error only in its log.
-    * If the cluster has several instance sets, request huge pages for every set. As soon as one set requests huge pages, the Operator mounts a huge pages volume into the Pods of all instance sets, and the Pods of a set without a huge pages limit can't start.
+    * If the cluster has several instance sets, add the same huge pages request and limit to each of them. Otherwise the Pods of a set without huge pages don't start. See [Request huge pages in every instance set](#how-huge-pages-work-with-percona-operator-for-postgresql).
     * For 1 GiB pages, use the `hugepages-1Gi` key. If that isn't the node's default size, see [What else affects the result](#what-else-affects-the-result).
 
     If you [dedicated the nodes to PostgreSQL](#optional-dedicate-the-nodes-to-postgresql), add the toleration and node affinity to the same instance set:
@@ -474,7 +478,7 @@ If you can't run a temporary cluster, [estimate the size](#estimate-without-a-ru
     Follow these rules:
 
     * Keep a `cpu` or `memory` limit together with the huge pages limit. Kubernetes rejects a huge pages limit without one of them, and the Operator reports the error only in its log.
-    * If the cluster has several instance sets, request huge pages for every set. The Pods of a set without a huge pages limit can't start.
+    * If the cluster has several instance sets, add the same huge pages request and limit to each of them. Otherwise the Pods of a set without huge pages don't start. See [Request huge pages in every instance set](#how-huge-pages-work-with-percona-operator-for-postgresql).
     * For 1 GiB pages, use the `hugepages-1Gi` key. If that isn't the node's default size, see [What else affects the result](#what-else-affects-the-result).
 
     If you [dedicated the nodes to PostgreSQL](#optional-dedicate-the-nodes-to-postgresql), add the toleration and node affinity to the same instance set:
@@ -705,6 +709,22 @@ The request is `hugepages-2Mi: 8530Mi`. For this configuration, PostgreSQL 17.5 
 
     The Operator doesn't replace a Pod that never started, so the Pod keeps the old request until you delete it.
 
+### Pods without huge pages stay in the Init state
+
+**Symptom:** The Pods of one instance set stay in the `Init` state, for example `Init:0/4`. `kubectl describe pod <pod-name> -n <namespace>` shows a `FailedMount` event such as `MountVolume.SetUp failed for volume "hugepage-2mi" : medium HugePages-2Mi: hugePages storage requested, but there is no resource request for huge pages`.
+
+**Cause:** Another instance set in the cluster requests huge pages, and this one doesn't. The Operator adds the huge pages volume to the Pods of every instance set, but Kubernetes mounts it only into a Pod that requests huge pages.
+
+**Fix:**
+
+1. Add the same huge pages request and limit to every instance set in the Custom Resource, and lower the `memory` request and limit of each set as described in step 5 of [Enable huge pages on a running cluster](#enable-huge-pages-on-a-running-cluster). Or remove huge pages from all instance sets, as described in [Stop using huge pages](#stop-using-huge-pages).
+2. Apply the Custom Resource.
+3. If a Pod stays in the `Init` state after the change, delete it so that it's recreated with the new resources:
+
+    ```bash
+    kubectl delete pod <pod-name> -n <namespace>
+    ```
+
 ### PostgreSQL runs without huge pages and the Pod runs out of memory
 
 **Symptom:** `SHOW huge_pages_status;` returns `off`, or the database container restarts with the `OOMKilled` reason.
@@ -740,7 +760,7 @@ For other issues, see [Initial troubleshooting](debug.md).
 
 ## Stop using huge pages
 
-To stop using huge pages, remove the `hugepages-2Mi` or `hugepages-1Gi` keys from `spec.instances.resources.limits` for every instance set. Remove the matching keys from `spec.instances.resources.requests` if you set them explicitly, then apply the Custom Resource. If you set `huge_pages` to `on`, remove that parameter too.
+To stop using huge pages, remove the `hugepages-2Mi` or `hugepages-1Gi` keys from `spec.instances.resources.limits` for every instance set at once. If one set keeps huge pages, the Pods of the other sets stay in the `Init` state. See [Pods without huge pages stay in the Init state](#pods-without-huge-pages-stay-in-the-init-state). Remove the matching keys from `spec.instances.resources.requests` if you set them explicitly, then apply the Custom Resource. If you set `huge_pages` to `on`, remove that parameter too.
 
 Before you apply the change, increase the `memory` limit by the huge pages you remove, so it covers `shared_buffers` and the rest of shared memory. Without huge pages, shared memory counts against the memory limit.
 
