@@ -25,7 +25,7 @@ Read more about PostgreSQL 19 in:
 * [What's left in Postgres 19 :octicons-link-external-16:](https://percona.community/blog/2026/11/20/whats-left-in-postgres-19/)
 * [PostgreSQL 19.0 release notes :octicons-link-external-16:](https://www.postgresql.org/docs/release/19.0/)
 
-### Pausing and resuming PgBouncer now works with PgBouncer 1.26
+### Improved PgBouncer compatibility for pause and resume operations
 
 Percona Operator for PostgreSQL can pause and resume PgBouncer during some operations. When it does, it sends PgBouncer the `PAUSE` and `RESUME` commands. Whether the pooler is already paused or isn't paused, the Operator recognizes PgBouncer's reply and treats the command as already done instead of failing.
 
@@ -93,8 +93,8 @@ Our release process includes targeted testing and validation on major cloud prov
 * [Amazon Elastic Kubernetes Service (EKS) :octicons-link-external-16:](https://aws.amazon.com) 1.34 - 1.37
 * [Azure Kubernetes Service (AKS) :octicons-link-external-16:](https://azure.microsoft.com/en-us/services/kubernetes-service/) 1.34 - 1.36
 * [OpenShift :octicons-link-external-16:](https://www.redhat.com/en/technologies/cloud-computing/openshift) 4.19 - 4.22
-* [Minikube :octicons-link-external-16:](https://github.com/kubernetes/minikube) 1.39.0 with Kubernetes v1.37.0
-* [Rancher :octicons-link-external-16:](https://rancher.com/docs/rke2/latest/en/) with Rancher Kubernetes Engine (RKE2) - 1.34 - 1.36
+* [Minikube :octicons-link-external-16:](https://github.com/kubernetes/minikube) 1.39.0 with Kubernetes v1.35.1
+* [Rancher :octicons-link-external-16:](https://rancher.com/docs/rke2/latest/en/) 2.15.3 with Rancher Kubernetes Engine (RKE2) - 1.34 - 1.36
 
 --8<-- [end:platforms]
 
