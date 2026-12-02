@@ -4,7 +4,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation">
+        <meta name="description" content="Normally, memory is managed in 4 KiB chunks, also called “pages”. When your PostgreSQL workload grows, the CPU has to juggle a lot of these small pages.">
       
       
         <meta name="author" content="Percona LLC">
@@ -147,7 +147,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#using-huge-pages-with-percona-operator-for-postgresql" class="md-skip">
+        <a href="#use-huge-pages-with-percona-operator-for-postgresql" class="md-skip">
           Skip to content
         </a>
       
@@ -3712,10 +3712,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#why-to-use-huge-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Why to use huge pages
       
     </span>
   </a>
@@ -3723,10 +3723,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-to-use-huge-pages-in-postgresql" class="md-nav__link">
+  <a href="#how-huge-pages-work-with-percona-operator-for-postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why to use huge pages in PostgreSQL
+        How huge pages work with Percona Operator for PostgreSQL
       
     </span>
   </a>
@@ -3734,22 +3734,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configure-huge-pages-for-percona-operator-for-postgresql" class="md-nav__link">
+  <a href="#before-you-start-prepare-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configure huge pages for Percona Operator for PostgreSQL
+        Before you start: prepare the nodes
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Configure huge pages for Percona Operator for PostgreSQL">
+    <nav class="md-nav" aria-label="Before you start: prepare the nodes">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#enable-huge-pages-in-your-kubernetes-environment" class="md-nav__link">
+  <a href="#check-that-nodes-expose-huge-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable huge pages in your Kubernetes environment
+        Check that nodes expose huge pages
       
     </span>
   </a>
@@ -3757,10 +3757,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#request-huge-pages-in-your-cluster-custom-resource" class="md-nav__link">
+  <a href="#disable-transparent-huge-pages-on-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Request huge pages in your cluster Custom Resource
+        Disable Transparent Huge Pages on the nodes
       
     </span>
   </a>
@@ -3768,10 +3768,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#verify-huge-pages-are-reserved" class="md-nav__link">
+  <a href="#optional-dedicate-the-nodes-to-postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify huge pages are reserved
+        Optional: dedicate the nodes to PostgreSQL
       
     </span>
   </a>
@@ -3784,10 +3784,204 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-note-on-default-behavior" class="md-nav__link">
+  <a href="#enable-huge-pages-on-a-running-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A note on default behavior
+        Enable huge pages on a running cluster
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-a-new-cluster-with-huge-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy a new cluster with huge pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-that-postgresql-uses-huge-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify that PostgreSQL uses huge pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-between-try-and-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose between try and on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#huge-pages-sizing-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Huge pages sizing reference
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Huge pages sizing reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parameters-that-affect-the-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters that affect the size
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-else-affects-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What else affects the result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#estimate-without-a-running-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estimate without a running database
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Estimate without a running database">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-postgresql-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: PostgreSQL 17
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pods-stay-in-the-pending-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pods stay in the Pending state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pods-without-huge-pages-stay-in-the-init-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pods without huge pages stay in the Init state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-runs-without-huge-pages-and-the-pod-runs-out-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL runs without huge pages and the Pod runs out of memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-doesnt-start-with-huge_pages-set-to-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL doesn’t start with huge_pages set to on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-fails-with-a-bus-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL fails with a bus error
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop-using-huge-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop using huge pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -6885,10 +7079,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#why-to-use-huge-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Why to use huge pages
       
     </span>
   </a>
@@ -6896,10 +7090,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-to-use-huge-pages-in-postgresql" class="md-nav__link">
+  <a href="#how-huge-pages-work-with-percona-operator-for-postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why to use huge pages in PostgreSQL
+        How huge pages work with Percona Operator for PostgreSQL
       
     </span>
   </a>
@@ -6907,22 +7101,22 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#configure-huge-pages-for-percona-operator-for-postgresql" class="md-nav__link">
+  <a href="#before-you-start-prepare-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configure huge pages for Percona Operator for PostgreSQL
+        Before you start: prepare the nodes
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Configure huge pages for Percona Operator for PostgreSQL">
+    <nav class="md-nav" aria-label="Before you start: prepare the nodes">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#enable-huge-pages-in-your-kubernetes-environment" class="md-nav__link">
+  <a href="#check-that-nodes-expose-huge-pages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable huge pages in your Kubernetes environment
+        Check that nodes expose huge pages
       
     </span>
   </a>
@@ -6930,10 +7124,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
         
           <li class="md-nav__item">
-  <a href="#request-huge-pages-in-your-cluster-custom-resource" class="md-nav__link">
+  <a href="#disable-transparent-huge-pages-on-the-nodes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Request huge pages in your cluster Custom Resource
+        Disable Transparent Huge Pages on the nodes
       
     </span>
   </a>
@@ -6941,10 +7135,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
         
           <li class="md-nav__item">
-  <a href="#verify-huge-pages-are-reserved" class="md-nav__link">
+  <a href="#optional-dedicate-the-nodes-to-postgresql" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verify huge pages are reserved
+        Optional: dedicate the nodes to PostgreSQL
       
     </span>
   </a>
@@ -6957,10 +7151,204 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-note-on-default-behavior" class="md-nav__link">
+  <a href="#enable-huge-pages-on-a-running-cluster" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A note on default behavior
+        Enable huge pages on a running cluster
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-a-new-cluster-with-huge-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy a new cluster with huge pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verify-that-postgresql-uses-huge-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify that PostgreSQL uses huge pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-between-try-and-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose between try and on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#huge-pages-sizing-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Huge pages sizing reference
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Huge pages sizing reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parameters-that-affect-the-size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters that affect the size
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-else-affects-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What else affects the result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#estimate-without-a-running-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estimate without a running database
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Estimate without a running database">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#example-postgresql-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: PostgreSQL 17
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pods-stay-in-the-pending-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pods stay in the Pending state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pods-without-huge-pages-stay-in-the-init-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pods without huge pages stay in the Init state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-runs-without-huge-pages-and-the-pod-runs-out-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL runs without huge pages and the Pod runs out of memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-doesnt-start-with-huge_pages-set-to-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL doesn’t start with huge_pages set to on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#postgresql-fails-with-a-bus-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL fails with a bus error
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop-using-huge-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop using huge pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -7000,84 +7388,918 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
   
 
 
-<h1 id="using-huge-pages-with-percona-operator-for-postgresql">Using huge pages with Percona Operator for PostgreSQL<a data-markdown-ignore class="headerlink" href="#using-huge-pages-with-percona-operator-for-postgresql" title="Permanent link">¶</a></h1>
-<h2 id="overview">Overview<a data-markdown-ignore class="headerlink" href="#overview" title="Permanent link">¶</a></h2>
-<p>Huge Pages (also called large or super pages) are bigger memory blocks that help reduce CPU overhead. Normally, memory is managed in 4kB chunks, also called “pages”, but when your PostgreSQL workload grows, the CPU has to juggle a lot of these small pages. By switching to larger pages like 2MiB or 1GiB, you reduce the number of pages the CPU needs to track, which can improve efficiency and performance.</p>
-<p>For PostgreSQL clusters managed by Percona Operator for PostgreSQL, enabling huge pages is a recommended optimization, especially for memory-intensive workloads.</p>
-<h2 id="why-to-use-huge-pages-in-postgresql">Why to use huge pages in PostgreSQL<a data-markdown-ignore class="headerlink" href="#why-to-use-huge-pages-in-postgresql" title="Permanent link">¶</a></h2>
-<p>PostgreSQL uses shared memory extensively for:</p>
+<h1 id="use-huge-pages-with-percona-operator-for-postgresql">Use huge pages with Percona Operator for PostgreSQL<a data-markdown-ignore class="headerlink" href="#use-huge-pages-with-percona-operator-for-postgresql" title="Permanent link">¶</a></h1>
+<p>Normally, memory is managed in 4 KiB chunks, also called “pages”. When your PostgreSQL workload grows, the CPU has to juggle a lot of these small pages.</p>
+<p>Huge pages are memory pages of 2 MiB or 1 GiB instead of the default 4 KiB. PostgreSQL can place its main shared memory segment in huge pages, which makes memory use more predictable and reduces CPU overhead on large instances.</p>
+<p>This page explains why huge pages matter for PostgreSQL, how to calculate how many of them your cluster needs and how to request them for PostgreSQL managed by the Operator. Use huge pages when you plan a production cluster with a large <code>shared_buffers</code> value or many connections.</p>
+<p>The page gives two complete procedures:</p>
 <ul>
-<li>Shared buffer pool</li>
-<li>WAL buffers</li>
-<li>Dynamic shared memory segments</li>
+<li><a href="#enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster</a>, if your cluster already runs without huge pages</li>
+<li><a href="#deploy-a-new-cluster-with-huge-pages">Deploy a new cluster with huge pages</a>, if you are creating the cluster</li>
 </ul>
-<p>When huge pages are enabled:</p>
+<p>Both procedures start after you <a href="#before-you-start-prepare-the-nodes">prepare the nodes</a>.</p>
+<h2 id="why-to-use-huge-pages">Why to use huge pages<a data-markdown-ignore class="headerlink" href="#why-to-use-huge-pages" title="Permanent link">¶</a></h2>
+<p>PostgreSQL keeps its data cache, <code>shared_buffers</code>, in one shared memory segment that every PostgreSQL process maps. Huge pages help in these ways:</p>
 <ul>
-<li>PostgreSQL can access memory more efficiently.</li>
-<li>The system spends less time managing memory.</li>
-<li>Performance improves, especially under heavy load.</li>
+<li><strong>Lower memory overhead per connection.</strong> Each process keeps its own page table for the shared segment. With 4 KiB pages, an 8 GiB segment needs about 2 million entries per process, and with hundreds of connections the page tables alone can take gigabytes. With 2 MiB pages, the same segment needs 4096 entries.</li>
+<li><strong>Predictable memory.</strong> The kernel reserves huge pages in advance and never swaps them out.</li>
+<li><strong>Less CPU time on address translation.</strong> Fewer pages mean fewer misses in the CPU’s translation cache. The gain depends on the workload and the hardware.</li>
 </ul>
-<h2 id="configure-huge-pages-for-percona-operator-for-postgresql">Configure huge pages for Percona Operator for PostgreSQL<a data-markdown-ignore class="headerlink" href="#configure-huge-pages-for-percona-operator-for-postgresql" title="Permanent link">¶</a></h2>
-<h3 id="enable-huge-pages-in-your-kubernetes-environment">Enable huge pages in your Kubernetes environment<a data-markdown-ignore class="headerlink" href="#enable-huge-pages-in-your-kubernetes-environment" title="Permanent link">¶</a></h3>
-<p>Before configuring your cluster, make sure huge pages are enabled and available on the Kubernetes nodes. This setup is done outside the Operator and depends on your Kubernetes environment, whether you use a cloud-based Kubernetes like GKE, EKS, etc or use a bare-metal one.</p>
-<p>Consult the Kubernetes environment’s official documentation for how to enable huge pages there. </p>
-<p>For the further setup, you need to keep in mind the following:</p>
+<p>Huge pages cover only the main shared memory segment. Memory that each connection uses for queries, such as <code>work_mem</code>, stays in regular pages. Huge pages don’t protect a Pod from being stopped for running out of memory.</p>
+<h2 id="how-huge-pages-work-with-percona-operator-for-postgresql">How huge pages work with Percona Operator for PostgreSQL<a data-markdown-ignore class="headerlink" href="#how-huge-pages-work-with-percona-operator-for-postgresql" title="Permanent link">¶</a></h2>
+<p>Huge pages need preparation on three levels:</p>
+<ol>
+<li>The Linux worker nodes reserve a pool of huge pages.</li>
+<li>Kubernetes exposes the pool as schedulable resources named <code>hugepages-2Mi</code> or <code>hugepages-1Gi</code>.</li>
+<li>The Custom Resource requests huge pages for each PostgreSQL instance.</li>
+</ol>
+<p>Kubernetes treats huge pages differently from CPU and memory:</p>
 <ul>
-<li>What page sizes are available (e.g., 2MiB vs 1GiB)</li>
-<li>How many pages are preallocated</li>
-<li>Will other workloads compete for these pages</li>
-<li>Do all nodes that will run PostgreSQL pods have huge pages available </li>
-<li>When adding more nodes to your cluster, will they have huge pages available</li>
+<li><strong>No overcommit.</strong> The <code>request</code> must equal the <code>limit</code>, and the scheduler places a Pod only on a node that has enough free huge pages. If no node has enough, the Pod stays <code>Pending</code>.</li>
+<li><strong>Counted separately from memory.</strong> A Pod with <code>memory: 4Gi</code> and <code>hugepages-2Mi: 8530Mi</code> gets 4 GiB of regular memory plus 8530 MiB of huge pages.</li>
 </ul>
-<h3 id="request-huge-pages-in-your-cluster-custom-resource">Request huge pages in your cluster Custom Resource<a data-markdown-ignore class="headerlink" href="#request-huge-pages-in-your-cluster-custom-resource" title="Permanent link">¶</a></h3>
-<p>Once your Kubernetes nodes are ready, you can configure your PostgreSQL cluster to use huge pages.</p>
+<p>When you request huge pages for an instance set, the Operator sets the PostgreSQL parameter <code>huge_pages</code> to <code>try</code> for the whole cluster and mounts a huge pages volume into the database container.</p>
+<div class="admonition warning">
+<p class="admonition-title">Request huge pages in every instance set</p>
+<p>If your cluster has several instance sets, request the same huge pages in all of them. The Operator adds the huge pages volume to the Pods of every instance set, so the Pods of a set without a huge pages request stay in the <code>Init</code> state. See <a href="#pods-without-huge-pages-stay-in-the-init-state">Pods without huge pages stay in the Init state</a>.</p>
+</div>
+<p>PostgreSQL requests its whole shared memory segment in one piece at startup. What happens depends on your huge pages request and on the <code>huge_pages</code> parameter:</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No node has enough free huge pages for the Pod’s request</td>
+<td>The Pod stays <code>Pending</code>. See <a href="#pods-stay-in-the-pending-state">Pods stay in the Pending state</a></td>
+</tr>
+<tr>
+<td>The Pod’s request fits the free huge pages on a node and covers the shared memory segment</td>
+<td>PostgreSQL places the shared memory in huge pages, and <code>huge_pages_status</code> shows <code>on</code></td>
+</tr>
+<tr>
+<td>The Pod’s request fits the free huge pages on a node but is smaller than the shared memory segment, and <code>huge_pages</code> is <code>try</code>, the Operator default</td>
+<td>PostgreSQL places the whole segment in regular memory and starts without a warning. The segment counts against the memory limit. If you sized that limit on the assumption that shared memory lives in huge pages, Kubernetes stops the database container with the <code>OOMKilled</code> reason when the data cache fills up</td>
+</tr>
+<tr>
+<td>The Pod’s request fits the free huge pages on a node but is smaller than the shared memory segment, and <code>huge_pages</code> is <code>"on"</code></td>
+<td>PostgreSQL doesn’t start. The database container runs but never becomes ready. See <a href="#postgresql-doesnt-start-with-huge_pages-set-to-on">PostgreSQL doesn’t start with <code>huge_pages</code> set to <code>on</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>So find out how many huge pages PostgreSQL needs <strong>before</strong> you request them. Both procedures on this page start with that step.</p>
+<h2 id="before-you-start-prepare-the-nodes">Before you start: prepare the nodes<a data-markdown-ignore class="headerlink" href="#before-you-start-prepare-the-nodes" title="Permanent link">¶</a></h2>
+<p>Before you follow either procedure, make sure that:</p>
+<ul>
+<li>
+<p>Huge pages are reserved on every node that can run a PostgreSQL Pod, including nodes that host replicas and failover targets. Reserve them at boot time where possible. Each huge page needs physically contiguous memory, and on a node that has run for a while, memory becomes fragmented. A reservation made at runtime can then get fewer pages than you asked for, without an error. 1 GiB pages are the most affected. See the documentation for your platform:</p>
+</li>
+<li>
+<p><a href="https://kubernetes.io/docs/tasks/manage-hugepages/scheduling-hugepages/">Kubernetes: manage huge pages <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></p>
+</li>
+<li><a href="https://docs.aws.amazon.com/eks/latest/userguide/ml-hugepages.html">Amazon EKS <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></li>
+<li><a href="https://cloud.google.com/kubernetes-engine/docs/how-to/node-system-config#pre-allocated-hugepages">Google Kubernetes Engine <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></li>
+<li>
+<p><a href="https://docs.kernel.org/admin-guide/mm/hugetlbpage.html">Linux kernel: HugeTLB pages <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></p>
+</li>
+<li>
+<p>Kubernetes exposes the huge pages on those nodes. See <a href="#check-that-nodes-expose-huge-pages">Check that nodes expose huge pages</a>.</p>
+</li>
+<li>Transparent Huge Pages are disabled on those nodes. See <a href="#disable-transparent-huge-pages-on-the-nodes">Disable Transparent Huge Pages on the nodes</a>.</li>
+<li>You know the PostgreSQL parameter values for your cluster. Without them, neither PostgreSQL nor the estimate can give you the right number of huge pages. See <a href="#parameters-that-affect-the-size">Parameters that affect the size</a> for the parameters that matter.</li>
+</ul>
+<p>Run the <a href="#check-that-nodes-expose-huge-pages">node check</a> and note the huge page size and the free huge pages on each node that can run a PostgreSQL Pod. Both procedures use these values.</p>
+<h3 id="check-that-nodes-expose-huge-pages">Check that nodes expose huge pages<a data-markdown-ignore class="headerlink" href="#check-that-nodes-expose-huge-pages" title="Permanent link">¶</a></h3>
+<p>Run this check before either procedure, and again whenever you add nodes or change their huge pages. Reserving huge pages in the operating system doesn’t guarantee that Kubernetes can schedule them. The kubelet reads the pool when it starts, so pages reserved later appear only after a kubelet restart.</p>
 <ol>
 <li>
-<p>Set the huge pages resource limits in your <code>deploy/cr.yaml</code> Custom Resource. </p>
-<p>This example configuration tells Kubernetes to allocate 16Mi worth of 2MiB huge pages for this instance. If you’re using 1GiB pages, change the key to <code>hugepages-1Gi</code>.</p>
+<p>List the huge pages each node can allocate:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span><span class="s1">'NODE:.metadata.name,HUGEPAGES_2MI:.status.allocatable.hugepages-2Mi,HUGEPAGES_1GI:.status.allocatable.hugepages-1Gi'</span>
+</code></pre></div>
+<details class="example">
+<summary>Sample output</summary>
+<div class="no-copy highlight"><pre><span></span><code>NODE     HUGEPAGES_2MI   HUGEPAGES_1GI
+node-1   0               0
+node-2   8800Mi          0
+</code></pre></div>
+</details>
+</li>
+<li>
+<p>Check how many huge pages on a node are still free. Pods that already run on the node may have taken some of them:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(Capacity|Allocatable):|^Allocated resources:|^  Resource +Requests|^  hugepages-'</span>
+</code></pre></div>
+<details class="example">
+<summary>Sample output</summary>
+<div class="no-copy highlight"><pre><span></span><code>Capacity:
+  hugepages-1Gi:      0
+  hugepages-2Mi:      8800Mi
+Allocatable:
+  hugepages-1Gi:      0
+  hugepages-2Mi:      8800Mi
+Allocated resources:
+  Resource           Requests          Limits
+  hugepages-1Gi      0 (0%)            0 (0%)
+  hugepages-2Mi      4594Mi (52%)      4594Mi (52%)
+</code></pre></div>
+</details>
+<p><code>Capacity</code> is the pool the kubelet found on the node. <code>Allocatable</code> is the part that Pods can request. Under <code>Allocated resources</code>, the <code>Requests</code> column shows what Pods on the node already requested. The free huge pages are <code>Allocatable</code> minus that value. In the sample, 4206Mi is free, so a second PostgreSQL Pod that requests 4594Mi can’t run on this node.</p>
+<p>To read only the capacity and allocatable values of a node, for example in a script, run:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.capacity}{"\n"}{.status.allocatable}{"\n"}'</span>
+</code></pre></div>
+</li>
+<li>
+<p>Check the pool and the default huge page size on the node itself. Note <code>Hugepagesize</code>: both procedures need it. This command starts a temporary debug Pod on the node:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>huge<span class="w"> </span>/proc/meminfo
+</code></pre></div>
+<p>The first line of the output names the debug Pod: <code>Creating debugging pod &lt;debug-pod-name&gt; with container debugger on node &lt;node-name&gt;</code>. Note the name. You need it to delete the Pod in step 5. Because the command finishes quickly, <code>kubectl</code> can also print a warning that it couldn’t attach to the Pod and falls back to its logs. The output still follows the warning.</p>
+<p><code>kubectl debug node</code> needs permission to create Pods, and some clusters don’t allow Pods that access the node. If the command fails with a permission or policy error, run <code>grep -i huge /proc/meminfo</code> directly on the node, for example over SSH, or ask your cluster administrator.</p>
+<details class="example">
+<summary>Sample output</summary>
+<div class="no-copy highlight"><pre><span></span><code>AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+FileHugePages:         0 kB
+HugePages_Total:    4400
+HugePages_Free:     4400
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:         9011200 kB
+</code></pre></div>
+</details>
+<p><code>HugePages_Total</code> is the number of huge pages reserved on the node, in pages of the size shown in <code>Hugepagesize</code>. A value of <code>0</code> means the node has no huge pages reserved. <code>Hugepagesize</code> is the node’s default huge page size.</p>
+<p>If <code>HugePages_Total</code> is greater than <code>0</code> but the commands in steps 1 and 2 still show <code>0</code> or a smaller value for the node, Kubernetes hasn’t picked up the pool yet. Restart the kubelet on that node with your platform’s procedure, for example <code>sudo systemctl restart kubelet</code> on a node you manage over SSH. Then run the commands in steps 1 and 2 again.</p>
+</li>
+<li>
+<p>If you use 1 GiB pages, or the node has huge pages of more than one size, check each size. <code>/proc/meminfo</code> shows only the default size:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'for d in /sys/kernel/mm/hugepages/hugepages-*; do echo "$(basename $d): total $(cat $d/nr_hugepages), free $(cat $d/free_hugepages)"; done'</span>
+</code></pre></div>
+<details class="example">
+<summary>Sample output</summary>
+<div class="no-copy highlight"><pre><span></span><code>hugepages-1048576kB: total 0, free 0
+hugepages-2048kB: total 4400, free 4400
+</code></pre></div>
+</details>
+<p><code>total</code> is the number of pages reserved for each size. <code>free</code> counts pages that no process uses yet, so it can stay high even when Pods have requested the pages. To see what Pods requested, use the <code>kubectl describe node</code> command in step 2.</p>
+</li>
+<li>
+<p>Delete each debug Pod you created, using the name from its <code>Creating debugging pod</code> line. The Pods are in your current namespace:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;debug-pod-name&gt;
+</code></pre></div>
+</li>
+</ol>
+<h3 id="disable-transparent-huge-pages-on-the-nodes">Disable Transparent Huge Pages on the nodes<a data-markdown-ignore class="headerlink" href="#disable-transparent-huge-pages-on-the-nodes" title="Permanent link">¶</a></h3>
+<p>Transparent Huge Pages (THP) is a Linux kernel feature that merges regular pages into larger ones in the background. It can cause CPU spikes and latency jitter, and the <a href="https://www.postgresql.org/docs/current/runtime-config-resource.html#GUC-HUGE-PAGES">PostgreSQL documentation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> advises against it. THP is separate from the huge pages you reserve for PostgreSQL, and disabling it doesn’t affect them.</p>
+<p>THP is a kernel setting of the worker node and applies to every Pod on it, so change it on dedicated PostgreSQL nodes only. Set it where you prepare the nodes, together with huge pages: in the node image, the boot configuration or the node configuration of your platform. A privileged DaemonSet can also change it at runtime, but the setting then applies only after the DaemonSet Pod runs on each node, so prefer the node configuration for production.</p>
+<ol>
+<li>
+<p>Check the current value on a node:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/sys/kernel/mm/transparent_hugepage/enabled<span class="w"> </span>/sys/kernel/mm/transparent_hugepage/defrag
+</code></pre></div>
+<details class="example">
+<summary>Sample output</summary>
+<div class="no-copy highlight"><pre><span></span><code>always [madvise] never
+always defer defer+madvise [madvise] never
+</code></pre></div>
+</details>
+<p>The value in square brackets is the active one. Delete the debug Pod afterwards, using the name from its <code>Creating debugging pod</code> line. If you can’t run <code>kubectl debug node</code>, read the same files directly on the node.</p>
+</li>
+<li>
+<p>Set <code>enabled</code> to <code>never</code> in the same node configuration where you reserve huge pages. Where the platform offers it, set <code>defrag</code> to <code>never</code> as well:</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Where to set THP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Kubernetes Engine</td>
+<td><code>transparentHugepageEnabled: TRANSPARENT_HUGEPAGE_ENABLED_NEVER</code> and <code>transparentHugepageDefrag: TRANSPARENT_HUGEPAGE_DEFRAG_NEVER</code> in the same <a href="https://cloud.google.com/kubernetes-engine/docs/how-to/node-system-config#transparent_hugepages_thp">node system configuration <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> file that reserves huge pages</td>
+</tr>
+<tr>
+<td>Amazon EKS</td>
+<td><code>never</code> in the <code>transparent</code> settings of the same node class that reserves huge pages, or a user data script. See the <a href="https://docs.aws.amazon.com/eks/latest/userguide/create-node-class.html">node class reference <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></td>
+</tr>
+<tr>
+<td>Azure Kubernetes Service</td>
+<td><code>transparentHugePageEnabled</code> and <code>transparentHugePageDefrag</code> in the <a href="https://learn.microsoft.com/en-us/azure/aks/custom-node-configuration">custom node configuration <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></td>
+</tr>
+<tr>
+<td>Red Hat OpenShift</td>
+<td>A Tuned profile with <code>transparent_hugepages=never</code>. See <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.15/html/scalability_and_performance/what-huge-pages-do-and-how-they-are-consumed#disable-thp_huge-pages">Disabling Transparent Huge Pages <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></td>
+</tr>
+<tr>
+<td>Other platforms</td>
+<td>The kernel boot parameter <code>transparent_hugepage=never</code> in the node image or boot configuration. See <a href="https://docs.kernel.org/admin-guide/mm/transhuge.html">Transparent Hugepage Support <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+<h3 id="optional-dedicate-the-nodes-to-postgresql">Optional: dedicate the nodes to PostgreSQL<a data-markdown-ignore class="headerlink" href="#optional-dedicate-the-nodes-to-postgresql" title="Permanent link">¶</a></h3>
+<p>Do this if other workloads run on the huge pages nodes. Huge pages reserved on a node are not available as regular memory, and any Pod that requests huge pages can take them. Dedicating the nodes keeps the pages free for PostgreSQL. Do it before you follow either procedure, because adding tolerations or affinity later restarts the PostgreSQL Pods again.</p>
+<ol>
+<li>
+<p>Add a <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/">taint <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> to each node. The taint keeps off every new Pod that doesn’t have a matching toleration:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>postgres:NoSchedule
+</code></pre></div>
+</li>
+<li>
+<p>Add a label to each node. PostgreSQL Pods use it to select these nodes:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>label<span class="w"> </span>nodes<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>postgres
+</code></pre></div>
+</li>
+<li>
+<p>Move other workloads that already run on these nodes to other nodes, for example with <code>kubectl drain &lt;node-name&gt; --ignore-daemonsets</code> followed by <code>kubectl uncordon &lt;node-name&gt;</code>. The taint doesn’t evict Pods that are already running, and they keep their huge pages.</p>
+</li>
+</ol>
+<p>Both procedures show where to add the matching toleration and node affinity in the Custom Resource.</p>
+<h2 id="enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster<a data-markdown-ignore class="headerlink" href="#enable-huge-pages-on-a-running-cluster" title="Permanent link">¶</a></h2>
+<p>Follow this procedure if your cluster already runs without huge pages. PostgreSQL 15 and later reports how much shared memory it needs, so you read the number from the cluster instead of calculating it yourself.</p>
+<p>Before you start, <a href="#before-you-start-prepare-the-nodes">prepare and check the nodes</a>.</p>
+<p>On PostgreSQL 14, which doesn’t report the size, <a href="#estimate-without-a-running-database">estimate the size</a> instead of steps 1 to 4. Take the parameter values from <code>patroni.dynamicConfiguration.postgresql.parameters</code> in your Custom Resource and the defaults from the <a href="#parameters-that-affect-the-size">parameters table</a>. Compare the result with the free huge pages on the nodes, then continue from step 5 of this procedure.</p>
+<ol>
+<li>
+<p>Find the primary Pod of your cluster:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>&lt;cluster-name&gt;,postgres-operator.crunchydata.com/role<span class="o">=</span>primary
+</code></pre></div>
+</li>
+<li>
+<p>Connect to PostgreSQL in the primary Pod:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;primary-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
+</code></pre></div>
+</li>
+<li>
+<p>Read what PostgreSQL needs:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_buffers</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size_in_huge_pages</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">huge_page_size</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages</span><span class="p">;</span>
+</code></pre></div>
+<p>On PostgreSQL 17 and later, also run <code>SHOW huge_pages_status;</code>. Then exit <code>psql</code> with <code>\q</code>.</p>
+<details class="example">
+<summary>Sample output</summary>
+<div class="no-copy highlight"><pre><span></span><code> shared_buffers
+----------------
+ 735MB
+
+ shared_memory_size
+--------------------
+ 787MB
+
+ shared_memory_size_in_huge_pages
+----------------------------------
+ 394
+
+ huge_page_size
+----------------
+ 0
+
+ huge_pages
+------------
+ off
+</code></pre></div>
+</details>
+<p>The values mean the following:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_buffers</code></td>
+<td>The data cache. Shared memory is always larger than this value</td>
+</tr>
+<tr>
+<td><code>shared_memory_size</code></td>
+<td>The whole shared memory segment, in MB. This is the number you need</td>
+</tr>
+<tr>
+<td><code>shared_memory_size_in_huge_pages</code></td>
+<td>The same size in huge pages of the size set by <code>huge_page_size</code>, or of the node’s default size if <code>huge_page_size</code> is <code>0</code>. In the sample, 394 pages of 2 MiB</td>
+</tr>
+<tr>
+<td><code>huge_page_size</code></td>
+<td><code>0</code> means PostgreSQL uses the node’s default huge page size, shown as <code>Hugepagesize</code> in <a href="#check-that-nodes-expose-huge-pages">step 3 of the node check</a></td>
+</tr>
+<tr>
+<td><code>huge_pages</code></td>
+<td><code>off</code> until you request huge pages, then <code>try</code></td>
+</tr>
+<tr>
+<td><code>huge_pages_status</code></td>
+<td>PostgreSQL 17 and later. <code>off</code> while the cluster runs without huge pages. After you finish this procedure, it must show <code>on</code></td>
+</tr>
+</tbody>
+</table>
+<p>PostgreSQL reports these values even while huge pages are off. They match the current configuration only. If you also plan to change a parameter from the <a href="#parameters-that-affect-the-size">parameters table</a>, change it first, wait for the cluster to restart, and read the values again.</p>
+</li>
+<li>
+<p>Calculate the huge pages request:</p>
+<ol>
+<li>Add a margin of 1% to <code>shared_memory_size</code>, at least 4 MiB. The margin covers small differences between PostgreSQL minor versions.</li>
+<li>Divide the result by your huge page size in MiB, 2 for 2 MiB pages or 1024 for 1 GiB pages, and round up to a whole page.</li>
+<li>Multiply the number of pages by the page size.</li>
+</ol>
+<p>For example, 787 MiB plus 1% is 794.9 MiB. Divided by 2 and rounded up, that’s 398 pages of 2 MiB, so the request is <code>hugepages-2Mi: 796Mi</code>.</p>
+<p>Compare the request with the free huge pages you noted in <a href="#check-that-nodes-expose-huge-pages">Check that nodes expose huge pages</a>. Every node that can run a PostgreSQL Pod needs at least that many free huge pages. If a node has less, reserve more huge pages on it before you continue.</p>
+</li>
+<li>
+<p>Work out the new <code>memory</code> limit. In the setup without huge pages, the shared memory counts against the <code>memory</code> limit. With huge pages, it moves to the huge pages request, so lower the <code>memory</code> limit by the huge pages request. For example, if the instance set has <code>memory: 25Gi</code> and you request <code>hugepages-2Mi: 5Gi</code>, set <code>memory: 20Gi</code>. If the units differ, convert both values to <code>Mi</code> first: <code>1Gi</code> is <code>1024Mi</code>. For example, <code>memory: 10Gi</code> and <code>hugepages-2Mi: 4294Mi</code> give <code>memory: 5946Mi</code>. Keep enough regular memory for connections, <code>work_mem</code> and maintenance operations.</p>
+</li>
+<li>
+<p>Edit the <code>deploy/cr.yaml</code> Custom Resource of your cluster. In each instance set, set the new <code>memory</code> request and limit and add the huge pages limit:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
 <span class="w">      </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"2"</span>
+<span class="w">          </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20Gi</span>
+<span class="w">          </span><span class="nt">hugepages-2Mi</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5Gi</span>
 <span class="w">        </span><span class="nt">limits</span><span class="p">:</span>
-<span class="w">          </span><span class="nt">hugepages-2Mi</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16Mi</span>
-<span class="w">          </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4Gi</span>
+<span class="w">          </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"2"</span>
+<span class="w">          </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20Gi</span>
+<span class="w">          </span><span class="nt">hugepages-2Mi</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5Gi</span>
 </code></pre></div>
-<div class="admonition important">
-<p class="admonition-title">Important</p>
-<p>Kubernetes requires that <code>requests</code> and <code>limits</code> for huge pages match. If you only specify <code>limits</code>, Kubernetes will assume the same value for <code>requests</code>.</p>
-</div>
+<p>Kubernetes sets the request to the same value if you specify only the limit. Follow these rules:</p>
+<ul>
+<li>Keep a <code>cpu</code> or <code>memory</code> limit together with the huge pages limit. Kubernetes rejects a huge pages limit without one of them, and the Operator reports the error only in its log.</li>
+<li>If the cluster has several instance sets, add the same huge pages request and limit to each of them. Otherwise the Pods of a set without huge pages don’t start. See <a href="#how-huge-pages-work-with-percona-operator-for-postgresql">Request huge pages in every instance set</a>.</li>
+<li>For 1 GiB pages, use the <code>hugepages-1Gi</code> key. If that isn’t the node’s default size, see <a href="#what-else-affects-the-result">What else affects the result</a>.</li>
+</ul>
+<p>If you <a href="#optional-dedicate-the-nodes-to-postgresql">dedicated the nodes to PostgreSQL</a>, add the toleration and node affinity to the same instance set:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dedicated</span>
+<span class="w">          </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Equal</span>
+<span class="w">          </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+<span class="w">          </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NoSchedule</span>
+<span class="w">      </span><span class="nt">affinity</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">nodeAffinity</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">nodeSelectorTerms</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchExpressions</span><span class="p">:</span>
+<span class="w">                  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dedicated</span>
+<span class="w">                    </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">In</span>
+<span class="w">                    </span><span class="nt">values</span><span class="p">:</span>
+<span class="w">                      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+</code></pre></div>
+<p>If the instance set already has an <code>affinity</code> section, for example with Pod anti-affinity, add <code>nodeAffinity</code> to it. See <a href="constraints.html">Binding Percona Distribution for PostgreSQL components to specific nodes</a> for more options.</p>
 </li>
 <li>
-<p>Apply the configuration</p>
+<p>Apply the Custom Resource:</p>
 <div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</code></pre></div>
+<p>The Operator recreates the PostgreSQL Pods one by one, replicas first, and then switches the primary role to an updated replica. PostgreSQL restarts on every Pod. A cluster with a single instance is unavailable while its Pod restarts.</p>
+</li>
+<li>
+<p>Wait until the cluster is ready:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>&lt;cluster-name&gt;
+</code></pre></div>
+<p>Right after you apply the change, the status can still show <code>ready</code> for a few seconds. It then changes to <code>initializing</code> while the Operator recreates the Pods, and back to <code>ready</code> when all Pods run with the new resources. Check that every PostgreSQL Pod has a recent <code>AGE</code>. Ignore backup Job Pods in the <code>Error</code> state that started before the restart. If a Pod stays <code>Pending</code>, see <a href="#pods-stay-in-the-pending-state">Pods stay in the Pending state</a>.</p>
+</li>
+<li>
+<p><a href="#verify-that-postgresql-uses-huge-pages">Verify that PostgreSQL uses huge pages</a>.</p>
+</li>
+</ol>
+<h2 id="deploy-a-new-cluster-with-huge-pages">Deploy a new cluster with huge pages<a data-markdown-ignore class="headerlink" href="#deploy-a-new-cluster-with-huge-pages" title="Permanent link">¶</a></h2>
+<p>Follow this procedure if you are creating a cluster. No PostgreSQL runs yet that could report the size, so you deploy a small temporary cluster with the same settings that you intend to use for a production cluster, read the number from it, and delete it. You then configure and deploy your production cluster in one go, with the right huge pages request.</p>
+<p>Before you start, <a href="#before-you-start-prepare-the-nodes">prepare and check the nodes</a>.</p>
+<p>If you can’t run a temporary cluster, <a href="#estimate-without-a-running-database">estimate the size</a> instead, with the parameter values you plan to use and the defaults from the <a href="#parameters-that-affect-the-size">parameters table</a>. Compare the result with the free huge pages on the nodes, then continue from step 6 of this procedure.</p>
+<ol>
+<li>
+<p>Create the manifest of the temporary cluster, for example <code>hp-sizing.yaml</code>. Use the same image and PostgreSQL version as your production cluster, and set the PostgreSQL parameters from the <a href="#parameters-that-affect-the-size">parameters table</a> and the extensions that you plan to use in production:</p>
+<div class="highlight"><span class="filename">hp-sizing.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hp-sizing</span>
+<span class="w">  </span><span class="nt">finalizers</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona.com/delete-pvc</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona.com/delete-ssl</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">crVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.1.1</span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/percona/percona-distribution-postgresql:18.7.1-2</span>
+<span class="w">  </span><span class="nt">postgresVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">18</span>
+<span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
+<span class="w">      </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">      </span><span class="nt">dataVolumeClaimSpec</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">accessModes</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ReadWriteOnce</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">storage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1Gi</span>
+<span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">dynamicConfiguration</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">postgresql</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">parameters</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">shared_buffers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4GB</span>
+<span class="w">          </span><span class="nt">max_connections</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span>
+<span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">pg_stat_monitor</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Replace the values under <code>parameters</code> and <code>extensions</code> with yours. The rest keeps the temporary cluster small and easy to remove:</p>
+<ul>
+<li>One instance, no huge pages, no <code>memory</code> limit and no PgBouncer. The temporary cluster takes no queries, so it doesn’t need memory for the whole <code>shared_buffers</code>.</li>
+<li>Backups are disabled, so the temporary cluster doesn’t create a backup repository or write to your backup storage.</li>
+<li>The <code>percona.com/delete-pvc</code> and <code>percona.com/delete-ssl</code> finalizers make the Operator delete the cluster’s volumes, user Secrets and TLS Secrets when you delete the cluster.</li>
+</ul>
+</li>
+<li>
+<p>Deploy the temporary cluster and wait until it’s ready:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>hp-sizing.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pg/hp-sizing<span class="w"> </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span>--timeout<span class="o">=</span>10m<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</code></pre></div>
+<p>The <code>kubectl wait</code> command returns <code>perconapgcluster.pgv2.percona.com/hp-sizing condition met</code> when the cluster is ready. It usually takes about a minute.</p>
+</li>
+<li>
+<p>Connect to PostgreSQL Pod and read what it needs:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>
+kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">huge_page_size</span><span class="p">;</span>
+</code></pre></div>
+<p><code>shared_memory_size</code> is the whole shared memory segment, in MB. <code>huge_page_size</code> <code>0</code> means PostgreSQL uses the node’s default huge page size. Exit <code>psql</code> with <code>\q</code>. For more about these values, see step 3 of <a href="#enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster</a>.</p>
+</li>
+<li>
+<p>Calculate the huge pages request:</p>
+<ol>
+<li>Add a margin of 1% to <code>shared_memory_size</code>, at least 4 MiB. The margin covers small differences between PostgreSQL minor versions.</li>
+<li>Divide the result by your huge page size in MiB, 2 for 2 MiB pages or 1024 for 1 GiB pages, and round up to a whole page.</li>
+<li>Multiply the number of pages by the page size.</li>
+</ol>
+<p>For example, 787 MiB plus 1% is 794.9 MiB. Divided by 2 and rounded up, that’s 398 pages of 2 MiB, so the request is <code>hugepages-2Mi: 796Mi</code>.</p>
+<p>Compare the request with the free huge pages you noted in <a href="#check-that-nodes-expose-huge-pages">Check that nodes expose huge pages</a>. Every node that can run a PostgreSQL Pod needs at least that many free huge pages. If a node has less, reserve more huge pages on it before you continue.</p>
+</li>
+<li>
+<p>Delete the temporary cluster:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pg<span class="w"> </span>hp-sizing<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</code></pre></div>
+<p>Check that nothing is left:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc,secret<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>hp-sizing
+</code></pre></div>
+<p>The command must return <code>No resources found</code>. If it lists anything, delete it with <code>kubectl delete pvc,secret -n &lt;namespace&gt; -l postgres-operator.crunchydata.com/cluster=hp-sizing</code>.</p>
+</li>
+<li>
+<p>Configure the production cluster in the <code>deploy/cr.yaml</code> Custom Resource. Set the same image, PostgreSQL version, parameters and extensions as in <code>hp-sizing.yaml</code>, and add the huge pages request to each instance set. Size <code>memory</code> for everything except shared memory: connections, <code>work_mem</code>, maintenance operations and the other processes in the Pod.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/percona/percona-distribution-postgresql:18.7.1-2</span>
+<span class="w">  </span><span class="nt">postgresVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">18</span>
+<span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
+<span class="w">      </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">      </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"2"</span>
+<span class="w">          </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4Gi</span>
+<span class="w">          </span><span class="nt">hugepages-2Mi</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">796Mi</span>
+<span class="w">        </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"2"</span>
+<span class="w">          </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4Gi</span>
+<span class="w">          </span><span class="nt">hugepages-2Mi</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">796Mi</span>
+<span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">dynamicConfiguration</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">postgresql</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">parameters</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">shared_buffers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4GB</span>
+<span class="w">          </span><span class="nt">max_connections</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span>
+<span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">pg_stat_monitor</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Follow these rules:</p>
+<ul>
+<li>Keep a <code>cpu</code> or <code>memory</code> limit together with the huge pages limit. Kubernetes rejects a huge pages limit without one of them, and the Operator reports the error only in its log.</li>
+<li>If the cluster has several instance sets, add the same huge pages request and limit to each of them. Otherwise the Pods of a set without huge pages don’t start. See <a href="#how-huge-pages-work-with-percona-operator-for-postgresql">Request huge pages in every instance set</a>.</li>
+<li>For 1 GiB pages, use the <code>hugepages-1Gi</code> key. If that isn’t the node’s default size, see <a href="#what-else-affects-the-result">What else affects the result</a>.</li>
+</ul>
+<p>If you <a href="#optional-dedicate-the-nodes-to-postgresql">dedicated the nodes to PostgreSQL</a>, add the toleration and node affinity to the same instance set:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dedicated</span>
+<span class="w">          </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Equal</span>
+<span class="w">          </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+<span class="w">          </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NoSchedule</span>
+<span class="w">      </span><span class="nt">affinity</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">nodeAffinity</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requiredDuringSchedulingIgnoredDuringExecution</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">nodeSelectorTerms</span><span class="p">:</span>
+<span class="w">              </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">matchExpressions</span><span class="p">:</span>
+<span class="w">                  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dedicated</span>
+<span class="w">                    </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">In</span>
+<span class="w">                    </span><span class="nt">values</span><span class="p">:</span>
+<span class="w">                      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
+</code></pre></div>
+<p>If the instance set already has an <code>affinity</code> section, for example with Pod anti-affinity, add <code>nodeAffinity</code> to it.</p>
+</li>
+<li>
+<p>Deploy the production cluster and wait until it’s ready:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pg/&lt;cluster-name&gt;<span class="w"> </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span>--timeout<span class="o">=</span>15m<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</code></pre></div>
+<p>If the command times out and a Pod stays <code>Pending</code>, see <a href="#pods-stay-in-the-pending-state">Pods stay in the Pending state</a>.</p>
+</li>
+<li>
+<p><a href="#verify-that-postgresql-uses-huge-pages">Verify that PostgreSQL uses huge pages</a>.</p>
+</li>
+</ol>
+<h2 id="verify-that-postgresql-uses-huge-pages">Verify that PostgreSQL uses huge pages<a data-markdown-ignore class="headerlink" href="#verify-that-postgresql-uses-huge-pages" title="Permanent link">¶</a></h2>
+<p>Run these checks at the end of both procedures, and after every change to the parameters or the huge pages request.</p>
+<ol>
+<li>
+<p>Connect to PostgreSQL in a database Pod:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
+</code></pre></div>
+</li>
+<li>
+<p>Check the parameter:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages</span><span class="p">;</span>
+</code></pre></div>
+<p>It shows <code>try</code>, or <code>on</code> if you set it.</p>
+</li>
+<li>
+<p>On PostgreSQL 17 and later, check the actual status:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages_status</span><span class="p">;</span>
+</code></pre></div>
+<p>It must show <code>on</code>. If it shows <code>off</code>, PostgreSQL runs without huge pages. See <a href="#postgresql-runs-without-huge-pages-and-the-pod-runs-out-of-memory">PostgreSQL runs without huge pages and the Pod runs out of memory</a>.</p>
+</li>
+<li>
+<p>On PostgreSQL 15 and later, compare the size PostgreSQL needs with what you requested:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size_in_huge_pages</span><span class="p">;</span>
+</code></pre></div>
+<p>The result must not exceed the number of pages in the Pod’s huge pages limit.</p>
+</li>
+<li>
+<p>On PostgreSQL 14 to 16, which don’t have <code>huge_pages_status</code>, check the huge pages the Pod reserved. For 2 MiB pages on a node with cgroup v2, run:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/sys/fs/cgroup/hugetlb.2MB.rsvd.current
+</code></pre></div>
+<p>A value greater than <code>0</code> means PostgreSQL placed its shared memory in huge pages. For 1 GiB pages, read <code>hugetlb.1GB.rsvd.current</code>.</p>
+</li>
+</ol>
+<h2 id="choose-between-try-and-on">Choose between <code>try</code> and <code>on</code><a data-markdown-ignore class="headerlink" href="#choose-between-try-and-on" title="Permanent link">¶</a></h2>
+<p>The <code>huge_pages</code> parameter controls what PostgreSQL does when it can’t get enough huge pages at startup. The Operator sets it to <code>try</code> when you request huge pages and to <code>off</code> when you don’t. Keep <code>try</code> for most clusters.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>try</code>, the Operator default</td>
+<td>The cluster starts even when the huge pages request is too small</td>
+<td>The fallback is silent. Shared memory then counts against the memory limit, and the database container can be stopped with the <code>OOMKilled</code> reason. <a href="#verify-that-postgresql-uses-huge-pages">Verify</a> after every restart</td>
+</tr>
+<tr>
+<td><code>on</code></td>
+<td>A sizing mistake shows up at once as an instance that doesn’t start</td>
+<td>If you increase a parameter such as <code>max_connections</code> without increasing the huge pages request, the instances don’t start after the restart</td>
+</tr>
+</tbody>
+</table>
+<p>For what each value does when the request is too small, see <a href="#how-huge-pages-work-with-percona-operator-for-postgresql">How huge pages work with Percona Operator for PostgreSQL</a>.</p>
+<p>To set <code>on</code>, override the Operator default in the Custom Resource:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">dynamicConfiguration</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">postgresql</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">parameters</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">huge_pages</span><span class="p">:</span><span class="w"> </span><span class="s">"on"</span>
+</code></pre></div>
+<p>Keep the quotes around <code>"on"</code>. Without them, YAML reads the value as the boolean <code>true</code>. The value applies to all instance sets in the cluster.</p>
+<h2 id="huge-pages-sizing-reference">Huge pages sizing reference<a data-markdown-ignore class="headerlink" href="#huge-pages-sizing-reference" title="Permanent link">¶</a></h2>
+<p>Both procedures read the size from PostgreSQL. This section explains what the size depends on, and how to estimate it when PostgreSQL can’t report it.</p>
+<h3 id="parameters-that-affect-the-size">Parameters that affect the size<a data-markdown-ignore class="headerlink" href="#parameters-that-affect-the-size" title="Permanent link">¶</a></h3>
+<p>PostgreSQL’s main shared memory segment is always larger than <code>shared_buffers</code>. It also holds WAL buffers, transaction status caches, lock tables and a record for every process slot. Requesting exactly <code>shared_buffers</code> is never enough.</p>
+<p>These parameters change the size. Take each value from the parameters you set under <code>patroni.dynamicConfiguration.postgresql.parameters</code> in the Custom Resource. For a parameter you don’t set, use the default from this table. Neither the Operator nor Patroni changes the PostgreSQL defaults of these parameters.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>What it is</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_buffers</code></td>
+<td>The PostgreSQL data cache, the largest part of shared memory</td>
+<td><code>128MB</code></td>
+</tr>
+<tr>
+<td><code>wal_buffers</code></td>
+<td>Memory for write-ahead log records that are not yet written to disk</td>
+<td><code>-1</code>, which means 1/32 of <code>shared_buffers</code>, at most 16 MiB</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td>Client connection slots</td>
+<td><code>100</code></td>
+</tr>
+<tr>
+<td><code>max_worker_processes</code></td>
+<td>Slots for background workers, such as parallel query workers</td>
+<td><code>8</code></td>
+</tr>
+<tr>
+<td><code>max_wal_senders</code></td>
+<td>Slots for replication connections</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>max_prepared_transactions</code></td>
+<td>Slots for two-phase commit transactions</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>autovacuum_max_workers</code></td>
+<td>Autovacuum worker slots on PostgreSQL 14 to 17</td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td><code>autovacuum_worker_slots</code></td>
+<td>Autovacuum worker slots on PostgreSQL 18</td>
+<td><code>16</code></td>
+</tr>
+<tr>
+<td><code>max_locks_per_transaction</code></td>
+<td>Lock table size per slot</td>
+<td><code>64</code></td>
+</tr>
+<tr>
+<td><code>max_pred_locks_per_transaction</code></td>
+<td>Predicate lock table size per slot. PostgreSQL reserves it even if you don’t use <code>SERIALIZABLE</code> transactions</td>
+<td><code>64</code></td>
+</tr>
+<tr>
+<td><code>min_dynamic_shared_memory</code></td>
+<td>Dynamic shared memory that PostgreSQL reserves at startup</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>shared_preload_libraries</code></td>
+<td>Extensions that PostgreSQL loads at startup. Some of them reserve shared memory</td>
+<td>Depends on the extensions you enable</td>
+</tr>
+</tbody>
+</table>
+<p>Patroni enforces a minimum for some of these parameters: 25 for <code>max_connections</code>, 3 for <code>max_wal_senders</code>, 32 for <code>max_locks_per_transaction</code> and 2 for <code>max_worker_processes</code>. If you set a lower value, Patroni ignores it and uses the default from this table.</p>
+<p>PostgreSQL reserves memory for every slot at startup, whether a process uses it or not. The size depends on the configured limits, not on the number of active connections.</p>
+<h3 id="what-else-affects-the-result">What else affects the result<a data-markdown-ignore class="headerlink" href="#what-else-affects-the-result" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>Huge page size.</strong> Request <code>hugepages-2Mi</code> or <code>hugepages-1Gi</code> to match the pages reserved on your nodes. If the requested size differs from the node’s default, also set <code>huge_page_size</code> under <code>patroni.dynamicConfiguration.postgresql.parameters</code> to match, using <code>2MB</code> for 2 MiB pages or <code>1GB</code> for 1 GiB pages.</li>
+<li><strong>PostgreSQL version.</strong> Each major version adds or resizes internal structures. Read or estimate the size again before you upgrade to a new major version.</li>
+<li><strong>Extensions.</strong> Extensions in <code>shared_preload_libraries</code> can reserve their own shared memory. With its default settings, <code>pg_stat_monitor</code> adds about 280 MiB. The Operator enables it when you enable PMM with <code>pg_stat_monitor</code> as the query source, or when you enable it in the <code>extensions</code> section of the Custom Resource. <code>pgaudit</code>, which the Operator enables by default, doesn’t add shared memory.</li>
+<li><strong>Every Pod.</strong> Every PostgreSQL Pod in the cluster needs the same number of huge pages, so every node that can run one must have them free.</li>
+<li><strong>Parameter changes.</strong> Read or estimate the size again before you change any parameter from the table. All of them need a PostgreSQL restart, so the new huge pages request takes effect together with the new value.</li>
+</ul>
+<h3 id="estimate-without-a-running-database">Estimate without a running database<a data-markdown-ignore class="headerlink" href="#estimate-without-a-running-database" title="Permanent link">¶</a></h3>
+<p>Use this method only if you can’t read the size from PostgreSQL, for example on PostgreSQL 14, which doesn’t report it. The result is an upper bound: it’s never lower than what PostgreSQL requests. For <code>shared_buffers</code> of several gigabytes, it’s about 1% higher. For small <code>shared_buffers</code> on PostgreSQL 17 and later, it can be 20% to 30% higher, because the estimate uses the largest possible size of the transaction status caches.</p>
+<ol>
+<li>
+<p>Count the process slots:</p>
+<div class="no-copy highlight"><pre><span></span><code>slots = max_connections + max_worker_processes + max_wal_senders
+        + max_prepared_transactions + autovacuum slots
+</code></pre></div>
+<p>Autovacuum slots depend on the PostgreSQL version:</p>
+<table>
+<thead>
+<tr>
+<th>PostgreSQL version</th>
+<th>Autovacuum slots</th>
+<th>Slots with all other parameters at their defaults</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14, 15, 16</td>
+<td><code>autovacuum_max_workers + 1</code></td>
+<td><code>max_connections + 22</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>autovacuum_max_workers + 2</code></td>
+<td><code>max_connections + 23</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>autovacuum_worker_slots + 2</code></td>
+<td><code>max_connections + 36</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Calculate the cost of one slot in bytes:</p>
+<div class="no-copy highlight"><pre><span></span><code>slot cost = 8192 + 420 × max_locks_per_transaction + 270 × max_pred_locks_per_transaction
+</code></pre></div>
+<p>On PostgreSQL 18, add 34816 bytes for asynchronous I/O. With the default lock settings, one slot costs about 51 KiB on PostgreSQL 14 to 17 and about 85 KiB on PostgreSQL 18.</p>
+</li>
+<li>
+<p>Add up the parts of shared memory:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buffer pool</td>
+<td><code>shared_buffers</code> × 1.023</td>
+</tr>
+<tr>
+<td>WAL buffers</td>
+<td><code>wal_buffers</code>. With the default, <code>shared_buffers</code> / 32, at most 16 MiB</td>
+</tr>
+<tr>
+<td>Transaction status caches</td>
+<td>34 MiB on PostgreSQL 17 and 18, 5 MiB on PostgreSQL 14 to 16</td>
+</tr>
+<tr>
+<td>Process slots</td>
+<td>slots × slot cost</td>
+</tr>
+<tr>
+<td>Fixed structures</td>
+<td>3 MiB</td>
+</tr>
+<tr>
+<td>Dynamic shared memory</td>
+<td><code>min_dynamic_shared_memory</code></td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>The shared memory of each extension in <code>shared_preload_libraries</code>. See <a href="#what-else-affects-the-result">What else affects the result</a></td>
+</tr>
+</tbody>
+</table>
+<p>Convert the process slots part from bytes to MiB, dividing by 1048576, before you add up the parts. The buffer pool needs 2.3% more than <code>shared_buffers</code> because PostgreSQL also keeps a descriptor and a lookup entry for every 8 KiB buffer.</p>
+</li>
+<li>
+<p>Add a margin of 1% to the total, at least 4 MiB.</p>
+</li>
+<li>
+<p>Divide the result by the huge page size and round up to a whole page to get the number of pages.</p>
+</li>
+<li>
+<p>Multiply the number of pages by the page size to get the value for the Custom Resource.</p>
+</li>
+<li>
+<p>Return to the procedure you came from: step 5 of <a href="#enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster</a>, or step 6 of <a href="#deploy-a-new-cluster-with-huge-pages">Deploy a new cluster with huge pages</a>. Compare the request with the free huge pages on the nodes first.</p>
+</li>
+</ol>
+<h4 id="example-postgresql-17">Example: PostgreSQL 17<a data-markdown-ignore class="headerlink" href="#example-postgresql-17" title="Permanent link">¶</a></h4>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This example only shows how the estimate works. It uses PostgreSQL 17 with specific parameter values. For your cluster, calculate the size with the steps in this section, using your PostgreSQL version and your parameter values, or read it from PostgreSQL as both procedures describe.</p>
+</div>
+<p>The example uses <code>shared_buffers</code> set to <code>8GB</code> and <code>max_connections</code> set to <code>200</code>. All other parameters have their default values, no preloaded extension reserves shared memory, and the nodes use 2 MiB huge pages.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process slots</td>
+<td>200 + 8 + 10 + 0 + 3 + 2</td>
+<td>223</td>
+</tr>
+<tr>
+<td>Slot cost</td>
+<td>8192 + 420 × 64 + 270 × 64</td>
+<td>52352 bytes</td>
+</tr>
+<tr>
+<td>Buffer pool</td>
+<td>8192 MiB × 1.023</td>
+<td>8380.4 MiB</td>
+</tr>
+<tr>
+<td>WAL buffers</td>
+<td>8192 MiB / 32, at most 16 MiB</td>
+<td>16 MiB</td>
+</tr>
+<tr>
+<td>Transaction status caches</td>
+<td>PostgreSQL 17</td>
+<td>34 MiB</td>
+</tr>
+<tr>
+<td>Process slots</td>
+<td>223 × 52352 bytes</td>
+<td>11.1 MiB</td>
+</tr>
+<tr>
+<td>Fixed structures</td>
+<td></td>
+<td>3 MiB</td>
+</tr>
+<tr>
+<td>Total</td>
+<td></td>
+<td>8444.5 MiB</td>
+</tr>
+<tr>
+<td>Total with 1% margin</td>
+<td>8444.5 × 1.01</td>
+<td>8529 MiB</td>
+</tr>
+<tr>
+<td>Huge pages</td>
+<td>8529 / 2, rounded up</td>
+<td>4265</td>
+</tr>
+</tbody>
+</table>
+<p>The request is <code>hugepages-2Mi: 8530Mi</code>. For this configuration, PostgreSQL 17.5 and 17.11 report 4221 pages, so the estimate is 44 pages higher. A request equal to <code>shared_buffers</code>, <code>hugepages-2Mi: 8Gi</code>, gives only 4096 pages. That is 125 pages short, so PostgreSQL would run without huge pages.</p>
+<h2 id="troubleshooting">Troubleshooting<a data-markdown-ignore class="headerlink" href="#troubleshooting" title="Permanent link">¶</a></h2>
+<h3 id="pods-stay-in-the-pending-state">Pods stay in the Pending state<a data-markdown-ignore class="headerlink" href="#pods-stay-in-the-pending-state" title="Permanent link">¶</a></h3>
+<p><strong>Symptom:</strong> After you add or increase the huge pages limit, PostgreSQL Pods stay <code>Pending</code>. <code>kubectl describe pod &lt;pod-name&gt;</code> shows an event such as <code>Insufficient hugepages-2Mi</code>.</p>
+<p><strong>Cause:</strong> No node has enough free huge pages of the requested size.</p>
+<p><strong>Fix:</strong></p>
+<ol>
+<li><a href="#check-that-nodes-expose-huge-pages">Check that nodes expose huge pages</a> and compare the free huge pages on each node with your request.</li>
+<li>Reserve more huge pages on the nodes, or add nodes with huge pages.</li>
+<li>If other Pods use the huge pages on the nodes, <a href="#optional-dedicate-the-nodes-to-postgresql">dedicate the nodes to PostgreSQL</a> and move those workloads to other nodes. The <code>NoSchedule</code> taint doesn’t evict existing Pods or release their huge pages.</li>
+<li>
+<p>After you correct the request or the nodes, delete the <code>Pending</code> Pod:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+</code></pre></div>
+<p>The Operator doesn’t replace a Pod that never started, so the Pod keeps the old request until you delete it.</p>
+</li>
+</ol>
+<h3 id="pods-without-huge-pages-stay-in-the-init-state">Pods without huge pages stay in the Init state<a data-markdown-ignore class="headerlink" href="#pods-without-huge-pages-stay-in-the-init-state" title="Permanent link">¶</a></h3>
+<p><strong>Symptom:</strong> The Pods of one instance set stay in the <code>Init</code> state, for example <code>Init:0/4</code>. <code>kubectl describe pod &lt;pod-name&gt; -n &lt;namespace&gt;</code> shows a <code>FailedMount</code> event such as <code>MountVolume.SetUp failed for volume "hugepage-2mi" : medium HugePages-2Mi: hugePages storage requested, but there is no resource request for huge pages</code>.</p>
+<p><strong>Cause:</strong> Another instance set in the cluster requests huge pages, and this one doesn’t. The Operator adds the huge pages volume to the Pods of every instance set, but Kubernetes mounts it only into a Pod that requests huge pages.</p>
+<p><strong>Fix:</strong></p>
+<ol>
+<li>Add the same huge pages request and limit to every instance set in the Custom Resource, and lower the <code>memory</code> request and limit of each set as described in step 5 of <a href="#enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster</a>. Or remove huge pages from all instance sets, as described in <a href="#stop-using-huge-pages">Stop using huge pages</a>.</li>
+<li>Apply the Custom Resource.</li>
+<li>
+<p>If a Pod stays in the <code>Init</code> state after the change, delete it so that it’s recreated with the new resources:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
-<h3 id="verify-huge-pages-are-reserved">Verify huge pages are reserved<a data-markdown-ignore class="headerlink" href="#verify-huge-pages-are-reserved" title="Permanent link">¶</a></h3>
-<p>After deploying your cluster with huge pages configured, you can verify that they’re being used by checking inside the database container:</p>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>/proc/meminfo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>HugePages
-</code></pre></div>
-<p>You should see values for <code>HugePages_Total</code>, <code>HugePages_Free</code>, and <code>HugePages_Rsvd</code>, confirming that huge pages are reserved and in use.</p>
-<h2 id="a-note-on-default-behavior">A note on default behavior<a data-markdown-ignore class="headerlink" href="#a-note-on-default-behavior" title="Permanent link">¶</a></h2>
-<p>To avoid unexpected startup failures, Percona Operator disables huge pages by default (<code>huge_pages = off</code>). This prevents PostgreSQL from trying to use huge pages when none were requested. Once you explicitly configure huge pages in your spec, the Operator sets <code>huge_pages = try</code>, allowing PostgreSQL to use them if available.</p>
-<p>If huge pages are enabled on your nodes but not requested by your pods, PostgreSQL might fall back to minimal memory settings. To avoid this, either:</p>
+<h3 id="postgresql-runs-without-huge-pages-and-the-pod-runs-out-of-memory">PostgreSQL runs without huge pages and the Pod runs out of memory<a data-markdown-ignore class="headerlink" href="#postgresql-runs-without-huge-pages-and-the-pod-runs-out-of-memory" title="Permanent link">¶</a></h3>
+<p><strong>Symptom:</strong> <code>SHOW huge_pages_status;</code> returns <code>off</code>, or the database container restarts with the <code>OOMKilled</code> reason.</p>
+<p><strong>Cause:</strong> The huge pages limit is smaller than PostgreSQL’s shared memory segment. With <code>huge_pages</code> set to <code>try</code>, PostgreSQL places the whole segment in regular memory, where it counts against the memory limit.</p>
+<p><strong>Fix:</strong></p>
+<ol>
+<li>Find out how many huge pages PostgreSQL needs with the current parameters. On PostgreSQL 15 and later, follow steps 1 to 4 of <a href="#enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster</a>. On PostgreSQL 14, <a href="#estimate-without-a-running-database">estimate the size</a>.</li>
+<li>Increase the huge pages limit in the Custom Resource and apply it.</li>
+<li><a href="#verify-that-postgresql-uses-huge-pages">Verify that PostgreSQL uses huge pages</a>.</li>
+</ol>
+<h3 id="postgresql-doesnt-start-with-huge_pages-set-to-on">PostgreSQL doesn’t start with <code>huge_pages</code> set to <code>on</code><a data-markdown-ignore class="headerlink" href="#postgresql-doesnt-start-with-huge_pages-set-to-on" title="Permanent link">¶</a></h3>
+<p><strong>Symptom:</strong> The database container is running but not ready, and the cluster stays in the <code>initializing</code> state. <code>kubectl logs &lt;pod-name&gt; -c database -n &lt;namespace&gt;</code> shows <code>FATAL:  could not map anonymous shared memory: Cannot allocate memory</code>.</p>
+<p><strong>Cause:</strong> The huge pages limit is smaller than PostgreSQL’s shared memory segment. The <code>HINT</code> line that follows the error shows the size PostgreSQL requested, in bytes.</p>
+<p><strong>Fix:</strong></p>
+<ol>
+<li>Divide the size from the <code>HINT</code> line by the huge page size in bytes and round up.</li>
+<li>Increase the huge pages limit in the Custom Resource to at least that number of pages and apply it. Or remove <code>huge_pages: "on"</code> to fall back to <code>try</code>. See <a href="#choose-between-try-and-on">Choose between <code>try</code> and <code>on</code></a>.</li>
+</ol>
+<h3 id="postgresql-fails-with-a-bus-error">PostgreSQL fails with a bus error<a data-markdown-ignore class="headerlink" href="#postgresql-fails-with-a-bus-error" title="Permanent link">¶</a></h3>
+<p><strong>Symptom:</strong> PostgreSQL starts and then crashes with <code>Bus error</code> in the logs.</p>
+<p><strong>Cause:</strong> Container runtimes that predate the OCI Runtime Specification 1.1 limit the huge pages a container can use, but not the huge pages it can reserve. PostgreSQL’s request for huge pages succeeds, and it crashes later when it touches pages beyond the limit.</p>
+<p><strong>Fix:</strong> Upgrade the container runtime on your nodes, or set <code>huge_pages</code> to <code>off</code> until you can. See <a href="https://www.crunchydata.com/blog/huge-pages-and-postgres-in-containers">Huge pages and Postgres in containers <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> for details.</p>
+<p>For other issues, see <a href="debug.html">Initial troubleshooting</a>.</p>
+<h2 id="stop-using-huge-pages">Stop using huge pages<a data-markdown-ignore class="headerlink" href="#stop-using-huge-pages" title="Permanent link">¶</a></h2>
+<p>To stop using huge pages, remove the <code>hugepages-2Mi</code> or <code>hugepages-1Gi</code> keys from <code>spec.instances.resources.limits</code> for every instance set at once. If one set keeps huge pages, the Pods of the other sets stay in the <code>Init</code> state. See <a href="#pods-without-huge-pages-stay-in-the-init-state">Pods without huge pages stay in the Init state</a>. Remove the matching keys from <code>spec.instances.resources.requests</code> if you set them explicitly, then apply the Custom Resource. If you set <code>huge_pages</code> to <code>on</code>, remove that parameter too.</p>
+<p>Before you apply the change, increase the <code>memory</code> limit by the huge pages you remove, so it covers <code>shared_buffers</code> and the rest of shared memory. Without huge pages, shared memory counts against the memory limit.</p>
+<p>The Operator sets <code>huge_pages</code> to <code>off</code> and recreates the PostgreSQL Pods with the new resources. If a PostgreSQL Pod is <code>Pending</code> because of its huge pages request, delete it after you apply the change. See <a href="#pods-stay-in-the-pending-state">Pods stay in the Pending state</a>.</p>
+<h2 id="see-also">See also<a data-markdown-ignore class="headerlink" href="#see-also" title="Permanent link">¶</a></h2>
 <ul>
-<li>Enable huge pages properly in your pod spec.</li>
-<li>Schedule pods on nodes without huge pages.</li>
-<li>Or manually set <code>shared_buffers</code> to a reasonable value:</li>
+<li><a href="options.html">Changing PostgreSQL options</a> to set <code>shared_buffers</code>, <code>max_connections</code> and other parameters that affect the huge pages size</li>
+<li><a href="scaling-vertical.html">Vertical scaling</a> to change CPU and memory resources for PostgreSQL Pods</li>
+<li><a href="monitoring.html">Monitor the database with PMM</a> to track memory use, and to see which query source enables <code>pg_stat_monitor</code></li>
+<li><a href="https://www.postgresql.org/docs/17/kernel-resources.html#LINUX-HUGE-PAGES">Huge pages in the PostgreSQL documentation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> for how PostgreSQL uses huge pages on Linux</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">config</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">parameters</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">shared_buffers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128MB</span>
-</code></pre></div>
 <hr>
 <div class="md-source-file">
   <small>
     
       Last update:
-      <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 13, 2025 08:42:20 UTC">November 13, 2025</span>
+      <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 2, 2026 14:06:36 UTC">December 2, 2026</span>
       
         <br>
         Created:
@@ -7145,8 +8367,6 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     
 
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
-      
-        <script src="js/print-site.js"></script>
       
         <script src="js/promptremover.js"></script>
       
