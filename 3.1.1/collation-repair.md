@@ -4,11 +4,11 @@
 
 PostgreSQL sorts text with the locale rules of the `glibc` or ICU library in the database image. When an upgrade, a change of the image tag suffix or a migration from Crunchy moves your data to an image with different rules, the existing indexes, partitions and constraints keep the old order. Queries can then miss rows, and unique indexes can let duplicate keys in.
 
-This page shows how to find and repair those objects. You need it only if the collation risk assessment showed that a locale you use changed. For the background, see the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.html#glibc-collation-changes-between-images).
+This page shows how to find and repair those objects. You need it only if the collation risk assessment showed that a locale you use changed. For the background, see the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md#glibc-collation-changes-between-images).
 
 ## When you need this procedure
 
-Run the collation risk assessment before you change the image: on the [minor upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html#assess-the-collation-risk) or [major upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html#assess-the-collation-risk) page, or in the [pre-migration checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#assess-the-collation-risk) for a migration. Its result decides what you do here, for each database separately:
+Run the collation risk assessment before you change the image: on the [minor upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md#assess-the-collation-risk) or [major upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md#assess-the-collation-risk) page, or in the [pre-migration checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#assess-the-collation-risk) for a migration. Its result decides what you do here, for each database separately:
 
 | Assessment result for a database                                                | What to do                                                                                          |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -22,11 +22,11 @@ The full procedure reads every table several times and rebuilds every index. Its
 
 ## Before you start
 
-1. **Rehearse the repair.** [Restore a recent backup to a new cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.html) that uses the target image, follow this page there, and measure how long it takes. Plan the maintenance window from that time.
+1. **Rehearse the repair.** [Restore a recent backup to a new cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md) that uses the target image, follow this page there, and measure how long it takes. Plan the maintenance window from that time.
 
 1. **Stop writes before you change the image.** From the moment a Pod starts on the new image, the old indexes let duplicate keys in, and `INSERT ... ON CONFLICT` can insert rows it should skip. Scale the applications that write to the database to zero replicas, for example:
 
-   ```
+   ```bash
    kubectl scale deployment <application> -n <application-namespace> --replicas=0
    ```
 
@@ -36,7 +36,7 @@ The full procedure reads every table several times and rebuilds every index. Its
 
 1. **Open one `psql` session on the primary.** Several steps use session settings and the `psql` command `\gexec`, so run all steps of one database in the same session. Find the primary Pod and connect to the database:
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> -l postgres-operator.crunchydata.com/role=primary
    kubectl exec -it -n <namespace> <primary-pod> -c database -- psql -d <database_name>
    ```
@@ -51,7 +51,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
 1. Find the indexes that depend on a `glibc` collation. In the full procedure, the list shows which unique indexes can fail in step 2:
 
-   ```
+   ```sql
    WITH db AS (
      SELECT datlocprovider = 'c'
             AND datcollate NOT IN ('C', 'POSIX') AS default_is_libc
@@ -92,7 +92,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
    Sample output
 
-   ```
+   ```text
     schema | table_name |     index_name      | index_type |        collation         | is_unique |  partial_predicate
    --------+------------+---------------------+------------+--------------------------+-----------+----------------------
     public | customers  | customers_doc_idx   | btree      | database default (jsonb) | f         |
@@ -110,13 +110,13 @@ Repair in this order, because each step relies on the previous one. In the full 
 
    - Full procedure: rebuild all indexes of the database. `VERBOSE` prints each table as it’s done:
 
-     ```
+     ```sql
      REINDEX (VERBOSE) DATABASE <database_name>;
      ```
 
    - Targeted repair: rebuild each index from the step 1 list whose collation changed:
 
-     ```
+     ```sql
      REINDEX INDEX <index_name>;
      ```
 
@@ -126,7 +126,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
    To find the duplicates, turn off index scans in your session, so that PostgreSQL doesn’t read the broken index:
 
-   ```
+   ```sql
    SET enable_indexscan = off;
    SET enable_indexonlyscan = off;
    SET enable_bitmapscan = off;
@@ -142,7 +142,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
    1. Find the partitioned tables whose key uses a `glibc` collation:
 
-      ```
+      ```sql
       WITH db AS (
         SELECT datlocprovider = 'c' AND datcollate NOT IN ('C', 'POSIX') AS default_is_libc
         FROM pg_database WHERE datname = current_database()
@@ -168,7 +168,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
    1. For each table from the list, count the rows that are outside the bounds of their partition. Run this in `psql`. `\gexec` runs the query that the first query builds:
 
-      ```
+      ```sql
       SET enable_indexscan = off;
       SET enable_indexonlyscan = off;
       SET enable_bitmapscan = off;
@@ -187,7 +187,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
       If another table has a foreign key that references this table, drop that foreign key first. Otherwise the move fails with `violates foreign key constraint`, or, if the foreign key has `ON DELETE CASCADE`, deletes the referencing rows without an error. To find these foreign keys, run:
 
-      ```
+      ```sql
       SELECT conrelid::regclass AS table_name, conname AS constraint_name,
              pg_get_constraintdef(oid) AS definition
       FROM pg_constraint
@@ -198,7 +198,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
       Then run the move in `psql`, in the same session as the previous step, so that index scans stay off. The query builds a statement for each partition, and `\gexec` runs them. Each statement deletes the misplaced rows from one partition and inserts them through the top-level table:
 
-      ```
+      ```sql
       SELECT format(
                'WITH moved AS (DELETE FROM ONLY %s WHERE NOT (%s) RETURNING %s) INSERT INTO %s (%s) %s SELECT %s FROM moved',
                t.relid, pg_get_partition_constraintdef(t.relid), cols.list,
@@ -218,7 +218,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
       The statements list the columns by name and leave out generated columns, which PostgreSQL computes again. For an identity column defined as `GENERATED ALWAYS`, they add `OVERRIDING SYSTEM VALUE`, so each row keeps its value. A statement for a partition without misplaced rows reports `INSERT 0 0`. For example, for the partition `sales_low` of the table `sales`, the query builds:
 
-      ```
+      ```sql
       WITH moved AS (DELETE FROM ONLY sales_low WHERE NOT (((sku IS NOT NULL) AND (sku < 'm'::text COLLATE "C.utf8"))) RETURNING id, sku, qty) INSERT INTO sales (id, sku, qty) OVERRIDING SYSTEM VALUE SELECT id, sku, qty FROM moved
       ```
 
@@ -228,7 +228,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
       When all rows are moved, add the foreign keys back with `NOT VALID`, then validate them:
 
-      ```
+      ```sql
       ALTER TABLE <table_name> ADD CONSTRAINT <constraint_name> <definition> NOT VALID;
       ALTER TABLE <table_name> VALIDATE CONSTRAINT <constraint_name>;
       ```
@@ -244,13 +244,13 @@ Repair in this order, because each step relies on the previous one. In the full 
 
 1. Record the new collation version. `REFRESH COLLATION VERSION` only updates the metadata and doesn’t repair anything, so run it last:
 
-   ```
+   ```sql
    ALTER DATABASE <database_name> REFRESH COLLATION VERSION;
    ```
 
    If a column or an index uses a collation other than the database default, refresh that collation too:
 
-   ```
+   ```sql
    ALTER COLLATION <collation_name> REFRESH VERSION;
    ```
 
@@ -260,7 +260,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
 1. Update the planner statistics:
 
-   ```
+   ```sql
    ANALYZE;
    ```
 
@@ -268,7 +268,7 @@ Repair in this order, because each step relies on the previous one. In the full 
 
 1. Check the indexes of all databases with `pg_amcheck` in the `database` container of the primary Pod:
 
-   ```
+   ```bash
    kubectl exec -n <namespace> <primary-pod> -c database -- \
      pg_amcheck --all --install-missing --heapallindexed
    ```
@@ -281,6 +281,6 @@ Repair in this order, because each step relies on the previous one. In the full 
 
 ## See also
 
-- [glibc collation changes between images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.html#glibc-collation-changes-between-images) explains why the sort order changes and what breaks.
-- [Minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html) and [Major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html) show when to run this procedure during an upgrade.
-- [Pre-migration compatibility checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#decide-what-to-do-if-the-libraries-differ) show when to run it for each migration method from Crunchy.
+- [glibc collation changes between images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md#glibc-collation-changes-between-images) explains why the sort order changes and what breaks.
+- [Minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md) and [Major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md) show when to run this procedure during an upgrade.
+- [Pre-migration compatibility checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#decide-what-to-do-if-the-libraries-differ) show when to run it for each migration method from Crunchy.

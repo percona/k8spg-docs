@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7176,7 +7176,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h2 id="custom-extensions-on-rancher-rke2">Custom extensions on Rancher (RKE2)<a data-markdown-ignore class="headerlink" href="#custom-extensions-on-rancher-rke2" title="Permanent link">¶</a></h2>
 <p>When you enable custom extensions, the Operator restarts the cluster’s Pods. On Rancher (RKE2) clusters, a former primary may fail to rejoin the cluster as the replica if it has a diverged timeline.</p>
 <p>The affected Pod’s PostgreSQL log shows the following:</p>
-<div class="highlight"><pre><span></span><code>LOG:  invalid xl_info in checkpoint record
+<div class="language-text highlight"><pre><span></span><code>LOG:  invalid xl_info in checkpoint record
 PANIC:  could not locate a valid checkpoint record at &lt;LSN&gt;
 </code></pre></div>
 <p>To recover, you must manually <a href="reinit.html#reinitialize-by-deleting-replica-pod-and-its-persistentvolumeclaim">reinitialize the replica</a>. Before doing so, check if this replica has any transactions that are not replicated anywhere else. Then remove its data directory and let the instance perform a full copy from the primary.</p>
@@ -7225,19 +7225,19 @@ PANIC:  could not locate a valid checkpoint record at &lt;LSN&gt;
 <ol>
 <li>
 <p>Delete the CA Secret <code>&lt;cluster-name&gt;-cluster-ca-cert</code> that still remains on the Operator’s internal PKI:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>Secret<span class="w"> </span>&lt;cluster-name&gt;cluster-ca-cert&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>Secret<span class="w"> </span>&lt;cluster-name&gt;cluster-ca-cert&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>This makes the Operator to recreate the Secret through the cert-manager, with the correct keys.</p>
 </li>
 <li>
 <p>Trigger the cluster reconciliation. You can do so by deleting the <code>pgBouncer</code> Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;cluster-name&gt;-pgbouncer-&lt;hash&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;cluster-name&gt;-pgbouncer-&lt;hash&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>The Operator detects the missing root CA Secret, creates cert-manager resources for the CA, and lets cert-manager issue new leaf certificates.</p>
 </li>
 <li>
 <p>Check the Issuer and Certificate status:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>issuers<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>issuers<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 kubectl<span class="w"> </span>get<span class="w"> </span>certificates<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>Both Issuer and Certificate resources must report the <code>Ready</code> status.</p>

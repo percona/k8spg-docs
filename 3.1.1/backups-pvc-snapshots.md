@@ -4,7 +4,7 @@
 
 This feature is in the tech preview stage. The API and behavior may change in future releases.
 
-This document provides an overview of PVC snapshots. If you are familiar with the concept and want to try it out, jump to the [Configure and use PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.html) tutorial. If you run on Amazon EKS, start with [Set up PVC snapshots on EKS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup-eks.html).
+This document provides an overview of PVC snapshots. If you are familiar with the concept and want to try it out, jump to the [Configure and use PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.md) tutorial. If you run on Amazon EKS, start with [Set up PVC snapshots on EKS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup-eks.md).
 
 By reading this document you will learn the following:
 
@@ -52,7 +52,7 @@ Before enabling PVC snapshots, ensure the following:
 
 1. Your Kubernetes cluster must have the VolumeSnapshot CRDs installed. Verify if they are installed with this command:
 
-   ```
+   ```bash
    kubectl get crd volumesnapshots.snapshot.storage.k8s.io
    ```
 
@@ -62,13 +62,13 @@ Before enabling PVC snapshots, ensure the following:
 
 1. At least one `VolumeSnapshotClass` must exist and be compatible with the storage class used by your PostgreSQL data volumes. Check it with:
 
-```
+```bash
 kubectl get volumesnapshotclasses
 ```
 
-See how to add it in the [Add a VolumeSnapshotClass](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.html#add-a-volumesnapshotclass) section.
+See how to add it in the [Add a VolumeSnapshotClass](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.md#add-a-volumesnapshotclass) section.
 
-1. You must explicitly enable the `BackupSnapshots` feature gate in the Operator Deployment. See [Enable the feature gate](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.html#enable-the-feature-gate).
+1. You must explicitly enable the `BackupSnapshots` feature gate in the Operator Deployment. See [Enable the feature gate](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.md#enable-the-feature-gate).
 1. You must explicitly specify the storage class whose CSI driver supports VolumeSnapshot API in the `spec.instances.[]dataVolumeClaimSpec.storageClassName` option in the Custom Resource for your cluster.
 
 ## Limitations
@@ -79,4 +79,4 @@ See how to add it in the [Add a VolumeSnapshotClass](https://docs.percona.com/pe
 - **One snapshot backup at a time** – You can only run one snapshot backup at a time on a given cluster; concurrent snapshot backups are not supported.
 - **No automatic retention policy for scheduled backups yet** - You must manually delete outdated backup objects. Retention policy is planned to be added in future releases.
 
-[Configure PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.html)
+[Configure PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.md)

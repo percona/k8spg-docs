@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 2.8.0 (2025-11-13)
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 ## Release Highlights
 
@@ -14,7 +14,7 @@ You no longer have to define full login and connection information within a Secr
 
 However, if you choose a custom name for the Secret, you must still reference it explicitly in the Custom Resource under the `users[].secretName` field. This ensures the Operator can locate and apply it correctly.
 
-Read more about managing user passwords in the [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#managing-user-passwords).
+Read more about managing user passwords in the [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#managing-user-passwords).
 
 This enhancement makes the management of user credentials more straightforward.
 
@@ -22,7 +22,7 @@ This enhancement makes the management of user credentials more straightforward.
 
 PostgreSQL can now use huge pages if they are enabled for your Kubernetes cluster. Instruct the Operator to use huge pages when deploying a PostgreSQL cluster with this configuration:
 
-```
+```yaml
 spec:
   instances:
     - name: instance1
@@ -32,7 +32,7 @@ spec:
           memory: 4Gi
 ```
 
-This improvement leads to a more efficient memory utilization and improved performance. Learn more about huge pages and their use in the [Huge pages](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/huge-pages.html) chapter.
+This improvement leads to a more efficient memory utilization and improved performance. Learn more about huge pages and their use in the [Huge pages](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/huge-pages.md) chapter.
 
 ### Expanded S3 compatibility for custom extensions
 
@@ -43,7 +43,7 @@ To address these issues, you can now fine-tune the Operator with these new optio
 - `forcePathStyle` enforces path-style access instead of virtual-hosted style
 - `disableSSL` disables SSL verification to allow successful downloads.
 
-```
+```yaml
 extensions:
     image: docker.io/perconalab/percona-postgresql-operator:main
     storage:
@@ -131,11 +131,11 @@ Attempting to use the Operator with other PostgreSQL versions or custom images i
 
 - New repository for `postgresql` image.
 
-Now the Operator uses the official Percona Docker images for PosgreSQL. Pay attention to the new image path when you [upgrade the Operator and the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.html). Check the [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html) for exact image names.
+Now the Operator uses the official Percona Docker images for PosgreSQL. Pay attention to the new image path when you [upgrade the Operator and the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.md). Check the [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md) for exact image names.
 
 - The `patroni.patroniVersion` field in Custom Resource Definition is deprecated and will be removed in future releases. Starting with version 2.8.0, the Operator uses the `patroni.version` field in Custom Resource Definition to populate Patroni version.
 
-```
+```yaml
 patroni:
   status:
     systemIdentifier: "7569216022115639385"

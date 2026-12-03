@@ -37,7 +37,7 @@ Use the `kubectl describe pod` command to check which names are already in use.
 
 Here is the sample configuration of a sidecar container for a PostgreSQL instance Pod:
 
-```
+```yaml
 spec:
   instances:
   - name: instance1
@@ -50,23 +50,23 @@ spec:
     ....
 ```
 
-Find additional options suitable for the `sidecars` subsection in the [Custom Resource options reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html) and the [Kubernetes Workload API reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.30/#container-v1-core)
+Find additional options suitable for the `sidecars` subsection in the [Custom Resource options reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md) and the [Kubernetes Workload API reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.30/#container-v1-core)
 
 Apply your modifications:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml
 ```
 
 Running `kubectl describe` command for the appropriate Pod can bring you the information about the newly created container:
 
-```
+```bash
 kubectl describe pod cluster1-instance1
 ```
 
 Expected output
 
-```
+```text
 Name:            cluster1-instance1-n8v4-0
 ....
 Containers:
@@ -95,7 +95,7 @@ Mounts:
 
 You can login to your sidecar container as follows:
 
-```
+```bash
 kubectl exec -it cluster1-instance1n8v4-0 -c testcontainer -- sh
 / #
 ```
@@ -122,7 +122,7 @@ You can use PVCs with sidecar containers only when you deploy a new cluster. Upd
 
 The following example requests 1Gi storage with `sidecar-volume-claim` and mounts it to the `testcontainer` sidecar under `/volume0`:
 
-```
+```yaml
 spec:
   instances:
   - name: instance1
@@ -146,7 +146,7 @@ spec:
 
 Note
 
-If you set the `percona.com/delete-pvc` [finalizer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#finalizers-delete-pvc), the Operator deletes sidecar PVCs when the cluster is removed.
+If you set the `percona.com/delete-pvc` [finalizer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#finalizers-delete-pvc), the Operator deletes sidecar PVCs when the cluster is removed.
 
 ### Secret
 
@@ -156,7 +156,7 @@ Create the [Secret object](https://kubernetes.io/docs/concepts/configuration/sec
 
 Define the volume in `sidecarVolumes` and reference the Secret there, Then reference the volume in your sidecar `volumeMounts`:
 
-```
+```yaml
 spec:
   instances:
   - name: instance1
@@ -186,7 +186,7 @@ Then define the volume in `sidecarVolumes` and reference your configMap object. 
 
 This example creates a `sidecar-config` volume from the existing `myconfigmap` [configMap object](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/) and mounts it under `/config`:
 
-```
+```yaml
 spec:
   instances:
   - name: instance1
@@ -208,7 +208,7 @@ spec:
 
 You can use an [NFS volume](https://kubernetes.io/docs/concepts/storage/volumes/#nfs) to mount a shared NFS export into your sidecar. Add it to `sidecarVolumes`:
 
-```
+```yaml
 spec:
   instances:
   - name: instance1

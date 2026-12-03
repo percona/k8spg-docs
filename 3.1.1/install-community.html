@@ -130,7 +130,7 @@ for PostgreSQL, such as TimescaleDB or Citus.">
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md"></head>
   
   
     
@@ -140,7 +140,7 @@ for PostgreSQL, such as TimescaleDB or Citus.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7036,29 +7036,29 @@ PostgreSQL images.</p>
 <li>
 <p>Clone the <code>percona-postgresql-operator</code> repository. You will edit the
    cluster Custom Resource. Specify your desired version with the <code>-b</code> flag:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
 <span class="nb">cd</span><span class="w"> </span>percona-postgresql-operator
 </code></pre></div>
 </li>
 <li>
 <p>Create the Kubernetes namespace for your cluster and export it as an environment variable. Isolating workloads in a
    custom namespace is a good practice. Replace the <code>&lt;my-namespace&gt;</code> placeholder with your value:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>&lt;my-namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>&lt;my-namespace&gt;
 <span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;my-namespace&gt;
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>namespace/&lt;my-namespace&gt; was created
+<div class="language-text no-copy highlight"><pre><span></span><code>namespace/&lt;my-namespace&gt; was created
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Create the Operator Deployment with the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>deploy/bundle.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>deploy/bundle.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>customresourcedefinition.apiextensions.k8s.io/crunchybridgeclusters.postgres-operator.crunchydata.com serverside-applied
+<div class="language-text no-copy highlight"><pre><span></span><code>customresourcedefinition.apiextensions.k8s.io/crunchybridgeclusters.postgres-operator.crunchydata.com serverside-applied
 customresourcedefinition.apiextensions.k8s.io/perconapgbackups.pgv2.percona.com serverside-applied
 customresourcedefinition.apiextensions.k8s.io/perconapgclusters.pgv2.percona.com serverside-applied
 customresourcedefinition.apiextensions.k8s.io/perconapgrestores.pgv2.percona.com serverside-applied
@@ -7086,7 +7086,7 @@ unchanged. The Operator manages instances, backups, replication
 and the rest of the cluster lifecycle the same way.</li>
 </ul>
 <p>This is the example for PostgreSQL 18:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
@@ -7103,23 +7103,23 @@ and the rest of the cluster lifecycle the same way.</li>
 </li>
 <li>
 <p>Deploy the cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster1 created
+<div class="language-text no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster1 created
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Check the Operator and cluster Pods status:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>The creation process may take some time. When the process is over, your
 cluster obtains the <code>ready</code> status.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME       ENDPOINT                                   STATUS   POSTGRES   PGBOUNCER   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME       ENDPOINT                                   STATUS   POSTGRES   PGBOUNCER   AGE
 cluster1   cluster1-pgbouncer.postgres-operator.svc   ready    3          3           143m
 </code></pre></div>
 </details>
@@ -7134,16 +7134,16 @@ community images.</p>
 <p>The Dockerfile, package list, and sample build targets ship in
 <a href="https://github.com/percona/percona-docker/tree/main/postgresql-containers/community">percona-docker/postgresql-containers/community <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> repository.</p>
 <p>To build and push UBI9 images to your registry, use the following commands:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>buildx<span class="w"> </span>create<span class="w"> </span>--use<span class="w"> </span>--name<span class="w"> </span>multiarch
+<div class="language-bash highlight"><pre><span></span><code>docker<span class="w"> </span>buildx<span class="w"> </span>create<span class="w"> </span>--use<span class="w"> </span>--name<span class="w"> </span>multiarch
 git<span class="w"> </span>clone<span class="w"> </span>https://github.com/percona/percona-docker
 <span class="nb">cd</span><span class="w"> </span>percona-docker/postgresql-containers/community
 make<span class="w"> </span>all<span class="w"> </span><span class="nv">TAG</span><span class="o">=</span><span class="m">1</span>.0.0<span class="w"> </span><span class="nv">REGISTRY</span><span class="o">=</span>myrepo/percona-postgresql-operator
 </code></pre></div>
 <p>To build a single PostgreSQL major version, run:</p>
-<div class="highlight"><pre><span></span><code>make<span class="w"> </span>postgres17<span class="w"> </span><span class="nv">TAG</span><span class="o">=</span><span class="m">1</span>.0.0<span class="w"> </span><span class="nv">REGISTRY</span><span class="o">=</span>myrepo/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>make<span class="w"> </span>postgres17<span class="w"> </span><span class="nv">TAG</span><span class="o">=</span><span class="m">1</span>.0.0<span class="w"> </span><span class="nv">REGISTRY</span><span class="o">=</span>myrepo/percona-postgresql-operator
 </code></pre></div>
 <p>To build UBI8 variants, run:</p>
-<div class="highlight"><pre><span></span><code>make<span class="w"> </span>all-ubi8<span class="w"> </span><span class="nv">TAG</span><span class="o">=</span><span class="m">1</span>.0.0-ubi8<span class="w"> </span><span class="nv">REGISTRY</span><span class="o">=</span>myrepo/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>make<span class="w"> </span>all-ubi8<span class="w"> </span><span class="nv">TAG</span><span class="o">=</span><span class="m">1</span>.0.0-ubi8<span class="w"> </span><span class="nv">REGISTRY</span><span class="o">=</span>myrepo/percona-postgresql-operator
 </code></pre></div>
 <p><code>make all</code> builds the PostgreSQL, pgBouncer, and pgBackRest images so that they
 stay version-aligned. After the images are in your registry, set

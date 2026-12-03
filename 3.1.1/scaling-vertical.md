@@ -2,11 +2,11 @@
 
 # Scale a PostgreSQL cluster vertically
 
-Vertical scaling adds CPU, memory, or disk to existing PostgreSQL members. Use it when the cluster needs more resources per Pod rather than more members. For adding members, see [Scale horizontally](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-horizontal.html).
+Vertical scaling adds CPU, memory, or disk to existing PostgreSQL members. Use it when the cluster needs more resources per Pod rather than more members. For adding members, see [Scale horizontally](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-horizontal.md).
 
 ## Scale compute resources
 
-The Operator deploys and manages several components: PostgreSQL instances, pgBouncer, pgBackRest, and others. See [Architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.html) for the full list.
+The Operator deploys and manages several components: PostgreSQL instances, pgBouncer, pgBackRest, and others. See [Architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.md) for the full list.
 
 You can manage CPU or memory for every component in the corresponding section of the Custom Resource. The Operator follows the Kubernetes model for [requests and limits](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) :
 
@@ -15,7 +15,7 @@ You can manage CPU or memory for every component in the corresponding section of
 
 You can set both `requests` and `limits` in the `resources` section. For example:
 
-```
+```yaml
 spec:
 ...
   instances:
@@ -32,7 +32,7 @@ spec:
 
 If you set only `limits` and omit `requests`, Kubernetes defaults the request to the limit value.
 
-See the [Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html) for other components.
+See the [Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md) for other components.
 
 ## Scale storage
 
@@ -50,13 +50,13 @@ Use storage scaling to keep up with growing data while keeping the cluster onlin
 
 For either option, the volume type must support PVC expansion. To check if your storage supports the expansion capability, run the following command:
 
-```
+```bash
 kubectl describe sc <storage class name> | grep AllowVolumeExpansion
 ```
 
 Expected output
 
-```
+```text
 AllowVolumeExpansion: true
 ```
 
@@ -70,7 +70,7 @@ To resize storage, do the following:
 
 1. Edit the `deploy/cr.yaml` file and set the new size under `instances[].dataVolumeClaimSpec.resources.requests.storage`:
 
-   ```
+   ```yaml
    spec:
      ...
      instances:
@@ -83,7 +83,7 @@ To resize storage, do the following:
 
 1. Apply the changes:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml
    ```
 
@@ -105,7 +105,7 @@ To enable automated storage resizing, do the following:
 
 1. Turn on the feature gate via the `PGO_FEATURE_GATES` environment variable in the `deploy/operator.yaml` manifest (or in the appropriate part of `deploy/bundle.yaml` / `deploy/cw-bundle.yaml`):
 
-   ```
+   ```yaml
    ...
    subjects:
    - kind: ServiceAccount
@@ -125,7 +125,7 @@ To enable automated storage resizing, do the following:
    - For PostgreSQL data volumes, use the `spec.instances[].dataVolumeClaimSpec.resources.limits.storage` Custom Resource option
    - For pgBackRest repository volumes, use the `spec.backups.pgbackrest.repos[].volume.volumeClaimSpec.resources.limits.storage` Custom Resource option:
 
-   ```
+   ```yaml
    spec:
      ...
      instances:

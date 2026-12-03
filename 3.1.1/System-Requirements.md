@@ -45,10 +45,10 @@ We strongly recommend [enabling huge pages](https://kubernetes.io/docs/tasks/man
 
 Choose how you wish to install Percona Operator for PostgreSQL:
 
-- [with Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.html)
-- [with `kubectl`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.html)
-- [on Minikube](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/minikube.html)
-- [on Google Kubernetes Engine (GKE)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/gke.html)
-- [on Amazon Elastic Kubernetes Service (AWS EKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/eks.html)
-- [on Azure Kubernetes Service (AKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.html)
-- [in a general Kubernetes-based environment](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubernetes.html)
+- [with Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.md)
+- [with `kubectl`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.md)
+- [on Minikube](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/minikube.md)
+- [on Google Kubernetes Engine (GKE)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/gke.md)
+- [on Amazon Elastic Kubernetes Service (AWS EKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/eks.md)
+- [on Azure Kubernetes Service (AKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.md)
+- [in a general Kubernetes-based environment](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubernetes.md)

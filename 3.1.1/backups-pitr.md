@@ -6,9 +6,9 @@ Point-in-time recovery (PITR) lets you restore your database to the state it was
 
 This document explains how point-in-time recovery works with the Operator and how to use the latest restorable time when you choose a restore target. If you already know the concept and want the steps, jump to a tutorial:
 
-- [In-place restore with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.html)
-- [Restore to a new cluster with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.html)
-- [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#in-place-restore-with-point-in-time-recovery)
+- [In-place restore with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.md)
+- [Restore to a new cluster with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.md)
+- [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#in-place-restore-with-point-in-time-recovery)
 
 ## How it works
 
@@ -19,7 +19,7 @@ Point-in-time recovery combines a base backup with Write-Ahead Log (WAL) archive
 
 The Operator automatically creates an initial full backup when it creates a new cluster for you. That backup is the starting point for point-in-time recovery. It is required internally and does not appear when you run `kubectl get pg-backup`.
 
-By default, the Operator uses the latest successful full backup as the base. You can point the restore at another backup by its ID. See [Specify a base backup for point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.html#specify-a-base-backup-for-point-in-time-restore).
+By default, the Operator uses the latest successful full backup as the base. You can point the restore at another backup by its ID. See [Specify a base backup for point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.md#specify-a-base-backup-for-point-in-time-restore).
 
 ## What you need
 
@@ -31,7 +31,7 @@ To make a point-in-time restore, you need the following:
 
 ## Latest restorable time
 
-By default, the Operator tracks the latest restorable time for a backup. This behavior is controlled by the [backups.trackLatestRestorableTime](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupstracklatestrestorabletime) Custom Resource option.
+By default, the Operator tracks the latest restorable time for a backup. This behavior is controlled by the [backups.trackLatestRestorableTime](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupstracklatestrestorabletime) Custom Resource option.
 
 When tracking is enabled, the Operator records the timestamp of the latest committed transaction that has been archived to the backup repository. That value appears on the latest successful backup as `status.latestRestorableTime`. Use it as a safe upper bound when you choose a point-in-time restore target.
 
@@ -39,14 +39,14 @@ The Operator updates this field as WAL is archived.
 
 To view the latest restorable time, run:
 
-```
+```bash
 kubectl get pg-backup <backup_name> -n $NAMESPACE \
   -o jsonpath='{.status.latestRestorableTime}'
 ```
 
 Sample output
 
-```
+```text
 2025-06-13 18:52:33.238533+0000
 ```
 
@@ -60,7 +60,7 @@ Consider the following:
 
 Set `backups.trackLatestRestorableTime` to `false` if you do not need this helper. For example, to reduce archive overhead or S3 API usage from status checks or if a restricted security policy conflicts with the tracking archive command.
 
-```
+```yaml
 spec:
   backups:
     trackLatestRestorableTime: false
@@ -70,4 +70,4 @@ Backups and restores continue to work. When tracking is disabled, the Operator a
 
 ## Next steps
 
-[In-place point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.html) [Clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.html) [Point-in-time restore from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#in-place-restore-with-point-in-time-recovery)
+[In-place point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.md) [Clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.md) [Point-in-time restore from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#in-place-restore-with-point-in-time-recovery)

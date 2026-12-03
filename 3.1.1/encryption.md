@@ -33,11 +33,11 @@ WAL encryption protects write-ahead log segments on the database Pod storage. Wh
 1. Wraps the PostgreSQL `restore_command` with `pg_tde_restore_encrypt` so that WAL segments fetched from the repository are encrypted again on disk.
 1. Adjusts `pgBackRest` settings to ensure compatibility with encrypted WAL (`archive-async=n`, `checksum-page=n`, and `archive-header-check=n`).
 
-For the step-by-step procedure, see [Configure transparent data encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.html).
+For the step-by-step procedure, see [Configure transparent data encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.md).
 
 ### How WAL encryption interacts with backups
 
-`pg_tde` keeps WAL segments encrypted on the Pod disks. The archive command decrypts each segment before upload, and the restore command encrypts it after download. As a result, WAL files in the pgBackRest repository are stored in plaintext unless you also configure [pgBackRest repository encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.html) with `repo-cipher-pass`.
+`pg_tde` keeps WAL segments encrypted on the Pod disks. The archive command decrypts each segment before upload, and the restore command encrypts it after download. As a result, WAL files in the pgBackRest repository are stored in plaintext unless you also configure [pgBackRest repository encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.md) with `repo-cipher-pass`.
 
 Disabling asynchronous WAL archival (`archive-async=n`) can reduce archive throughput compared to clusters without WAL encryption.
 
@@ -46,7 +46,7 @@ After you change the Vault provider or token, create a new backup. Restoring fro
 ### Considerations for WAL encryption
 
 1. The safest time to enable WAL encryption is before the cluster has application writes.
-1. WAL segments in the pgBackRest repository are stored in plaintext unless you configure [pgBackRest repository encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.html).
+1. WAL segments in the pgBackRest repository are stored in plaintext unless you configure [pgBackRest repository encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.md).
 1. WAL encryption disables asynchronous WAL archival in pgBackRest, which can reduce archive performance.
 
 ## Status and conditions
@@ -55,7 +55,7 @@ The Operator tracks the `pg_tde` configuration with a revision hash and exposes 
 
 To see the `pg_tde` status, run:
 
-```
+```bash
 kubectl describe pg <cluster-name> -n <namespace>
 ```
 
@@ -103,11 +103,11 @@ If WAL encryption is enabled, create a new backup after you change the Vault pro
 1. You can configure Vault to communicate with the Operator with and without TLS. The `caSecret` field is optional; omit it only when you intentionally use HTTP. In practice, Vault usually requires TLS.
 1. The Operator does not assume anything about the contents of your secrets; you specify the secret names and keys in the Custom Resource. `tokenSecret` and `caSecret` may point to the same Secret or to different ones.
 1. You cannot set `extensions.pg_tde.enabled` to `true` without a `vault` section. After `pg_tde` has been enabled, you cannot remove the `pg_tde` or `vault` sections until you first set `enabled` to `false` and wait for Pod restarts.
-1. If you are using a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html), you must [configure `pg_tde`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.html) and the key provider on both the source (primary) and the standby clusters. This means you need to enable the extension and set up the key provider in each cluster’s Custom Resource. This configuration is essential for the standby to be able to write and access encrypted data from the source.
+1. If you are using a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md), you must [configure `pg_tde`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.md) and the key provider on both the source (primary) and the standby clusters. This means you need to enable the extension and set up the key provider in each cluster’s Custom Resource. This configuration is essential for the standby to be able to write and access encrypted data from the source.
 
 Initially, the Operator uses the key provider configuration from the source cluster to write data on the standby. If the standby cluster is promoted to become the new primary, it will generate its own key provider configuration. The data previously written remains accessible, provided that the proper key provider setup was completed on the standby before promotion. In summary, both the source and standby clusters require correct `pg_tde` and key provider configuration for seamless operation and failover.
 
-1. The Operator does not drop or rewrite encrypted objects for you. Before you disable `pg_tde`, you must remove encrypted objects yourself. See [Disable encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-disable.html) to learn more.
+1. The Operator does not drop or rewrite encrypted objects for you. Before you disable `pg_tde`, you must remove encrypted objects yourself. See [Disable encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-disable.md) to learn more.
 1. If you need to migrate from one Vault instance to another and rotate encryption keys at the same time, ensure you transfer all existing keys from the old Vault to the new Vault instance.
 
 ## Known limitations
@@ -116,4 +116,4 @@ Only HashiCorp Vault is currently supported as a key provider. Other providers a
 
 ## Next steps
 
-[Configure transparent data encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.html)
+[Configure transparent data encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.md)

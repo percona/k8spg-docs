@@ -129,7 +129,7 @@ database Pods and the Operator Pod.">
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.md"></head>
   
   
     
@@ -139,7 +139,7 @@ database Pods and the Operator Pod.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6897,27 +6897,27 @@ logs with the <code>kubectl logs</code> command:</p>
 <ul>
 <li>
 <p>Check logs of the <code>database</code> container:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>database
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>database
 </code></pre></div>
 </li>
 <li>
 <p>Check logs of the <code>pgbackrest</code> container:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>pgbackrest
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>pgbackrest
 </code></pre></div>
 </li>
 <li>
 <p>Check logs streamed by the Fluent Bit <code>logs</code> sidecar (when <a href="persistent-logging.html">persistent logging</a> is enabled):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>logs
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>logs
 </code></pre></div>
 </li>
 <li>
 <p>Filter logs of the <code>database</code> container which are not older than 600 seconds:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>database<span class="w"> </span>--since<span class="o">=</span>600s
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>database<span class="w"> </span>--since<span class="o">=</span>600s
 </code></pre></div>
 </li>
 <li>
 <p>Check logs of a previous instantiation of the <code>database</code> container, if any:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>database<span class="w"> </span>--previous
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-b5mr-0<span class="w"> </span>--container<span class="w"> </span>database<span class="w"> </span>--previous
 </code></pre></div>
 </li>
 </ul>
@@ -6925,7 +6925,7 @@ logs with the <code>kubectl logs</code> command:</p>
 <p>The pgBackRest tool used for backups <a href="https://pgbackrest.org/configuration.html#section-log/option-log-level-stderr">supports different log verbosity levels <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a>. By default, it logs warnings and errors, but sometimes fixing backup/restore issues can be simpler when you get more debugging information from it.</p>
 <p>Log verbosity is controlled by pgBackRest <a href="https://pgbackrest.org/configuration.html#section-log/option-log-level-stderr">–log-level-stderr <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> option.</p>
 <p>You can add it to the <code>deploy/backup.yaml</code> file to use it with <a href="backups-ondemand.html">on-demand backups</a> as follows:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGBackup</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backup1</span>

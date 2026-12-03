@@ -4,7 +4,7 @@
 
 You can customize the configuration of Percona Distribution for PostgreSQL and install it with customized parameters.
 
-To check available configuration options, see [deploy/cr.yaml](https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/cr.yaml) and [Custom Resource Options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html).
+To check available configuration options, see [deploy/cr.yaml](https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/cr.yaml) and [Custom Resource Options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md).
 
 **kubectl**
 
@@ -12,13 +12,13 @@ To customize the configuration when installing with `kubectl`, do the following:
 
 1. Clone the repository with all manifests and source code by executing the following command:
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    ```
 
 1. Edit the required options and apply your modified `deploy/cr.yaml` file as follows:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n postgres-operator
    ```
 
@@ -34,7 +34,7 @@ To pass a custom parameter to Helm, use the `--set key=value` flag with the `hel
 
 For example, to enable [Percona Monitoring and Management (PMM)](https://docs.percona.com/percona-monitoring-and-management/3/index.html) for the database cluster, run:
 
-```
+```bash
 helm install my-db percona/pg-db --version 3.1.1 --namespace my-namespace \
   --set postgresVersion=18.7.1-2 \
   --set pmm.enabled=true
@@ -44,13 +44,13 @@ helm install my-db percona/pg-db --version 3.1.1 --namespace my-namespace \
 
 Create a `values.yaml` file with your custom parameters and pass it to `helm install` with the `-f` or `--values` flag:
 
-```
+```bash
 helm install my-db percona/pg-db --version 3.1.1 --namespace my-namespace -f values.yaml
 ```
 
 Example `values.yaml`:
 
-```
+```yaml
 postgresVersion: 18.7.1-2
 pmm:
   enabled: true
@@ -69,14 +69,14 @@ You can override the default naming with the `nameOverride` or `fullnameOverride
 
 *Using `nameOverride`* — replaces the chart name but keeps the release name:
 
-```
+```bash
 helm install my-operator percona/pg-operator --namespace my-namespace \
   --set nameOverride=postgres-operator
 ```
 
 Deployment name: `my-operator-postgres-operator`.
 
-```
+```bash
 helm install cluster1 percona/pg-db -n my-namespace \
   --set nameOverride=postgres
 ```
@@ -85,14 +85,14 @@ Cluster name: `cluster1-postgres`.
 
 *Using `fullnameOverride`* — replaces the full resource name:
 
-```
+```bash
 helm install my-operator percona/pg-operator --namespace my-namespace \
   --set fullnameOverride=percona-postgresql-operator
 ```
 
 Deployment name: `percona-postgresql-operator`.
 
-```
+```bash
 helm install cluster1 percona/pg-db -n my-namespace \
   --set fullnameOverride=my-db
 ```
@@ -107,9 +107,9 @@ For the pg-db chart, the cluster name is limited to 21 characters, must consist 
 
 The following table lists commonly used values for the Operator and database charts. For the full list of options, see the chart values files.
 
-| Value                | Charts                                                                                                                                                                                             | Description                                                                                                                              |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `nameOverride`       | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml), [pg-db](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-db/values.yaml) | Replaces the chart name in generated resource names                                                                                      |
-| `fullnameOverride`   | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml), [pg-db](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-db/values.yaml) | Replaces the entire generated resource name                                                                                              |
-| `watchAllNamespaces` | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml)                                                                                             | Deploy the Operator in cluster-wide mode to watch all namespaces                                                                         |
-| `disableTelemetry`   | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml)                                                                                             | Disable telemetry collection. See [Telemetry](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/telemetry.html) for details |
+| Value                | Charts                                                                                                                                                                                             | Description                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `nameOverride`       | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml), [pg-db](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-db/values.yaml) | Replaces the chart name in generated resource names                                                                                    |
+| `fullnameOverride`   | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml), [pg-db](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-db/values.yaml) | Replaces the entire generated resource name                                                                                            |
+| `watchAllNamespaces` | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml)                                                                                             | Deploy the Operator in cluster-wide mode to watch all namespaces                                                                       |
+| `disableTelemetry`   | [pg-operator](https://github.com/percona/percona-helm-charts/blob/main/charts/pg-operator/values.yaml)                                                                                             | Disable telemetry collection. See [Telemetry](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/telemetry.md) for details |

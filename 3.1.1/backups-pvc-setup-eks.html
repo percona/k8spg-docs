@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup-eks.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup-eks.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup-eks.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7110,12 +7110,12 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li>Check the <a href="#prerequisites">prerequisites</a> and <a href="backups-pvc-snapshots.html#limitations">limitations</a></li>
 <li>
 <p>Clone the Operator repository to be able to edit manifests:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
 </code></pre></div>
 </li>
 <li>
 <p>Export the namespace where you run your cluster as an environment variable:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7124,7 +7124,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>EKS requires two addons for volume snapshots: the Amazon EBS CSI driver and the snapshot controller. You can enable them when you create the cluster or add them to an existing cluster.</p>
 <h4 id="option-a-add-addons-when-creating-the-cluster">Option A: Add addons when creating the cluster<a data-markdown-ignore class="headerlink" href="#option-a-add-addons-when-creating-the-cluster" title="Permanent link">¶</a></h4>
 <p>If you deploy the cluster with <code>eksctl</code> or a similar tool, include these addons in your cluster configuration:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">addons</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">addons</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">aws-ebs-csi-driver</span>
 <span class="w">    </span><span class="nt">wellKnownPolicies</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">ebsCSIController</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -7137,7 +7137,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </code></pre></div>
 <h4 id="option-b-add-addons-to-an-existing-cluster">Option B: Add addons to an existing cluster<a data-markdown-ignore class="headerlink" href="#option-b-add-addons-to-an-existing-cluster" title="Permanent link">¶</a></h4>
 <p>If your cluster already exists, enable the addons with the AWS CLI:</p>
-<div class="highlight"><pre><span></span><code>aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--cluster-name<span class="w"> </span>&lt;CLUSTER_NAME&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--addon-name<span class="w"> </span>aws-ebs-csi-driver<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--resolve-conflicts<span class="w"> </span>OVERWRITE
@@ -7152,7 +7152,7 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 <ol>
 <li>
 <p>Create a storage class configuration file:</p>
-<div class="highlight"><span class="filename">ebs-gp3-storage-class.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">storage.k8s.io/v1</span>
+<div class="language-yaml highlight"><span class="filename">ebs-gp3-storage-class.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">storage.k8s.io/v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StorageClass</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ebs-csi-gp3</span>
@@ -7165,7 +7165,7 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 </li>
 <li>
 <p>Apply the storage class:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>ebs-gp3-storage-class.yaml<span class="w"> </span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>ebs-gp3-storage-class.yaml<span class="w"> </span>
 </code></pre></div>
 </li>
 </ol>
@@ -7173,7 +7173,7 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 <ol>
 <li>
 <p>Create a VolumeSnapshotClass configuration file:</p>
-<div class="highlight"><span class="filename">ebs-gp3-snapshot-class.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snapshot.storage.k8s.io/v1</span>
+<div class="language-yaml highlight"><span class="filename">ebs-gp3-snapshot-class.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snapshot.storage.k8s.io/v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VolumeSnapshotClass</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ebs-csi-gp3</span>
@@ -7183,11 +7183,11 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 </li>
 <li>
 <p>Apply the VolumeSnapshotClass:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>ebs-gp3-snapshot-class.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>ebs-gp3-snapshot-class.yaml
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>volumesnapshotclass.snapshot.storage.k8s.io/ebs-csi-gp3 created
+<div class="language-text no-copy highlight"><pre><span></span><code>volumesnapshotclass.snapshot.storage.k8s.io/ebs-csi-gp3 created
 </code></pre></div>
 </details>
 </li>
@@ -7197,7 +7197,7 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 <ol>
 <li>
 <p>Edit the <code>deploy/operator.yaml</code> or <code>deploy/bundle.yaml</code> and set the <code>PGO_FEATURE_GATES</code> environment variable for the Operator Deployment to <code>"BackupSnapshots=true"</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">containers</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona-postgresql-operator</span>
 <span class="w">    </span><span class="nt">env</span><span class="p">:</span>
@@ -7207,10 +7207,10 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 </li>
 <li>
 <p>Apply the configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/operator.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/operator.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>or</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>deploy/bundle.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>deploy/bundle.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 </ol>
@@ -7219,13 +7219,13 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 <ol>
 <li>
 <p>Check the name of the <code>VolumeSnapshotClass</code> that works with your storage. You can list available classes with:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>volumesnapshotclasses
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>volumesnapshotclasses
 </code></pre></div>
 </li>
 <li>
 <p>Edit the <code>deploy/cr.yaml</code> Custom Resource. Reference the Storage Class you created in the <code>spec.instances.[]dataVolumeClaimSpec.storageClassName</code> option. The Operator then uses this storage class when it creates the cluster.</p>
 <p>Here’s the example configuration:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
 <span class="w">    </span><span class="nt">dataVolumeClaimSpec</span><span class="p">:</span><span class="w"> </span>
@@ -7243,7 +7243,7 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 <li><code>className</code> - the name of the <code>VolumeSnapshotClass</code></li>
 <li><code>mode</code> -  how to make backups. <code>offline</code> is currently the only supported mode.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">volumeSnapshots</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">className</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;name-of-your-volume-snapshot-class&gt;</span>
@@ -7252,7 +7252,7 @@ aws<span class="w"> </span>eks<span class="w"> </span>create-addon<span class="w
 </li>
 <li>
 <p>Apply the configuration to update the cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 </ol>

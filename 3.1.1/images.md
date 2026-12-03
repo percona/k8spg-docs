@@ -4,27 +4,27 @@
 
 This page lists Percona’s certified Docker images that you can use with Percona Operator for PostgreSQL 3.1.1.
 
-To find images for a specific Operator version, see [Retrieve Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/image-query.html).
+To find images for a specific Operator version, see [Retrieve Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/image-query.md).
 
-To run the Operator against upstream-built PostgreSQL images instead of Percona Distribution images, see [Deploy a cluster with community PostgreSQL images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.html) (tech preview).
+To run the Operator against upstream-built PostgreSQL images instead of Percona Distribution images, see [Deploy a cluster with community PostgreSQL images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md) (tech preview).
 
 ## Image path
 
 Each certified image uses this path:
 
-```
+```text
 <registry>/<namespace>/<image-name>:<tag>
 ```
 
 For example, `docker.io` is the registry, `percona` is the publisher, `percona-distribution-postgresql` is the component, and `18.7.1-2` is the tag:
 
-```
+```text
 docker.io/percona/percona-distribution-postgresql:18.7.1-2
 ```
 
 The same pattern applies to other components, for example:
 
-```
+```text
 docker.io/percona/percona-pgbouncer:1.26.1-2
 docker.io/percona/percona-pgbackrest:2.60.1-2
 ```
@@ -35,7 +35,7 @@ Starting with Operator 3.1.0, Percona Distribution images are available on UBI 8
 
 UBI 9 is the default. Those tags have no OS version, for example `18.7.1-2`. For UBI 8 and UBI 10, the `-ubi8` or `-ubi10` suffix is added to the tag:
 
-```
+```text
 docker.io/percona/percona-distribution-postgresql:18.7.1-2
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi10
@@ -163,6 +163,6 @@ PostgreSQL, PostGIS, and the upgrade images are built separately for each UBI ve
 | percona/fluentbit:5.1.4-2-ubi10 (x86_64)                                                     | b47868d05d0f888f7f1c66629e9be0018692f9dd471aacdaddd341930c830ad6 |
 | percona/fluentbit:5.1.4-2-ubi10 (ARM64)                                                      | 624073bce9ee7990ef19bb7f2a88acb5b1dbf9888a5822b97fe05ec7e3be452f |
 
-Keep every PostgreSQL instance in a cluster on the same UBI version. Switching UBI majors changes collation libraries. See [Minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html) and [Major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html).
+Keep every PostgreSQL instance in a cluster on the same UBI version. Switching UBI majors changes collation libraries. See [Minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md) and [Major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md).
 
 For older versions, please refer to the [old releases documentation archive](https://docs.percona.com/legacy-documentation/) .

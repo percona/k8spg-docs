@@ -25,15 +25,15 @@ The landing page for this service, [check.percona.com](https://check.percona.com
 
 You can disable telemetry with a special option when installing the Operator:
 
-- if you [install the Operator with helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.html), use the following installation command:
+- if you [install the Operator with helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.md), use the following installation command:
 
-```
+```bash
 helm install my-db percona/pg-db --version 3.1.1 --namespace my-namespace --set disable_telemetry="true"
 ```
 
 - if you don’t use helm for installation, you have to edit the `operator.yaml` before applying it with the `kubectl apply -f deploy/operator.yaml` command. Open the `operator.yaml` file with your text editor, find the `DISABLE_TELEMETRY` environment variable and set it to `"true"`
 
-```
+```yaml
 ...
 - name: DISABLE_TELEMETRY
   value: "true"

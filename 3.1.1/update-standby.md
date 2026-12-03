@@ -12,7 +12,7 @@ There is no need to perform any additional configuration on version 1.x cluster,
 
 1. Configure `spec.backups.pgbackrest.repos` Custom Resource option to point to the backup storage system. For example, for GCS, the repository would be defined similar to the following:
 
-   ```
+   ```yaml
    spec:
      backups:
        pgbackrest:
@@ -23,11 +23,11 @@ There is no need to perform any additional configuration on version 1.x cluster,
              region: us-central1
    ```
 
-1. Create and configure any required secrets or desired custom pgBackrest configuration as described in [the backup documentation for the version 2.x](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html).
+1. Create and configure any required secrets or desired custom pgBackrest configuration as described in [the backup documentation for the version 2.x](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md).
 
 1. Set the repository path in `backups.pgbackrest.global` section of the Custom Resource configuration file. By default it will be `/backrestrepo/&lt;clusterName>-backrest-shared-repo`:
 
-   ```
+   ```yaml
          spec:
          backups:
            pgbackrest:
@@ -37,7 +37,7 @@ There is no need to perform any additional configuration on version 1.x cluster,
 
 1. Enable the standby mode in `spec.standby` and point to the repository:
 
-   ```
+   ```yaml
    spec:
      standby:
        enabled: true
@@ -46,7 +46,7 @@ There is no need to perform any additional configuration on version 1.x cluster,
 
 1. Create the version 2.x cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml
    ```
 
@@ -56,13 +56,13 @@ Once the standby cluster is up and running, you can promote it.
 
 1. Delete version 1.x cluster, but ensure that `spec.keepBackups` is set to `true`.
 
-   ```
+   ```bash
    kubectl delete perconapgcluster cluster1
    ```
 
 1. Promote version 2.x cluster by disabling the standby mode:
 
-   ```
+   ```yaml
    spec:
      standby:
        enabled: false
@@ -76,13 +76,13 @@ Right after disabling standby, run the following SQL commands as a PostgreSQL su
 
 - add the managed replication user
 
-```
+```sql
 CREATE ROLE _crunchyrepl WITH LOGIN REPLICATION;
 ```
 
 - allow for the replication user to execute the functions required as part of “rewinding”
 
-```
+```sql
 GRANT EXECUTE ON function pg_catalog.pg_ls_dir(text, boolean, boolean) TO _crunchyrepl;
 GRANT EXECUTE ON function pg_catalog.pg_stat_file(text, boolean) TO _crunchyrepl;
 GRANT EXECUTE ON function pg_catalog.pg_read_binary_file(text) TO _crunchyrepl;

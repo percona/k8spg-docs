@@ -35,20 +35,20 @@ The PostgreSQL major version of the source and target database images must match
 
 Check the source (Crunchy) PostgreSQL version:
 
-```
+```bash
 kubectl exec -n <namespace> <source-postgres-pod> -c database -- \
   postgres --version
 ```
 
 Sample output
 
-```
+```text
 postgres (PostgreSQL) 18.6
 ```
 
-Check the version in the target Percona image as well. Find tags in [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html). If the Percona cluster is not running yet, start a temporary Pod from the target image:
+Check the version in the target Percona image as well. Find tags in [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md). If the Percona cluster is not running yet, start a temporary Pod from the target image:
 
-```
+```bash
 kubectl run pg-image-check --rm -it --restart=Never \
   --image=<percona-postgres-image> -- \
   postgres --version
@@ -56,7 +56,7 @@ kubectl run pg-image-check --rm -it --restart=Never \
 
 The major versions must match, for example:
 
-```
+```text
 Source: postgres (PostgreSQL) 18.6
 Target: postgres (PostgreSQL) 18.6 - Percona Server for PostgreSQL 18.6.1
 ```
@@ -69,20 +69,20 @@ Do not reuse `PGDATA` or restore a physical backup directly into a different Pos
 
 Check the architecture of both the source and target PostgreSQL containers:
 
-```
+```bash
 kubectl exec -n <namespace> <source-postgres-pod> -c database -- uname -m
 kubectl exec -n <namespace> <percona-postgres-pod> -c database -- uname -m
 ```
 
 Expected output
 
-```
+```text
 x86_64
 ```
 
 or:
 
-```
+```text
 aarch64
 ```
 
@@ -90,7 +90,7 @@ The source and target must use the same architecture.
 
 For example:
 
-```
+```text
 x86_64 -> x86_64    OK
 ARM64  -> ARM64     OK
 x86_64 -> ARM64     Not OK
@@ -130,27 +130,27 @@ Run these commands against the source Crunchy Pod. Repeat them against the targe
 
 Check the operating system used by the PostgreSQL container:
 
-```
+```bash
 kubectl exec -n <namespace> <postgres-pod> -c database -- \
   cat /etc/os-release
 ```
 
 Check the `glibc` package build. The output includes the release number after the version, so it shows a change that the version alone hides:
 
-```
+```bash
 kubectl exec -n <namespace> <postgres-pod> -c database -- \
   rpm -q glibc
 ```
 
 Sample output
 
-```
+```text
 glibc-2.34-275.el9_8.x86_64
 ```
 
 If the cluster with the target image doesn’t exist yet, start a temporary Pod from the image and run the same command:
 
-```
+```bash
 kubectl run glibc-check -n <namespace> --rm -i --restart=Never \
   --image=<postgres-image> --command -- \
   rpm -q glibc
@@ -160,7 +160,7 @@ Run the commands for the current image and for the target image, then compare th
 
 Also check that every locale your databases use exists in the target image:
 
-```
+```bash
 kubectl run locale-check -n <namespace> --rm -i --restart=Never \
   --image=<postgres-image> --command -- \
   locale -a
@@ -176,9 +176,9 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
 1. If the `glibc` build is the same in the current and the target image, and the ICU libraries match, stop here. The collation rules don’t change.
 
-1. [Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html) and list the default locale and locale provider of each database:
+1. [Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md) and list the default locale and locale provider of each database:
 
-   ```
+   ```sql
    SELECT datname, datlocprovider, datcollate, datcollversion
    FROM pg_database
    WHERE datallowconn;
@@ -186,7 +186,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    Sample output
 
-   ```
+   ```text
      datname  | datlocprovider | datcollate  | datcollversion
    -----------+----------------+-------------+----------------
     postgres  | c              | en_US.UTF-8 | 2.34
@@ -200,7 +200,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
 1. In every database, list the collations that columns, indexes, constraints, generated columns, views and partition keys use. Any of them can set a collation that differs from the database default:
 
-   ```
+   ```sql
    SELECT c.collname AS collation, c.collprovider, c.collcollate AS locale,
           count(*) AS objects
    FROM pg_depend d
@@ -216,7 +216,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    Sample output
 
-   ```
+   ```text
     collation  | collprovider |   locale    | objects
    ------------+--------------+-------------+---------
     C.utf8     | c            | C.utf8      |       1
@@ -234,7 +234,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    1. Export the distinct values of the text columns that use the locale to one file on your workstation. Only values in indexes, partition keys and constraints can break, so export only those columns. In `psql`, run:
 
-      ```
+      ```sql
       \copy (SELECT <column> FROM <table> UNION SELECT <column> FROM <other_table>) TO 'values.txt'
       ```
 
@@ -242,7 +242,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    1. Sort the same file in a temporary Pod of the current image and of the target image. The command prints a checksum of the sorted output, or a message if the image doesn’t have the locale:
 
-      ```
+      ```bash
       kubectl run sort-check -n <namespace> --rm -i --restart=Never \
         --image=<postgres-image> --command -- \
         sh -c 'if LC_ALL=<locale> locale 2>&1 >/dev/null | grep -q .; then echo "Locale <locale> is missing in this image"; else LC_ALL=<locale> sort | md5sum; fi' \
@@ -258,7 +258,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 1. Decide:
 
    - No locale on your list changed: you don’t need to repair anything.
-   - A locale on your list changed, or you can’t confirm that it didn’t: plan a repair. [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.html) tells you whether you need the full procedure or a targeted repair, and how to rehearse it. Stop writes before you change the image: from the moment a Pod starts on the new image, the old indexes let duplicate keys in.
+   - A locale on your list changed, or you can’t confirm that it didn’t: plan a repair. [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md) tells you whether you need the full procedure or a targeted repair, and how to rehearse it. Stop writes before you change the image: from the moment a Pod starts on the new image, the old indexes let duplicate keys in.
 
 ### Decide what to do if the libraries differ
 
@@ -282,7 +282,7 @@ When to run the steps depends on the migration method:
 
 ### Repair the affected objects
 
-Follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.html) on the primary of the Percona cluster, at the time the table in [Decide what to do if the libraries differ](#decide-what-to-do-if-the-libraries-differ) gives for your migration method.
+Follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md) on the primary of the Percona cluster, at the time the table in [Decide what to do if the libraries differ](#decide-what-to-do-if-the-libraries-differ) gives for your migration method.
 
 ## Compare extensions
 
@@ -298,7 +298,7 @@ Record the extension name and version in every application database before you m
 
 Extensions are installed per database. Check every application database, not only `postgres`:
 
-```
+```sql
 SELECT
     extname,
     extversion
@@ -308,7 +308,7 @@ ORDER BY extname;
 
 Sample output
 
-```
+```text
 extname             | extversion
 --------------------+-----------
 plpgsql             | 1.0
@@ -319,7 +319,7 @@ pgcrypto            | 1.3
 
 Record the libraries PostgreSQL loads at startup:
 
-```
+```sql
 SHOW shared_preload_libraries;
 ```
 
@@ -338,7 +338,7 @@ These built-in extensions use the following defaults:
 | `pgaudit`            | `pg_audit`              | `true`  |
 | `pg_cron`            | `pg_cron`               | `false` |
 
-Match the spec to the extensions the source database uses. See [Built-in extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.html#built-in-extensions) for the full list.
+Match the spec to the extensions the source database uses. See [Built-in extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md#built-in-extensions) for the full list.
 
 Warning
 
@@ -350,7 +350,7 @@ The following examples show `pgvector` configuration:
 
 **Operator version 3.0.0**
 
-```
+```yaml
 spec:
   extensions:
     builtin:
@@ -359,7 +359,7 @@ spec:
 
 **Operator version 3.1.0**
 
-```
+```yaml
 spec:
   extensions:
     pgvector:
@@ -370,17 +370,17 @@ When you enable a built-in extension that is already installed, the Operator run
 
 ### PostGIS
 
-PostGIS is a separate case. If the source cluster uses PostGIS, deploy the target with the [PostGIS image](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgis.html).
+PostGIS is a separate case. If the source cluster uses PostGIS, deploy the target with the [PostGIS image](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgis.md).
 
-A database upgrade does not update PostGIS. Run `SELECT PostGIS_Extensions_Upgrade();` in each database that uses PostGIS. See [Upgrade the PostGIS extension](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-extensions.html#upgrade-postgis-extension).
+A database upgrade does not update PostGIS. Run `SELECT PostGIS_Extensions_Upgrade();` in each database that uses PostGIS. See [Upgrade the PostGIS extension](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-extensions.md#upgrade-postgis-extension).
 
 ### Install extensions that are not in the Percona image
 
-Compare your `pg_extension` output with the Percona image you deploy. If you use extensions that are not in the Percona image, add them as [custom extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.html#add-custom-extensions).
+Compare your `pg_extension` output with the Percona image you deploy. If you use extensions that are not in the Percona image, add them as [custom extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md#add-custom-extensions).
 
 An extension that ships a native library needs that library to be present in the target PostgreSQL installation. If the extension requires startup preloading, also list its preload library in `shared_preload_libraries`; a `pg_extension` catalog row does not provide either requirement.
 
-For a preload library the Operator does not append, set `patroni.dynamicConfiguration.postgresql.parameters.shared_preload_libraries`. Include only those libraries. The Operator appends the libraries for built-in extensions you enable. See [Extension parameters](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.html#extension-parameters).
+For a preload library the Operator does not append, set `patroni.dynamicConfiguration.postgresql.parameters.shared_preload_libraries`. Include only those libraries. The Operator appends the libraries for built-in extensions you enable. See [Extension parameters](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.md#extension-parameters).
 
 ### Match set_user and pg_cron to the Operator version
 
@@ -391,9 +391,9 @@ For a preload library the Operator does not append, set `patroni.dynamicConfigur
 | `set_user` | Add it under `extensions.custom`. Include `set_user` in `shared_preload_libraries`. | Set `extensions.set_user.enabled` to `true`. The Operator appends `set_user` to `shared_preload_libraries`.                                           |
 | `pg_cron`  | Add it under `extensions.custom`. Include `pg_cron` in `shared_preload_libraries`.  | Set `extensions.pg_cron.enabled` to `true`. The Operator appends `pg_cron` to `shared_preload_libraries` and sets `cron.database_name` to `postgres`. |
 
-On Operator 3.0.0, first package and configure both as custom extensions by following [Add custom extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.html#add-custom-extensions). After you configure `extensions.image` and `extensions.storage`, add these entries:
+On Operator 3.0.0, first package and configure both as custom extensions by following [Add custom extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md#add-custom-extensions). After you configure `extensions.image` and `extensions.storage`, add these entries:
 
-```
+```yaml
 spec:
   extensions:
     custom:
@@ -410,7 +410,7 @@ spec:
 
 Starting with version 3.1.0, enable the built-in flags. The Operator appends `set_user` and `pg_cron` to `shared_preload_libraries`. Set that parameter for any other preload libraries:
 
-```
+```yaml
 spec:
   extensions:
     set_user:
@@ -427,23 +427,23 @@ If the source cluster schedules `pg_cron` jobs in a database other than `postgre
 
 On the source cluster, check the current value:
 
-```
+```sql
 SHOW cron.database_name;
 ```
 
 When the result is `postgres`, the existing jobs keep running. When it is another database, `pg_cron` stops reading the job list stored there. In that database, list the jobs:
 
-```
+```sql
 SELECT jobname, schedule, command, database FROM cron.job;
 ```
 
 After the Percona cluster is running, connect to the `postgres` database and create each job again with `cron.schedule_in_database`. The last argument is the database where the command runs (`appdb` in this example):
 
-```
+```sql
 SELECT cron.schedule_in_database('weekly-vacuum', '0 4 * * 0', 'VACUUM', 'appdb');
 ```
 
-You can also [add custom extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.html#add-custom-extensions) if you need them or if they are missing in Percona images. Evaluate the risk before you add any extension.
+You can also [add custom extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md#add-custom-extensions) if you need them or if they are missing in Percona images. Evaluate the risk before you add any extension.
 
 After the Percona cluster reports `Ready`, check the database logs. In every database that you recorded earlier, run `\dx` and confirm that each extension is installed at the version you tested.
 
@@ -458,7 +458,7 @@ The Operator doesn’t copy user credentials from Crunchy during migration. It g
 To keep the Crunchy passwords, do this **before** you create the cluster:
 
 - Copy the `password` and `verifier` keys into the `<clusterName>-pguser-<userName>` Secret
-- List every migrated user in `spec.users`. See [Understanding default user management](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#understanding-default-user-management) for the naming convention.
+- List every migrated user in `spec.users`. See [Understanding default user management](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#understanding-default-user-management) for the naming convention.
 
 ### Keep the user schema behavior Crunchy had
 
@@ -466,7 +466,7 @@ Crunchy puts a user’s tables in the `public` schema by default. The Operator�
 
 ### Recreate non-extension Postgres settings
 
-The Operator does not carry over Crunchy’s `dynamicConfiguration`. Only `pgaudit` is preloaded by default. If the source cluster set other `postgresql.conf` parameters or preloaded other libraries, add them under `patroni.dynamicConfiguration.postgresql.parameters` and `shared_preload_libraries` the same way you already did for extensions. See [Extension parameters](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.html#extension-parameters).
+The Operator does not carry over Crunchy’s `dynamicConfiguration`. Only `pgaudit` is preloaded by default. If the source cluster set other `postgresql.conf` parameters or preloaded other libraries, add them under `patroni.dynamicConfiguration.postgresql.parameters` and `shared_preload_libraries` the same way you already did for extensions. See [Extension parameters](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.md#extension-parameters).
 
 ### Update labels, Services and anything that reads them
 
@@ -474,13 +474,13 @@ The primary Pod’s `postgres-operator.crunchydata.com/role` label changes value
 
 ### Replace monitoring and admin tools
 
-pgMonitor, its `ccp_*` metrics, and its Grafana dashboards don’t carry over. Replace them with [Percona Monitoring and Management](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitor-kubernetes.html) or a [`postgres_exporter` sidecar](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgres-exporter.html).
+pgMonitor, its `ccp_*` metrics, and its Grafana dashboards don’t carry over. Replace them with [Percona Monitoring and Management](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitor-kubernetes.md) or a [`postgres_exporter` sidecar](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgres-exporter.md).
 
 pgAdmin and OpenTelemetry collection have no equivalent in the Operator. Plan an alternative before cutover if you depend on either.
 
 ### Rotate TLS certificates after a standby cutover
 
-[Migrating using a standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-standby.html) keeps Crunchy-issued certificates for mutual TLS during replication. Replace them with the Operator-issued or your own certificates after cutover, so the new primary doesn’t keep trusting Crunchy’s CA indefinitely.
+[Migrating using a standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-standby.md) keeps Crunchy-issued certificates for mutual TLS during replication. Replace them with the Operator-issued or your own certificates after cutover, so the new primary doesn’t keep trusting Crunchy’s CA indefinitely.
 
 ## Before you cut over
 

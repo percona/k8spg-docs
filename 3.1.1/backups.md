@@ -15,7 +15,7 @@ You can make backups in two ways:
 
 By default, the Operator uses the open source [pgBackRest](https://pgbackrest.org/) backup and restore utility to make backups.
 
-Starting with version 2.9.0, the Operator also supports [PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html) - storage-level copies of your data volumes. PVC snapshots offer much faster backups and restores. When used with `pgBackRest` WAL archiving, they maintain data consistency and enable you to make a [point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#in-place-restore-with-point-in-time-recovery) of your database.
+Starting with version 2.9.0, the Operator also supports [PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md) - storage-level copies of your data volumes. PVC snapshots offer much faster backups and restores. When used with `pgBackRest` WAL archiving, they maintain data consistency and enable you to make a [point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#in-place-restore-with-point-in-time-recovery) of your database.
 
 This feature is in the tech preview stage. You must explicitly enable it for the Operator deployment.
 
@@ -46,12 +46,12 @@ You have the following options to store PostgreSQL backups:
 
 - Cloud storage:
 
-  - [Amazon S3](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-s3.html) or any S3-compatible storage
-  - [Google Cloud Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-gcs.html)
-  - [Azure Blob Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.html)
+  - [Amazon S3](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-s3.md) or any S3-compatible storage
+  - [Google Cloud Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-gcs.md)
+  - [Azure Blob Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.md)
 
-- A [Persistent Volume](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-pv.html) attached to the pgBackRest Pod.
+- A [Persistent Volume](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-pv.md) attached to the pgBackRest Pod.
 
 ## Next steps
 
-Ready to move forward? [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.html)
+Ready to move forward? [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.md)

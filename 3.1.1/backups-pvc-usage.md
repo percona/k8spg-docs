@@ -13,7 +13,7 @@ Once the PVC snapshots are configured, you can use them to make backups and rest
 
    Here’s the example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGBackup
    metadata:
@@ -25,19 +25,19 @@ Once the PVC snapshots are configured, you can use them to make backups and rest
 
 1. Apply the configuration to start a backup:
 
-   ```
+   ```bash
    kubectl apply -f deploy/backup.yaml -n $NAMESPACE
    ```
 
 1. Check the backup status:
 
-   ```
+   ```bash
    kubectl get pg-backup my-snapshot-backup -n $NAMESPACE
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME      CLUSTER    REPO    DESTINATION   STATUS      TYPE   COMPLETED   AGE
    my-snapshot-backup                      cluster1   repo1                 Succeeded   snapshot   3m38s       3m53s
    ```
@@ -46,7 +46,7 @@ Once the PVC snapshots are configured, you can use them to make backups and rest
 
 1. Configure the backup schedule in your cluster Custom Resource. Edit the `deploy/cr.yaml` manifest. In the `schedule` key in the `volumeSnapshots` subsection under `backups`, specify the schedule in the Cron format for the snapshots to be made automatically. Your updated configuration should look like this:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -61,7 +61,7 @@ Once the PVC snapshots are configured, you can use them to make backups and rest
 
 1. Apply the configuration to update the cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
@@ -90,7 +90,7 @@ Follow the steps below to make a full in-place restore from a PVC snapshot.
 
    Here’s the example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGRestore
    metadata:
@@ -102,28 +102,28 @@ Follow the steps below to make a full in-place restore from a PVC snapshot.
 
 1. Apply the configuration to start a restore:
 
-   ```
+   ```bash
    kubectl apply -f deploy/restore.yaml -n $NAMESPACE
    ```
 
 1. Check the restore status:
 
-   ```
+   ```bash
    kubectl get pg-restore restore1 -n $NAMESPACE
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME         CLUSTER      STATUS      COMPLETED              AGE
    restore1     cluster1     Succeeded   2026-02-16T11:00:00Z   2m20s
    ```
 
 ## In-place restore with point-in-time recovery
 
-You can make a [point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html) from a PVC snapshot and replay WAL files from a WAL archive made with pgBackRest. For this scenario, your cluster must meet the following requirements:
+You can make a [point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md) from a PVC snapshot and replay WAL files from a WAL archive made with pgBackRest. For this scenario, your cluster must meet the following requirements:
 
-1. Have a `pgBackRest` configuration, including the backup storage and at least one repository. See the [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.html) section for configuration steps.
+1. Have a `pgBackRest` configuration, including the backup storage and at least one repository. See the [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.md) section for configuration steps.
 1. The repository must have at least one WAL archive.
 
 The workflow for point-in-time restore is similar to [a full in-place restore](#in-place-restore-from-a-pvc-snapshot). After the Operator restores the data from the snapshot, it replays the WAL files from the WAL archive to bring the cluster to the target time.
@@ -138,13 +138,13 @@ Follow the steps below to make a point-in-time restore from a PVC snapshot.
 
    - List the backups:
 
-   ```
+   ```bash
    kubectl get pg-backup -n $NAMESPACE
    ```
 
-   - For a `pgBackRest` backup run the following command to get the [latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html#latest-restorable-time):
+   - For a `pgBackRest` backup run the following command to get the [latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md#latest-restorable-time):
 
-   ```
+   ```bash
    kubectl get pg-backup <backup_name> -n $NAMESPACE -o jsonpath='{.status.latestRestorableTime}'
    ```
 
@@ -163,7 +163,7 @@ Follow the steps below to make a point-in-time restore from a PVC snapshot.
 
    Here’s the example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGRestore
    metadata:
@@ -179,13 +179,13 @@ Follow the steps below to make a point-in-time restore from a PVC snapshot.
 
 1. Apply the configuration to start a restore:
 
-   ```
+   ```bash
    kubectl apply -f deploy/restore.yaml -n $NAMESPACE
    ```
 
 1. Check the restore status:
 
-   ```
+   ```bash
    kubectl get pg-restore pitr-restore -n $NAMESPACE
    ```
 
@@ -195,13 +195,13 @@ You can create a new cluster from a PVC snapshot. This is useful when you want t
 
 To create a new cluster from a PVC snapshot, you need to configure the `PerconaPGCluster` object and specify an `volumesnapshot` object as the `dataSource`. You also need to configure the `instances` and `backups` sections to set up the new cluster.
 
-For more information about the `dataSource` options, see the [Choose a `dataSource` option](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.html#choose-a-datasource-option) section. Also check the [Custom Resource reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#datasource-subsection) for all available options.
+For more information about the `dataSource` options, see the [Choose a `dataSource` option](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md#choose-a-datasource-option) section. Also check the [Custom Resource reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#datasource-subsection) for all available options.
 
 Follow the steps below to create a new cluster from a PVC snapshot.
 
 1. Create the namespace where a new cluster will be deployed and export it as the environment variable:
 
-   ```
+   ```bash
    kubectl create namespace <new-namespace>
    export NEW_NAMESPACE=<new-namespace>
    ```
@@ -214,7 +214,7 @@ Follow the steps below to create a new cluster from a PVC snapshot.
 
    Here’s the example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -237,7 +237,7 @@ Follow the steps below to create a new cluster from a PVC snapshot.
 
 1. Apply the configuration to create the new cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NEW_NAMESPACE
    ```
 

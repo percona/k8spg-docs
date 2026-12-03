@@ -8,15 +8,15 @@ Important
 
 This operation overwrites the current data and is destructive.
 
-For how point-in-time recovery works and how to use the latest restorable time, see [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html). For a full restore to the same cluster (without a target time), see [Restore to an existing PostgreSQL cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.html).
+For how point-in-time recovery works and how to use the latest restorable time, see [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md). For a full restore to the same cluster (without a target time), see [Restore to an existing PostgreSQL cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.md).
 
-If you restore from a PVC snapshot and then replay WAL, follow [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#in-place-restore-with-point-in-time-recovery) instead.
+If you restore from a PVC snapshot and then replay WAL, follow [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#in-place-restore-with-point-in-time-recovery) instead.
 
 ## Prepare your environment
 
 Export the namespace where your cluster is running as an environment variable. Replace the `<namespace>` placeholder with your value:
 
-```
+```bash
 export NAMESPACE=<namespace>
 ```
 
@@ -32,13 +32,13 @@ Here’s the sequence of steps to follow:
 
 1. List available backups:
 
-   ```
+   ```bash
    kubectl get pg-backup -n $NAMESPACE
    ```
 
-1. Determine the target restore time. Use the [latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html#latest-restorable-time) from your backup, or another timestamp that falls after a completed backup and within archived WAL:
+1. Determine the target restore time. Use the [latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md#latest-restorable-time) from your backup, or another timestamp that falls after a completed backup and within archived WAL:
 
-   ```
+   ```bash
    kubectl get pg-backup <backup_name> -n $NAMESPACE \
      -o jsonpath='{.status.latestRestorableTime}'
    ```
@@ -56,7 +56,7 @@ Here’s the sequence of steps to follow:
 
    Here’s the example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGRestore
    metadata:
@@ -71,7 +71,7 @@ Here’s the sequence of steps to follow:
 
 1. Start the restore process:
 
-   ```
+   ```bash
    kubectl apply -f deploy/restore.yaml -n $NAMESPACE
    ```
 
@@ -83,19 +83,19 @@ To get the backup ID, do the following:
 
 1. Get the Pod name:
 
-   ```
+   ```bash
    kubectl get pods -n $NAMESPACE
    ```
 
 1. Connect to the Pod and get the backup ID with the `pgbackrest --stanza=db info` command:
 
-   ```
+   ```bash
    kubectl -n $NAMESPACE exec -it cluster1-instance1-hcgr-0 -c database -- pgbackrest --stanza=db info
    ```
 
    Find ID of the needed backup in the output:
 
-   ```
+   ```text
    stanza: db
        status: ok
        cipher: none
@@ -122,7 +122,7 @@ To get the backup ID, do the following:
 
 1. Reference this backup ID in the *backup restore* configuration file:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGRestore
    metadata:
@@ -138,13 +138,13 @@ To get the backup ID, do the following:
 
 1. Start the restore:
 
-   ```
+   ```bash
    kubectl apply -f deploy/restore.yaml -n $NAMESPACE
    ```
 
 ## Related topics
 
-- [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html)
-- [Cluster clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.html)
-- [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#in-place-restore-with-point-in-time-recovery)
-- [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.html)
+- [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md)
+- [Cluster clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.md)
+- [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#in-place-restore-with-point-in-time-recovery)
+- [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.md)

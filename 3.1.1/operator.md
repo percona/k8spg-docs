@@ -6,7 +6,7 @@ The Cluster is configured via the [deploy/cr.yaml](https://github.com/percona/pe
 
 Note
 
-Some options cannot be changed after creation or have specific modification limits. See [Options with modification limits](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.html#custom-resource-options-with-modification-limits) for details.
+Some options cannot be changed after creation or have specific modification limits. See [Options with modification limits](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.md#custom-resource-options-with-modification-limits) for details.
 
 ## `metadata`
 
@@ -14,9 +14,9 @@ The metadata part of this file contains the following keys:
 
 - `name` (`cluster1` by default) sets the name of your Percona Distribution for PostgreSQL Cluster; it should include only [URL-compatible characters](https://datatracker.ietf.org/doc/html/rfc3986#section-2.3) , not exceed 22 characters, start with an alphabetic character, and end with an alphanumeric character;
 - `annotations.pgv2.percona.com/custom-patroni-version` [Kubernetes annotation](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/) which allows turning off automatic Patroni version detection by the Operator. You can use this annotation to set the version manually (“3” for Patroni 3.x, “4” for Patroni 4.x).
-- `finalizers.percona.com/delete-ssl` if present, activates the [Finalizer](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#finalizers) which deletes [objects, created for SSL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html) (Secret, certificate, and issuer) after the cluster deletion event (off by default).
+- `finalizers.percona.com/delete-ssl` if present, activates the [Finalizer](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#finalizers) which deletes [objects, created for SSL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md) (Secret, certificate, and issuer) after the cluster deletion event (off by default).
 - `finalizers.percona.com/delete-pvc` if present, activates the [Finalizer](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#finalizers) which deletes [Persistent Volume Claims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) for the database cluster Pods and user Secrets after the deletion event (off by default).
-- `finalizers.percona.com/delete-backups` if present, activates the [Finalizer](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#finalizers) which deletes all the [backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html) of the database cluster from all configured repos on cluster deletion event (off by default). **`delete-backups` finalizer is in tech preview state, and it is not yet recommended for production environments.**
+- `finalizers.percona.com/delete-backups` if present, activates the [Finalizer](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#finalizers) which deletes all the [backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md) of the database cluster from all configured repos on cluster deletion event (off by default). **`delete-backups` finalizer is in tech preview state, and it is not yet recommended for production environments.**
 
 ## Top level `spec` elements
 
@@ -32,7 +32,7 @@ Version of the Operator the Custom Resource belongs to.
 
 ### `clusterServiceDNSSuffix`
 
-A custom cluster domain to be used as a DNS suffix used when constructing internal service names. Use this when the Operator runs in a vcluster or a cluster with a custom DNS domain so it can correctly resolve services. See [Configure DNS suffix for service discovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/dns-suffix.html) for details.
+A custom cluster domain to be used as a DNS suffix used when constructing internal service names. Use this when the Operator runs in a vcluster or a cluster with a custom DNS domain so it can correctly resolve services. See [Configure DNS suffix for service discovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/dns-suffix.md) for details.
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -66,11 +66,11 @@ Enforce the Operator to use only Transport Layer Security (TLS) for both interna
 
 Controls how the Operator creates and manages TLS certificates, including when TLS Secrets are missing and whether cert-manager is used. You can set this option only when you create the cluster; you cannot change it later. Supported values are:
 
-- `auto` (default) — If TLS Secrets are missing, the Operator creates new certificates automatically. If [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html) is installed, the Operator uses it, including `spec.tls.issuerConf` when you set it.
+- `auto` (default) — If TLS Secrets are missing, the Operator creates new certificates automatically. If [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md) is installed, the Operator uses it, including `spec.tls.issuerConf` when you set it.
 - `userProvidedOnly` — The Operator does not create or replace TLS certificates if a TLS Secret is temporarily unavailable. Certificate lifecycle stays entirely under user control. The Operator reports the `TLSSecretsReady=False` cluster condition and pauses the reconciliation. Restore the Secrets to return the cluster to a healthy state.
 - `operatorProvidedOnly` — The Operator always generates and manages TLS with its own PKI. It does not use cert-manager and ignores `spec.tls.issuerConf`. Use this when cert-manager is installed in the cluster but you want PostgreSQL to stay on Operator-generated certificates.
 
-See [Configure the TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.html) for details.
+See [Configure the TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md) for details.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -78,7 +78,7 @@ See [Configure the TLS certificate management policy](https://docs.percona.com/p
 
 ### `tls.certValidityDuration`
 
-Validity duration for TLS certificates (cluster, instance, and PgBouncer). Used only when [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html) manages certificates. Format: Go duration (e.g. `2160h`). Default: `8760h` (1 year).
+Validity duration for TLS certificates (cluster, instance, and PgBouncer). Used only when [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md) manages certificates. Format: Go duration (e.g. `2160h`). Default: `8760h` (1 year).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -86,7 +86,7 @@ Validity duration for TLS certificates (cluster, instance, and PgBouncer). Used 
 
 ### `tls.caValidityDuration`
 
-Validity duration for the root CA certificate. Used only when [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html) manages certificates. Format: Go duration (e.g. `26280h`). Default: `8760h` (1 year).
+Validity duration for the root CA certificate. Used only when [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md) manages certificates. Format: Go duration (e.g. `26280h`). Default: `8760h` (1 year).
 
 | Value type | Example  |
 | ---------- | -------- |
@@ -94,7 +94,7 @@ Validity duration for the root CA certificate. Used only when [cert-manager](htt
 
 ### `tls.pgBackRestCertValidityDuration`
 
-Validity duration for the `pgBackRest` client and repository host certificates. Used only when [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html) manages certificates. Format: Go duration (e.g. `2160h`). Default: `8760h` (1 year).
+Validity duration for the `pgBackRest` client and repository host certificates. Used only when [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md) manages certificates. Format: Go duration (e.g. `2160h`). Default: `8760h` (1 year).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -110,7 +110,7 @@ The name of the cert-manager [Issuer or ClusterIssuer](https://cert-manager.io/d
 - For Operator-managed `ClusterIssuer` scope, set a unique base name. The Operator creates `<name>-ca-issuer`, `<name>-ca-cert`, and the CA-backed `<name>` ClusterIssuer.
 - For an existing organizational `ClusterIssuer` or a custom issuer kind, set this to the name of that issuer. The Operator creates `Certificate` resources that reference it and does not create its own CA chain.
 
-See [Use an existing ClusterIssuer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#use-an-existing-clusterissuer) for setup steps.
+See [Use an existing ClusterIssuer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#use-an-existing-clusterissuer) for setup steps.
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -126,9 +126,9 @@ Supported values:
 
 - `ClusterIssuer` — cluster-scoped issuer. Available starting with Operator 3.1.0.
 
-  Use this when the Operator should manage a shared CA chain across namespaces, or when your platform team manages a cluster-wide issuer. Read more in the [Operator-managed issuers with ClusterIssuer scope](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#operator-managed-issuers-with-clusterissuer-scope) and [Use an existing ClusterIssuer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#use-an-existing-clusterissuer).
+  Use this when the Operator should manage a shared CA chain across namespaces, or when your platform team manages a cluster-wide issuer. Read more in the [Operator-managed issuers with ClusterIssuer scope](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#operator-managed-issuers-with-clusterissuer-scope) and [Use an existing ClusterIssuer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#use-an-existing-clusterissuer).
 
-- Any other issuer kind (for example, a Vault-backed custom resource). It is treated as an external issuer. See [Use a custom issuer kind](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#use-a-custom-issuer-kind).
+- Any other issuer kind (for example, a Vault-backed custom resource). It is treated as an external issuer. See [Use a custom issuer kind](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#use-a-custom-issuer-kind).
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -176,7 +176,7 @@ Set to `true` if the cluster is being deployed on OpenShift, set to `false` othe
 
 ### `autoCreateUserSchema`
 
-If set to `true`, the cluster will have automatically created schemas for the [custom user](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#custom-users-and-databases) defined in the `spec.users` subsection for all of the databases listed for this specific user.
+If set to `true`, the cluster will have automatically created schemas for the [custom user](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#custom-users-and-databases) defined in the `spec.users` subsection for all of the databases listed for this specific user.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -200,7 +200,7 @@ The maximum amount of WAL data that the standby cluster can be behind the primar
 
 ### `logicalReplicas.name`
 
-Name of a [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html). Required. This name is used in the StatefulSet, Service, PVC, publications, subscriptions, and replication slots. Must be unique, 20 characters max, match `^[a-z][a-z0-9-]*[a-z0-9]$`, and must not collide with `spec.instances[].name`. Requires Operator 3.1.0 or later and `postgresVersion` 17 or later.
+Name of a [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md). Required. This name is used in the StatefulSet, Service, PVC, publications, subscriptions, and replication slots. Must be unique, 20 characters max, match `^[a-z][a-z0-9-]*[a-z0-9]$`, and must not collide with `spec.instances[].name`. Requires Operator 3.1.0 or later and `postgresVersion` 17 or later.
 
 | Value type | Example     |
 | ---------- | ----------- |
@@ -252,11 +252,11 @@ Labels and annotations for logical replica objects.
 
 ### `logicalReplicas.expose`
 
-Service settings for the logical replica (`type`, `annotations`, `labels`, `loadBalancerSourceRanges`). See [Exposing the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.html).
+Service settings for the logical replica (`type`, `annotations`, `labels`, `loadBalancerSourceRanges`). See [Exposing the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md).
 
 ### `secrets.customRootCATLSSecret.name`
 
-Name of the secret with the custom root CA certificate and key for secure connections to the PostgreSQL server, see [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html) for details.
+Name of the secret with the custom root CA certificate and key for secure connections to the PostgreSQL server, see [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md) for details.
 
 | Value type | Example            |
 | ---------- | ------------------ |
@@ -264,7 +264,7 @@ Name of the secret with the custom root CA certificate and key for secure connec
 
 ### `secrets.customRootCATLSSecret.items`
 
-Key-value pairs of the `key` (a key from the `secrets.customRootCATLSSecret.name` secret) and the `path` (name on the file system) for the custom root certificate and key. See [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html) for details.
+Key-value pairs of the `key` (a key from the `secrets.customRootCATLSSecret.name` secret) and the `path` (name on the file system) for the custom root certificate and key. See [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md) for details.
 
 | Value type | Example                                                                   |
 | ---------- | ------------------------------------------------------------------------- |
@@ -272,7 +272,7 @@ Key-value pairs of the `key` (a key from the `secrets.customRootCATLSSecret.name
 
 ### `secrets.customTLSSecret.name`
 
-Name of the Secret with the PostgreSQL **server** TLS certificate used for external communications. Use this when you provide certificates yourself. If you set this field, you must also set `secrets.customReplicationTLSSecret`, and both Secrets must use the same `ca.crt`. See [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html) for details.
+Name of the Secret with the PostgreSQL **server** TLS certificate used for external communications. Use this when you provide certificates yourself. If you set this field, you must also set `secrets.customReplicationTLSSecret`, and both Secrets must use the same `ca.crt`. See [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md) for details.
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -280,7 +280,7 @@ Name of the Secret with the PostgreSQL **server** TLS certificate used for exter
 
 ### `secrets.customReplicationTLSSecret.name`
 
-Name of the Secret with the **replication client** TLS certificate (`tls.crt`, `tls.key`, and `ca.crt`) used for streaming replication and `pg_rewind`. Use this when you provide certificates yourself. If you set this field, you must also set `secrets.customTLSSecret`, and both Secrets must use the same `ca.crt`. See [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html) for details.
+Name of the Secret with the **replication client** TLS certificate (`tls.crt`, `tls.key`, and `ca.crt`) used for streaming replication and `pg_rewind`. Use this when you provide certificates yourself. If you set this field, you must also set `secrets.customTLSSecret`, and both Secrets must use the same `ca.crt`. See [Transport Layer Security (TLS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md) for details.
 
 | Value type | Example             |
 | ---------- | ------------------- |
@@ -336,11 +336,11 @@ Grants access to the `public` schema to the user for all databases associated wi
 
 ### `authentication.rules`
 
-Defines additional authentication rules for PostgreSQL host-based authentication (`pg_hba.conf`). Rules are applied after mandatory Operator rules and before the default `scram-sha-256` fallback. Use this to configure [LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.html).
+Defines additional authentication rules for PostgreSQL host-based authentication (`pg_hba.conf`). Rules are applied after mandatory Operator rules and before the default `scram-sha-256` fallback. Use this to configure [LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md).
 
-| Value type | Example                                                                                                          |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| array      | See [LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.html) for examples |
+| Value type | Example                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| array      | See [LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.md) for examples |
 
 ### `authentication.rules.connection`
 
@@ -389,7 +389,7 @@ Options for the authentication method. Supported LDAP authentication options are
 - `ldapbindpasswd` - The bind user password. Use it for search+bind mode.
 - `ldapsearchattribute` - The attribute to match against when searching for the user. When not specified, the `uid` attribute will be used.
 
-To learn more about LDAP, see [LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.html) and the [PostgreSQL auth-ldap documentation](https://www.postgresql.org/docs/current/auth-ldap.html) .
+To learn more about LDAP, see [LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.md) and the [PostgreSQL auth-ldap documentation](https://www.postgresql.org/docs/current/auth-ldap.html) .
 
 | Value type | Example                                                                                             |
 | ---------- | --------------------------------------------------------------------------------------------------- |
@@ -405,7 +405,7 @@ The authentication rules specified as a raw `pg_hba.conf` line. When non-empty, 
 
 ### `config.files.secret.name`
 
-The name of the Secret object that stores the CA certificates for [LDAP over TLS (LDAPS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.html#ldaps-ldap-over-tls). The Operator mounts this certificate under `/etc/postgres`.
+The name of the Secret object that stores the CA certificates for [LDAP over TLS (LDAPS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md#ldaps-ldap-over-tls). The Operator mounts this certificate under `/etc/postgres`.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -413,7 +413,7 @@ The name of the Secret object that stores the CA certificates for [LDAP over TLS
 
 ### `config.files.secret.items.key`
 
-The CA certificates to use for [LDAP over TLS (LDAPS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.html#ldaps-ldap-over-tls).
+The CA certificates to use for [LDAP over TLS (LDAPS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md#ldaps-ldap-over-tls).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -421,7 +421,7 @@ The CA certificates to use for [LDAP over TLS (LDAPS)](https://docs.percona.com/
 
 ### `config.files.secret.items.path`
 
-The path to the CA certificates to use for [LDAP over TLS (LDAPS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.html#ldaps-ldap-over-tls).
+The path to the CA certificates to use for [LDAP over TLS (LDAPS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md#ldaps-ldap-over-tls).
 
 | Value type | Example     |
 | ---------- | ----------- |
@@ -461,7 +461,7 @@ Setting it to `true` stops the Operator’s activity including the rollout and r
 
 ## `dataSource` subsection
 
-Contains the configuration options for restoring from a backup onto a new cluster. For usage examples, see [Restore the backup to a new cluster (cluster clone)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.html).
+Contains the configuration options for restoring from a backup onto a new cluster. For usage examples, see [Restore the backup to a new cluster (cluster clone)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md).
 
 ### `dataSource.postgresCluster.clusterName`
 
@@ -473,7 +473,7 @@ Name of an existing cluster to use as the data source when restoring backup to a
 
 ## `dataSource.postgresCluster.clusterNamespace`
 
-Namespace of an existing cluster used as a data source (is needed if the new cluster will be created in a different namespace; needs the Operator deployed [in multi-namespace/cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html#install-the-operator-cluster-wide)).
+Namespace of an existing cluster used as a data source (is needed if the new cluster will be created in a different namespace; needs the Operator deployed [in multi-namespace/cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md#install-the-operator-cluster-wide)).
 
 | Value type | Example              |
 | ---------- | -------------------- |
@@ -1229,7 +1229,7 @@ The [Kubernetes storage requests](https://kubernetes.io/docs/concepts/configurat
 
 ### `instances.dataVolumeClaimSpec.resources.limits.storage`
 
-The [Kubernetes storage limits](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container) for the storage the PostgreSQL instance will use. When the [`AutoGrowVolumes`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.html#pgo_feature_gates) feature gate is enabled, this value sets the maximum size the Operator may scale the data volume up to. See [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#automated-scaling-with-auto-growable-disks) for details.
+The [Kubernetes storage limits](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container) for the storage the PostgreSQL instance will use. When the [`AutoGrowVolumes`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.md#pgo_feature_gates) feature gate is enabled, this value sets the maximum size the Operator may scale the data volume up to. See [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#automated-scaling-with-auto-growable-disks) for details.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1237,7 +1237,7 @@ The [Kubernetes storage limits](https://kubernetes.io/docs/concepts/configuratio
 
 ### `instances.tablespaceVolumes.name`
 
-Name for the custom [tablespace volume](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.html).
+Name for the custom [tablespace volume](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.md).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1305,11 +1305,11 @@ Mounts the volume as read-only when set to `true`. Defaults to read-write when o
 
 ## `instances.sidecars` subsection
 
-The `instances.sidecars` subsection in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) which can be added to PostgreSQL Pods.
+The `instances.sidecars` subsection in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) which can be added to PostgreSQL Pods.
 
 ### `instances.sidecars.image`
 
-Image for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for PostgreSQL Pods.
+Image for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for PostgreSQL Pods.
 
 | Value type | Example          |
 | ---------- | ---------------- |
@@ -1317,7 +1317,7 @@ Image for the [custom sidecar container](https://docs.percona.com/percona-operat
 
 ### `instances.sidecars.name`
 
-Name of the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for PostgreSQL Pods.
+Name of the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for PostgreSQL Pods.
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -1333,7 +1333,7 @@ This option is used to set the [policy](https://kubernetes.io/docs/concepts/cont
 
 ### `instances.sidecars.env`
 
-The [environment variables set as key-value pairs](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for PostgreSQL Pods.
+The [environment variables set as key-value pairs](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for PostgreSQL Pods.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1341,7 +1341,7 @@ The [environment variables set as key-value pairs](https://kubernetes.io/docs/ta
 
 ### `instances.sidecars.envFrom`
 
-The [environment variables set as key-value pairs in ConfigMaps](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for PostgreSQL Pods.
+The [environment variables set as key-value pairs in ConfigMaps](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for PostgreSQL Pods.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1349,7 +1349,7 @@ The [environment variables set as key-value pairs in ConfigMaps](https://kuberne
 
 ### `instances.sidecars.command`
 
-Command for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for PostgreSQL Pods.
+Command for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for PostgreSQL Pods.
 
 | Value type | Example       |
 | ---------- | ------------- |
@@ -1357,7 +1357,7 @@ Command for the [custom sidecar container](https://docs.percona.com/percona-oper
 
 ### `instances.sidecars.args`
 
-Command arguments for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for PostgreSQL Pods.
+Command arguments for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for PostgreSQL Pods.
 
 | Value type | Example                                                                        |
 | ---------- | ------------------------------------------------------------------------------ |
@@ -1365,7 +1365,7 @@ Command arguments for the [custom sidecar container](https://docs.percona.com/pe
 
 ### `instances.sidecarVolumes.name`
 
-The name of the [volume](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to PostgreSQL instance Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html). Supports secret, configMap, NFS and other volume types.
+The name of the [volume](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to PostgreSQL instance Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md). Supports secret, configMap, NFS and other volume types.
 
 | Value type | Example        |
 | ---------- | -------------- |
@@ -1373,7 +1373,7 @@ The name of the [volume](https://kubernetes.io/docs/concepts/storage/volumes/) t
 
 ### `instances.sidecarVolumes.secret.secretName`
 
-The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to PostgreSQL instance Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to PostgreSQL instance Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 | Value type                    | Example  |
 | ----------------------------- | -------- |
@@ -1381,7 +1381,7 @@ The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volu
 
 ### `instances.sidecarVolumes.configMap.name`
 
-The name of the configMap object to attach to PostgreSQL instance Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+The name of the configMap object to attach to PostgreSQL instance Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 | Value type                    | Example        |
 | ----------------------------- | -------------- |
@@ -1389,7 +1389,7 @@ The name of the configMap object to attach to PostgreSQL instance Pods for use b
 
 ### `instances.sidecarVolumes.nfs.server`
 
-The hostname of the NFS server that will provide remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in PostgreSQL instance Pods.
+The hostname of the NFS server that will provide remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in PostgreSQL instance Pods.
 
 | Value type                    | Example                                 |
 | ----------------------------- | --------------------------------------- |
@@ -1397,7 +1397,7 @@ The hostname of the NFS server that will provide remote filesystem to the [custo
 
 ### `instances.sidecarVolumes.nfs.path`
 
-The path on the NFS server that will be provided as a remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in PostgreSQL instance Pods.
+The path on the NFS server that will be provided as a remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in PostgreSQL instance Pods.
 
 | Value type                    | Example                                 |
 | ----------------------------- | --------------------------------------- |
@@ -1405,7 +1405,7 @@ The path on the NFS server that will be provided as a remote filesystem to the [
 
 ### `instances.sidecarPVCs`
 
-[PersistentVolumeClaims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) that the operator creates and mounts for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in PostgreSQL instance Pods.
+[PersistentVolumeClaims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) that the operator creates and mounts for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in PostgreSQL instance Pods.
 
 You can use PVCs with sidecar containers only when you deploy a new cluster. Updates to running cluster are not supported.
 
@@ -1419,7 +1419,7 @@ The `backup` section in the [deploy/cr.yaml](https://github.com/percona/percona-
 
 ### `backups.enabled`
 
-Enables to turn on/off backups for the cluster. Use this option with caution. Read more in [Disable backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-disable.html).
+Enables to turn on/off backups for the cluster. Use this option with caution. Read more in [Disable backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-disable.md).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1427,11 +1427,11 @@ Enables to turn on/off backups for the cluster. Use this option with caution. Re
 
 ### `backups.trackLatestRestorableTime`
 
-Controls [tracking of the latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html#latest-restorable-time) for point-in-time recovery. The default is `true`.
+Controls [tracking of the latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md#latest-restorable-time) for point-in-time recovery. The default is `true`.
 
 When enabled, the Operator maintains `status.latestRestorableTime` on the latest successful backup. That value is the timestamp of the latest committed transaction archived to the backup repository. Use it when you choose a point-in-time restore target.
 
-When disabled, the Operator stops updating that helper field. Starting with Operator 2.8.0, it also does not inject the tracking logic into `archive_command`. Backups and restores continue to work without the helper. See [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html) for details.
+When disabled, the Operator stops updating that helper field. Starting with Operator 2.8.0, it also does not inject the tracking logic into `archive_command`. Backups and restores continue to work without the helper. See [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md) for details.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1439,7 +1439,7 @@ When disabled, the Operator stops updating that helper field. Starting with Oper
 
 ### `backups.volumeSnapshots.className`
 
-Name of the [VolumeSnapshotClass](https://kubernetes.io/docs/concepts/storage/volume-snapshots/) to use when creating [PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html). When set, the Operator creates a volume snapshot in coordination with each backup. Snapshots enable much faster restores when provisioning new clusters. Requires the `BackupSnapshots=true` feature gate.
+Name of the [VolumeSnapshotClass](https://kubernetes.io/docs/concepts/storage/volume-snapshots/) to use when creating [PVC snapshots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md). When set, the Operator creates a volume snapshot in coordination with each backup. Snapshots enable much faster restores when provisioning new clusters. Requires the `BackupSnapshots=true` feature gate.
 
 | Value type | Example                     |
 | ---------- | --------------------------- |
@@ -1463,7 +1463,7 @@ Specifies the schedule in Cron format to run PVC snapshot-based backups automati
 
 ### `backups.volumeSnapshots.jobs.tolerations.effect`
 
-The [Kubernetes Pod tolerations](https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/#concepts) effect for the Job that prepares volumes before restoring from a [PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html). See [Tolerations](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html#tolerations).
+The [Kubernetes Pod tolerations](https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/#concepts) effect for the Job that prepares volumes before restoring from a [PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md). See [Tolerations](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md#tolerations).
 
 | Value type | Example      |
 | ---------- | ------------ |
@@ -1503,7 +1503,7 @@ Set [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/l
 
 ### `backups.pgbackrest.image`
 
-The Docker image for [pgBackRest](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html#backup-repositories).
+The Docker image for [pgBackRest](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md#backup-repositories).
 
 | Value type | Example                                         |
 | ---------- | ----------------------------------------------- |
@@ -1723,7 +1723,7 @@ Settings, which are to be included in the `global` section of the pgBackRest con
 
 ### `backups.pgbackrest.repoHost.sidecars.name`
 
-The name of a [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBackRest Pods.
+The name of a [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBackRest Pods.
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -1731,7 +1731,7 @@ The name of a [custom sidecar container](https://docs.percona.com/percona-operat
 
 ### `backups.pgbackrest.repoHost.sidecars.image`
 
-The image used to deploy a [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBackRest Pods.
+The image used to deploy a [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBackRest Pods.
 
 | Value type | Example          |
 | ---------- | ---------------- |
@@ -1755,7 +1755,7 @@ Security settings for the sidecar container. These settings control privileges, 
 
 ### `backups.pgbackrest.repoHost.sidecarVolumes.name`
 
-The name of the [volume](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to pgBackRest repo host Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html). Supports secret, configMap, NFS and other volume types.
+The name of the [volume](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to pgBackRest repo host Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md). Supports secret, configMap, NFS and other volume types.
 
 | Value type | Example        |
 | ---------- | -------------- |
@@ -1763,7 +1763,7 @@ The name of the [volume](https://kubernetes.io/docs/concepts/storage/volumes/) t
 
 ### `backups.pgbackrest.repoHost.sidecarVolumes.secret.secretName`
 
-The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to pgBackRest repo host Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to pgBackRest repo host Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 | Value type                    | Example  |
 | ----------------------------- | -------- |
@@ -1771,7 +1771,7 @@ The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volu
 
 ### `backups.pgbackrest.repoHost.sidecarVolumes.configMap.name`
 
-The name of the configMap object to attach to pgBackRest repo host Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+The name of the configMap object to attach to pgBackRest repo host Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 | Value type                    | Example        |
 | ----------------------------- | -------------- |
@@ -1779,7 +1779,7 @@ The name of the configMap object to attach to pgBackRest repo host Pods for use 
 
 ### `backups.pgbackrest.repoHost.sidecarVolumes.nfs.server`
 
-The hostname of the NFS server that will provide remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in pgBackRest repo host Pods Pods.
+The hostname of the NFS server that will provide remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in pgBackRest repo host Pods Pods.
 
 | Value type                    | Example                                 |
 | ----------------------------- | --------------------------------------- |
@@ -1787,7 +1787,7 @@ The hostname of the NFS server that will provide remote filesystem to the [custo
 
 ### `backups.pgbackrest.repoHost.sidecarVolumes.nfs.path`
 
-The path on the NFS server that will be provided as a remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in pgBackRest repo host Pods\` Pods.
+The path on the NFS server that will be provided as a remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in pgBackRest repo host Pods\` Pods.
 
 | Value type                    | Example                                 |
 | ----------------------------- | --------------------------------------- |
@@ -1795,7 +1795,7 @@ The path on the NFS server that will be provided as a remote filesystem to the [
 
 ### `backups.pgbackrest.repoHost.sidecarPVCs`
 
-[PersistentVolumeClaims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) that the Operator creates and mounts for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in pgBackRest repo host Pods.
+[PersistentVolumeClaims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) that the Operator creates and mounts for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in pgBackRest repo host Pods.
 
 You can use PVCs with sidecar containers only when you deploy a new cluster. Updates to running cluster are not supported.
 
@@ -1881,7 +1881,7 @@ The Label selector for the [Kubernetes Pod Topology Spread Constraints](https://
 
 ### `backups.pgbackrest.repoHost.affinity.podAntiAffinity`
 
-[Pod anti-affinity](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html#affinity-and-anti-affinity), allows setting the standard Kubernetes affinity constraints of any complexity.
+[Pod anti-affinity](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md#affinity-and-anti-affinity), allows setting the standard Kubernetes affinity constraints of any complexity.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -1985,7 +1985,7 @@ The [Kubernetes PersistentVolumeClaim](https://kubernetes.io/docs/concepts/stora
 
 ### `backups.pgbackrest.repos.volume.volumeClaimSpec.storageClassName`
 
-Set the [Kubernetes Storage Class](https://kubernetes.io/docs/concepts/storage/storage-classes/) to use with the Percona Operator for PostgreSQL backups stored on [Persistent Volume](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-pv.html).
+Set the [Kubernetes Storage Class](https://kubernetes.io/docs/concepts/storage/storage-classes/) to use with the Percona Operator for PostgreSQL backups stored on [Persistent Volume](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-pv.md).
 
 | Value type | Example    |
 | ---------- | ---------- |
@@ -2001,7 +2001,7 @@ The [Kubernetes storage requests](https://kubernetes.io/docs/concepts/configurat
 
 ### `backups.pgbackrest.repos.volume.volumeClaimSpec.resources.limits.storage`
 
-The [Kubernetes storage limits](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container) for the pgBackRest repository volume. Starting with Operator version 3.1.0, when the [`AutoGrowVolumes`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.html#pgo_feature_gates) feature gate is enabled, this value sets the maximum size the Operator may scale the repository volume up to. See [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#automated-scaling-with-auto-growable-disks) for details.
+The [Kubernetes storage limits](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#resource-requests-and-limits-of-pod-and-container) for the pgBackRest repository volume. Starting with Operator version 3.1.0, when the [`AutoGrowVolumes`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.md#pgo_feature_gates) feature gate is enabled, this value sets the maximum size the Operator may scale the repository volume up to. See [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#automated-scaling-with-auto-growable-disks) for details.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2049,7 +2049,7 @@ Name of the [Azure Blob Storage container](https://docs.microsoft.com/en-us/azur
 
 ### `backups.pgbackrest.restore.tolerations.effect`
 
-The [Kubernetes Pod tolerations](https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/#concepts) effect for the restore job. Starting with Operator version 3.1.0, if you do not set `backups.pgbackrest.restore.tolerations`, the Operator applies [`backups.pgbackrest.jobs.tolerations`](#backupspgbackrestjobstolerationseffect). See [Tolerations](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html#tolerations).
+The [Kubernetes Pod tolerations](https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/#concepts) effect for the restore job. Starting with Operator version 3.1.0, if you do not set `backups.pgbackrest.restore.tolerations`, the Operator applies [`backups.pgbackrest.jobs.tolerations`](#backupspgbackrestjobstolerationseffect). See [Tolerations](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md#tolerations).
 
 | Value type | Example      |
 | ---------- | ------------ |
@@ -2189,7 +2189,7 @@ A custom [Kubernetes Security Context](https://kubernetes.io/docs/tasks/configur
 
 Starting with version 3.1.0, set `readOnlyRootFilesystem` to `true` to run the PMM Client with a read-only root filesystem. The Operator writes the PMM agent configuration to `/tmp/pmm-agent.yaml` file on the Pod’s volume. That volume stays writable when the root filesystem is read-only. If you leave this option unset, the container root filesystem stays writable.
 
-Use this setting when your cluster’s security policy requires a read-only root filesystem. See [Run the PMM Client with a read-only root filesystem](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.html#run-the-pmm-client-with-a-read-only-root-filesystem).
+Use this setting when your cluster’s security policy requires a read-only root filesystem. See [Run the PMM Client with a read-only root filesystem](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.md#run-the-pmm-client-with-a-read-only-root-filesystem).
 
 | Value type | Example                        |
 | ---------- | ------------------------------ |
@@ -2197,11 +2197,11 @@ Use this setting when your cluster’s security policy requires a read-only root
 
 ## Log collector section
 
-The `logcollector` section in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options for [Fluent Bit](https://fluentbit.io/) log collector and logrotate. Available starting with Operator version 3.1.0. See [Persistent logging](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.html) and [Log rotation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.html).
+The `logcollector` section in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options for [Fluent Bit](https://fluentbit.io/) log collector and logrotate. Available starting with Operator version 3.1.0. See [Persistent logging](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.md) and [Log rotation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.md).
 
 ### `logcollector.enabled`
 
-Enables or disables [persistent logging with Fluent Bit](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.html). Disabled by default.
+Enables or disables [persistent logging with Fluent Bit](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.md). Disabled by default.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2311,7 +2311,7 @@ A custom [Kubernetes Security Context](https://kubernetes.io/docs/tasks/configur
 
 A custom [Kubernetes liveness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes) for the `logs` (log collector) sidecar container. When not set, the container has no liveness probe. A `tcpSocket` or `httpGet` probe on port `2020` requires the Fluent Bit HTTP server to be enabled via `logcollector.configuration`:
 
-```
+```yaml
 logcollector:
   enabled: true
   configuration: |
@@ -2350,7 +2350,7 @@ How often to perform the liveness probe (in seconds).
 
 A custom [Kubernetes readiness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes) for the `logs` (logcollector) sidecar container. When not set, the container has no readiness probe. A `tcpSocket` or `httpGet` probe on port `2020` requires the Fluent Bit HTTP server to be enabled via `logcollector.configuration` (`http_server: on` under `service`):
 
-```
+```yaml
 logcollector:
   enabled: true
   configuration: |
@@ -2403,7 +2403,7 @@ Extra [volumes](https://kubernetes.io/docs/concepts/storage/volumes/) for the Po
 
 ### `logcollector.logRotate.configuration`
 
-Overrides the default logrotate configuration used by the `logrotate` sidecar. You must provide the full configuration because the Operator replaces the default configuration with the one you provide. See [Configure log rotation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.html#configure-log-rotation).
+Overrides the default logrotate configuration used by the `logrotate` sidecar. You must provide the full configuration because the Operator replaces the default configuration with the one you provide. See [Configure log rotation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.md#configure-log-rotation).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2527,7 +2527,7 @@ Name of a Secret or a ConfigMap, key/values of which are used as environment var
 
 ### `proxy.pgBouncer.exposeSuperusers`
 
-Enables or disables [exposing superuser user through pgBouncer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#superuser-and-pgbouncer).
+Enables or disables [exposing superuser user through pgBouncer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#superuser-and-pgbouncer).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2535,7 +2535,7 @@ Enables or disables [exposing superuser user through pgBouncer](https://docs.per
 
 ### `proxy.pgBouncer.usersSecret.name`
 
-Name of a Secret whose keys and values the Operator appends to the pgBouncer authentication file. Each key is a username and each value is the password. The Secret must be in the same namespace as the cluster. See [Add extra users to the pgBouncer authentication file](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#add-extra-users-to-the-pgbouncer-authentication-file).
+Name of a Secret whose keys and values the Operator appends to the pgBouncer authentication file. Each key is a username and each value is the password. The Secret must be in the same namespace as the cluster. See [Add extra users to the pgBouncer authentication file](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#add-extra-users-to-the-pgbouncer-authentication-file).
 
 | Value type | Example           |
 | ---------- | ----------------- |
@@ -2543,7 +2543,7 @@ Name of a Secret whose keys and values the Operator appends to the pgBouncer aut
 
 ### `proxy.pgBouncer.paused`
 
-Pauses or resumes pgBouncer connections. When `true`, the Operator issues `PAUSE` on every pgBouncer Pod so clients stay connected while backend traffic stops. Set back to `false` to resume. See [Pause and resume pgBouncer connections](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause-pgbouncer.html).
+Pauses or resumes pgBouncer connections. When `true`, the Operator issues `PAUSE` on every pgBouncer Pod so clients stay connected while backend traffic stops. Set back to `false` to resume. See [Pause and resume pgBouncer connections](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause-pgbouncer.md).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2663,7 +2663,7 @@ The range of client IP addresses from which the load balancer should be reachabl
 
 ### `proxy.pgBouncer.affinity.podAntiAffinity`
 
-[Pod anti-affinity](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html#affinity-and-anti-affinity), allows setting the standard Kubernetes affinity constraints of any complexity.
+[Pod anti-affinity](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md#affinity-and-anti-affinity), allows setting the standard Kubernetes affinity constraints of any complexity.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2687,7 +2687,7 @@ Custom configuration options for the pgBouncer `pgbouncer.ini` file (for example
 
 ### `proxy.pgBouncer.additionalTrustedCAs`
 
-Additional CA bundles that PgBouncer trusts when verifying client certificates. Each item names a Secret in the same namespace as the cluster. The Secret must contain a PEM-encoded CA certificate or bundle in the `ca.crt` key. The Operator appends these CAs to the PgBouncer frontend trust bundle and keeps managing the PgBouncer frontend certificate. See [Trust additional CAs for PgBouncer client mTLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.html) for details.
+Additional CA bundles that PgBouncer trusts when verifying client certificates. Each item names a Secret in the same namespace as the cluster. The Secret must contain a PEM-encoded CA certificate or bundle in the `ca.crt` key. The Operator appends these CAs to the PgBouncer frontend trust bundle and keeps managing the PgBouncer frontend certificate. See [Trust additional CAs for PgBouncer client mTLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.md) for details.
 
 | Value type | Example             |
 | ---------- | ------------------- |
@@ -2695,11 +2695,11 @@ Additional CA bundles that PgBouncer trusts when verifying client certificates. 
 
 ## proxy.pgBouncer.sidecars subsection
 
-The `proxy.pgBouncer.sidecars` subsection in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) which can be added to pgBouncer Pods.
+The `proxy.pgBouncer.sidecars` subsection in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) which can be added to pgBouncer Pods.
 
 ### `proxy.pgBouncer.sidecars.image`
 
-Image for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBouncer Pods.
+Image for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBouncer Pods.
 
 | Value type | Example               |
 | ---------- | --------------------- |
@@ -2707,7 +2707,7 @@ Image for the [custom sidecar container](https://docs.percona.com/percona-operat
 
 ### `proxy.pgBouncer.sidecars.name`
 
-Name of the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBouncer Pods.
+Name of the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBouncer Pods.
 
 | Value type | Example         |
 | ---------- | --------------- |
@@ -2723,7 +2723,7 @@ This option is used to set the [policy](https://kubernetes.io/docs/concepts/cont
 
 ### `proxy.pgBouncer.sidecars.env`
 
-The [environment variables set as key-value pairs](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBouncer Pods.
+The [environment variables set as key-value pairs](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBouncer Pods.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2731,7 +2731,7 @@ The [environment variables set as key-value pairs](https://kubernetes.io/docs/ta
 
 ### `proxy.pgBouncer.sidecars.envFrom`
 
-The [environment variables set as key-value pairs in ConfigMaps](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBouncer Pods.
+The [environment variables set as key-value pairs in ConfigMaps](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBouncer Pods.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2739,7 +2739,7 @@ The [environment variables set as key-value pairs in ConfigMaps](https://kuberne
 
 ### `proxy.pgBouncer.sidecars.command`
 
-Command for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBouncer Pods.
+Command for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBouncer Pods.
 
 | Value type | Example       |
 | ---------- | ------------- |
@@ -2747,7 +2747,7 @@ Command for the [custom sidecar container](https://docs.percona.com/percona-oper
 
 ### `proxy.pgBouncer.sidecars.args`
 
-Command arguments for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) for pgBouncer Pods.
+Command arguments for the [custom sidecar container](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) for pgBouncer Pods.
 
 | Value type | Example                                                                        |
 | ---------- | ------------------------------------------------------------------------------ |
@@ -2755,7 +2755,7 @@ Command arguments for the [custom sidecar container](https://docs.percona.com/pe
 
 ### `proxy.pgBouncer.sidecarVolumes.name`
 
-The name of the [volumes](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to `pgBouncer` Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html). Supports secret, configMap, NFS, and other volume types.
+The name of the [volumes](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to `pgBouncer` Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md). Supports secret, configMap, NFS, and other volume types.
 
 | Value type                    | Example        |
 | ----------------------------- | -------------- |
@@ -2763,7 +2763,7 @@ The name of the [volumes](https://kubernetes.io/docs/concepts/storage/volumes/) 
 
 ### `proxy.pgBouncer.sidecarVolumes.secret.secretName`
 
-The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to `pgBouncer` Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volumes/) to attach to `pgBouncer` Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 | Value type                    | Example  |
 | ----------------------------- | -------- |
@@ -2771,7 +2771,7 @@ The name of the [volume Secret](https://kubernetes.io/docs/concepts/storage/volu
 
 ### `proxy.pgBouncer.sidecarVolumes.configMap.name`
 
-The name of the configMap object to attach to `pgBouncer` Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+The name of the configMap object to attach to `pgBouncer` Pods for use by [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 | Value type                    | Example        |
 | ----------------------------- | -------------- |
@@ -2779,7 +2779,7 @@ The name of the configMap object to attach to `pgBouncer` Pods for use by [custo
 
 ### `proxy.pgBouncer.sidecarVolumes.nfs.server`
 
-The hostname of the NFS server that will provide remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in `pgBouncer` Pods.
+The hostname of the NFS server that will provide remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in `pgBouncer` Pods.
 
 | Value type                    | Example                                 |
 | ----------------------------- | --------------------------------------- |
@@ -2787,7 +2787,7 @@ The hostname of the NFS server that will provide remote filesystem to the [custo
 
 ### `proxy.pgBouncer.sidecarVolumes.nfs.path`
 
-The path on the NFS server that will be provided as a remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in `pgBouncer` Pods.
+The path on the NFS server that will be provided as a remote filesystem to the [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in `pgBouncer` Pods.
 
 | Value type                    | Example                                 |
 | ----------------------------- | --------------------------------------- |
@@ -2795,7 +2795,7 @@ The path on the NFS server that will be provided as a remote filesystem to the [
 
 ### `proxy.pgBouncer.sidecarPVCs`
 
-[PersistentVolumeClaims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) that the Operator creates and mounts for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) in pgBouncer Pods.
+[PersistentVolumeClaims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) that the Operator creates and mounts for [custom sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) in pgBouncer Pods.
 
 You can use PVCs with sidecar containers only when you deploy a new cluster. Updates to running cluster are not supported.
 
@@ -2845,7 +2845,7 @@ Custom PostgreSQL configuration options. Please note that configuration changes 
 
 ### `patroni.switchover.enabled`
 
-Enables or disables [manual change of the cluster primary instance](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.html).
+Enables or disables [manual change of the cluster primary instance](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2853,7 +2853,7 @@ Enables or disables [manual change of the cluster primary instance](https://docs
 
 ### `patroni.switchover.targetInstance`
 
-The name of the Pod that should be [set as the new primary](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.html). When not specified, the new primary will be selected randomly.
+The name of the Pod that should be [set as the new primary](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md). When not specified, the new primary will be selected randomly.
 
 | Value type | Example |
 | ---------- | ------- |
@@ -2865,7 +2865,7 @@ Defines available replica creation methods and the order of executing them durin
 
 By default, `pg_basebackup` is used to create replicas during a new cluster deployment. After the Operator makes an initial backup, it updates the Patroni ConfigMap assign the `pgBackRest` as the first item in the list. This configuration is not propagated to Patroni itself until you restart the database instance Pods or manually reload Patroni configuration.
 
-In the same way, after you define the replica set methods and apply the configuration, the Operator updates the Patroni ConfigMap. You must manually reload Patroni configuration of every database instance to make Patroni aware of the changes. Read more about setting replica methods in the [Configure create_replica_methods](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.html#configure-create_replica_methods) section.
+In the same way, after you define the replica set methods and apply the configuration, the Operator updates the Patroni ConfigMap. You must manually reload Patroni configuration of every database instance to make Patroni aware of the changes. Read more about setting replica methods in the [Configure create_replica_methods](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.md#configure-create_replica_methods) section.
 
 | Value type | Example                   |
 | ---------- | ------------------------- |
@@ -2873,7 +2873,7 @@ In the same way, after you define the replica set methods and apply the configur
 
 ## Custom extensions Section
 
-The `extensions` section in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options to [manage PostgreSQL extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.html).
+The `extensions` section in the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/main/deploy/cr.yaml) file contains configuration options to [manage PostgreSQL extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md).
 
 ### `extensions.image`
 
@@ -3055,9 +3055,9 @@ Enable or disable [set_user](https://github.com/pgaudit/set_user) PostgreSQL ext
 
 ### `extensions.pg_tde.enabled`
 
-Enable or disable [pg_tde](https://docs.percona.com/pg-tde/index.html) PostgreSQL extension for data-at-rest encryption. Read more in [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html).
+Enable or disable [pg_tde](https://docs.percona.com/pg-tde/index.html) PostgreSQL extension for data-at-rest encryption. Read more in [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md).
 
-This extension is compatible **with Percona Distribution for PostgreSQL 17 and above**. When you set `enabled` to `true`, you must also configure the key provider (`extensions.pg_tde.vault` section). You cannot remove the `pg_tde` or `vault` sections while encryption is still enabled; first set `enabled` to `false` and wait for Pod restarts. See [Disable encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-disable.html).
+This extension is compatible **with Percona Distribution for PostgreSQL 17 and above**. When you set `enabled` to `true`, you must also configure the key provider (`extensions.pg_tde.vault` section). You cannot remove the `pg_tde` or `vault` sections while encryption is still enabled; first set `enabled` to `false` and wait for Pod restarts. See [Disable encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-disable.md).
 
 | Value type | Example |
 | ---------- | ------- |
@@ -3065,7 +3065,7 @@ This extension is compatible **with Percona Distribution for PostgreSQL 17 and a
 
 ### `extensions.pg_tde.walEncryption`
 
-Encrypt write-ahead log (WAL) segments on disk. Requires `extensions.pg_tde.enabled` to be `true`. You can set `walEncryption` in the same change as enabling `pg_tde`. Read more in [WAL encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html#wal-encryption) and [Configure pg_tde](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.html#configure-pg_tde-in-the-custom-resource-manifest).
+Encrypt write-ahead log (WAL) segments on disk. Requires `extensions.pg_tde.enabled` to be `true`. You can set `walEncryption` in the same change as enabling `pg_tde`. Read more in [WAL encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md#wal-encryption) and [Configure pg_tde](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.md#configure-pg_tde-in-the-custom-resource-manifest).
 
 | Value type | Example |
 | ---------- | ------- |

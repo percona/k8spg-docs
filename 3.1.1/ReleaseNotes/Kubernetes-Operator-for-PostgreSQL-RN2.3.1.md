@@ -8,7 +8,7 @@
 
 - **Installation**
 
-  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines)
+  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines)
 
 ## Release Highlights
 
@@ -17,7 +17,7 @@ This release provides a number of bug fixes, including fixes for the following v
 - OpenSSH could cause remote code execution by ssh-agent if a user establishes an SSH connection to a compromised or malicious SSH server and has agent forwarding enabled ([CVE-2023-38408](https://nvd.nist.gov/vuln/detail/CVE-2023-38408) ). This vulnerability affects pgBackRest and PostgreSQL images.
 - The c-ares library could cause a Denial of Service with 0-byte UDP payload ([CVE-2023-32067](https://nvd.nist.gov/vuln/detail/CVE-2023-32067) ). This vulnerability affects pgBouncer image.
 
-**Both Operator 1.x (including version 1.5.0) and Operator 2.x (including version 2.3.0) are affected. The 2.x versions [upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.html) to 2.3.1 is recommended to resolve these issues**.
+**Both Operator 1.x (including version 1.5.0) and Operator 2.x (including version 2.3.0) are affected. The 2.x versions [upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.md) to 2.3.1 is recommended to resolve these issues**.
 
 ## Bugs Fixed
 

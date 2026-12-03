@@ -10,7 +10,7 @@ In this approach, Percona `PerconaPGCluster` (`cluster1`) starts on the existing
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | - Avoids large data copies through object storage when the persistent volume already contains the dataset. - Provides a direct migration path when it is important to keep the exact data directory intact. - Allows migrating even if the source cluster is deleted but the PV is preserved | - **Downtime** occurs from the moment you stop writes on Crunchy until the Percona cluster is brought up. - **Rollback is difficult** once Percona has advanced the database on that volume; take a Crunchy `pgBackRest` backup to object storage before destructive steps if you may need to restore Crunchy. - Requires manual management of PV **reclaim policy**, a unique **StorageClass name** and clearing `claimRef`. This usually needs cluster-admin privileges. To ensure the new claim binds only to the intended volume, set the **PVC selector**, if your cloud vendor supports the selectors. |
 
-If the backing PV was already deleted with the default **Delete** reclaim policy, use [Migrate from Crunchy using backup and restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.html) instead.
+If the backing PV was already deleted with the default **Delete** reclaim policy, use [Migrate from Crunchy using backup and restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.md) instead.
 
 ## Versions used in this guide
 
@@ -25,7 +25,7 @@ Other combinations aren’t tested.
 
 The `PostgresCluster` examples in this guide use the `postgres-operator.crunchydata.com/v1beta1` API version. Crunchy PostgreSQL Operator 6.0 also serves this version, so the examples work for both Crunchy versions. Crunchy 6.0 adds the `v1` version, and `kubectl` returns objects in `v1` by default.
 
-For the differences between the Crunchy and Percona Custom Resources, see [Crunchy and Percona Custom Resource differences](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-crunchy-differences.html).
+For the differences between the Crunchy and Percona Custom Resources, see [Crunchy and Percona Custom Resource differences](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-crunchy-differences.md).
 
 ## Before you migrate
 
@@ -33,9 +33,9 @@ Important
 
 Complete all checks and understand your steps before you run this procedure.
 
-Complete the [Pre-migration compatibility checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html). Physical methods require a matching PostgreSQL major version and CPU architecture.
+Complete the [Pre-migration compatibility checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md). Physical methods require a matching PostgreSQL major version and CPU architecture.
 
-Compare the `glibc` build of the Crunchy and the Percona images. If they differ, the indexes on the reused volume can return wrong results. [Repair the affected objects](#repair-collation-affected-objects-if-the-glibc-builds-differ) before you point applications to Percona. See the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#understand-the-glibc-collation-limitation).
+Compare the `glibc` build of the Crunchy and the Percona images. If they differ, the indexes on the reused volume can return wrong results. [Repair the affected objects](#repair-collation-affected-objects-if-the-glibc-builds-differ) before you point applications to Percona. See the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#understand-the-glibc-collation-limitation).
 
 ## Prerequisites
 
@@ -50,14 +50,14 @@ Ensure you have the following:
 
 1. Create or choose namespaces for Crunchy and Percona and export them as the environment variables.
 
-   ```
+   ```bash
    export CRUNCHY_NS=postgres-operator
    export NAMESPACE=pgo
    ```
 
 1. Clone the Operator repository to edit the manifests during the migration setup:
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    ```
 
@@ -67,7 +67,7 @@ Ensure you have the following:
 
 1. Install Percona Operator for PostgreSQL into `$NAMESPACE`:
 
-   ```
+   ```bash
    kubectl apply --server-side \
      -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/bundle.yaml \
      -n "${NAMESPACE}"
@@ -75,7 +75,7 @@ Ensure you have the following:
 
 1. Wait for the Percona Operator Deployment to become available:
 
-   ```
+   ```bash
    kubectl wait deployment percona-postgresql-operator \
      -n "${NAMESPACE}" \
      --for=condition=Available \
@@ -84,7 +84,7 @@ Ensure you have the following:
 
    Expected output
 
-   ```
+   ```text
    deployment.apps/percona-postgresql-operator condition met
    ```
 
@@ -98,7 +98,7 @@ This is the sample `PostgresCluster` Custom Resource configuration:
 
 postgres.yaml
 
-```
+```yaml
 apiVersion: postgres-operator.crunchydata.com/v1beta1
 kind: PostgresCluster
 metadata:
@@ -134,7 +134,7 @@ spec:
 
 1. Wait until the PostgreSQL instance of the cluster is ready:
 
-   ```
+   ```bash
    kubectl wait postgrescluster.postgres-operator.crunchydata.com/crunchy-source \
      -n "${CRUNCHY_NS}" \
      --for=jsonpath='{.status.instances[?(@.name=="instance1")].readyReplicas}'=1 \
@@ -143,7 +143,7 @@ spec:
 
    Expected output
 
-   ```
+   ```text
    postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
    ```
 
@@ -155,7 +155,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 1. Identify the primary Pod:
 
-   ```
+   ```bash
    CRUNCHY_PRIMARY=$(kubectl get pod -n "${CRUNCHY_NS}" \
      --selector postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/role=master \
      -o jsonpath='{.items[0].metadata.name}')
@@ -163,14 +163,14 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 1. List the persistent volume claims (PVCs) of the primary Pod:
 
-   ```
+   ```bash
    kubectl get pod -n "${CRUNCHY_NS}" "${CRUNCHY_PRIMARY}" \
      -o jsonpath='{range .spec.volumes[?(@.persistentVolumeClaim)]}{.name}{"\t"}{.persistentVolumeClaim.claimName}{"\n"}{end}'
    ```
 
    Sample output
 
-   ```
+   ```text
    postgres-data   crunchy-source-instance1-gpx4-pgdata
    ```
 
@@ -178,7 +178,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 1. Export the data PVC and the persistent volume (PV) it is bound to:
 
-   ```
+   ```bash
    PVC_NAME=$(kubectl get pod -n "${CRUNCHY_NS}" "${CRUNCHY_PRIMARY}" \
      -o jsonpath='{.spec.volumes[?(@.name=="postgres-data")].persistentVolumeClaim.claimName}')
    PV_NAME=$(kubectl get pvc -n "${CRUNCHY_NS}" "${PVC_NAME}" \
@@ -187,7 +187,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 1. If the previous step listed a `postgres-wal` volume, export the WAL PVC and PV too:
 
-   ```
+   ```bash
    WAL_PVC_NAME=$(kubectl get pod -n "${CRUNCHY_NS}" "${CRUNCHY_PRIMARY}" \
      -o jsonpath='{.spec.volumes[?(@.name=="postgres-wal")].persistentVolumeClaim.claimName}')
    WAL_PV_NAME=$(kubectl get pvc -n "${CRUNCHY_NS}" "${WAL_PVC_NAME}" \
@@ -198,7 +198,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 1. If the list shows `tablespace-<name>` volumes, export the PVC and PV of each tablespace. The following example exports the tablespace `ts1`:
 
-   ```
+   ```bash
    TS_NAME=ts1
    TS_PVC_NAME=$(kubectl get pod -n "${CRUNCHY_NS}" "${CRUNCHY_PRIMARY}" \
      -o jsonpath="{.spec.volumes[?(@.name==\"tablespace-${TS_NAME}\")].persistentVolumeClaim.claimName}")
@@ -211,7 +211,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 1. Verify the retrieved data:
 
-   ```
+   ```bash
    echo "Primary pod: ${CRUNCHY_PRIMARY}"
    echo "PVC:         ${PVC_NAME}"
    echo "PV:          ${PV_NAME}"
@@ -221,7 +221,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
    Sample output
 
-   ```
+   ```text
    Primary pod: crunchy-source-instance1-gpx4-0
    PVC:         crunchy-source-instance1-gpx4-pgdata
    PV:          pvc-32f7bc5d-82c7-4d36-9886-56a581124cbd
@@ -235,7 +235,7 @@ Identify the primary Pod and every persistent volume it uses. The data volume (`
 
 Take a full `pgBackRest` backup of the Crunchy cluster to object storage before you change anything. This backup is your only way back to Crunchy: after the Percona cluster starts on the data volume, you can’t return to the previous state of that volume.
 
-A backup in a volume repository, such as the PVC-backed `repo1` in the previous example, doesn’t help here: Kubernetes deletes the repository volume together with the Crunchy cluster. If your cluster has only a volume repository, add an object storage repository first. See [Configure Crunchy PostgreSQL cluster for remote backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.html#configure-crunchy-postgresql-cluster-for-remote-backups) for the configuration and [Create the migration backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.html#create-the-migration-backup) for the backup commands.
+A backup in a volume repository, such as the PVC-backed `repo1` in the previous example, doesn’t help here: Kubernetes deletes the repository volume together with the Crunchy cluster. If your cluster has only a volume repository, add an object storage repository first. See [Configure Crunchy PostgreSQL cluster for remote backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.md#configure-crunchy-postgresql-cluster-for-remote-backups) for the configuration and [Create the migration backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.md#create-the-migration-backup) for the backup commands.
 
 ## Stop writes on the Crunchy cluster
 
@@ -243,7 +243,7 @@ Shut down the Crunchy cluster. This stops PostgreSQL cleanly and marks the **sta
 
 1. Shut down the cluster:
 
-   ```
+   ```bash
    kubectl patch postgrescluster.postgres-operator.crunchydata.com crunchy-source \
      -n "${CRUNCHY_NS}" \
      --type=merge \
@@ -252,7 +252,7 @@ Shut down the Crunchy cluster. This stops PostgreSQL cleanly and marks the **sta
 
 1. Wait until the primary Pod is gone:
 
-   ```
+   ```bash
    kubectl wait --for=delete pod/"${CRUNCHY_PRIMARY}" \
      -n "${CRUNCHY_NS}" \
      --timeout=300s
@@ -266,14 +266,14 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
 1. List the user Secrets of the Crunchy cluster:
 
-   ```
+   ```bash
    kubectl get secret -n "${CRUNCHY_NS}" \
      -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/role=pguser
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME                                   TYPE     DATA   AGE
    crunchy-source-pguser-crunchy-source   Opaque   12     7h29m
    ```
@@ -282,7 +282,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
 1. For every user, create a Secret named `<perconaClusterName>-pguser-<userName>` in the Percona namespace with the `password` and `verifier` keys from the Crunchy Secret. The following example copies the credentials of the `crunchy-source` user to the Secret for the `cluster1` Percona cluster:
 
-   ```
+   ```bash
    export USER_NAME=crunchy-source
    kubectl create secret generic cluster1-pguser-${USER_NAME} -n "${NAMESPACE}" \
      --from-literal=password="$(kubectl get secret crunchy-source-pguser-${USER_NAME} -n "${CRUNCHY_NS}" -o jsonpath='{.data.password}' | base64 --decode)" \
@@ -301,14 +301,14 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. Set the PV reclaim policy to `Retain` so the disk survives PVC deletion:
 
-   ```
+   ```bash
    kubectl patch pv "${PV_NAME}" \
      -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
    ```
 
 1. Isolate the PV: change its StorageClass to a name that no StorageClass object and no other PVC uses. Use a name that is unique for this migration:
 
-   ```
+   ```bash
    export MIGRATION_CLASS=crunchy-migrated-crunchy-source
    kubectl patch pv "${PV_NAME}" \
      -p "{\"spec\":{\"storageClassName\":\"${MIGRATION_CLASS}\"}}"
@@ -318,13 +318,13 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. Label the PV so the Percona PVC selector binds to it. Use a value that is unique for this migration:
 
-   ```
+   ```bash
    kubectl label pv "${PV_NAME}" percona-pv-migration=crunchy-source-data
    ```
 
 1. If you have a WAL volume or tablespace volumes, repeat the previous three steps for each of them with a different label value. For the WAL volume:
 
-   ```
+   ```bash
    kubectl patch pv "${WAL_PV_NAME}" \
      -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
    kubectl patch pv "${WAL_PV_NAME}" \
@@ -334,7 +334,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    For each tablespace volume, do the same with its own label value:
 
-   ```
+   ```bash
    kubectl patch pv "${TS_PV_NAME}" \
      -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
    kubectl patch pv "${TS_PV_NAME}" \
@@ -344,7 +344,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. Delete the `PostgresCluster`:
 
-   ```
+   ```bash
    kubectl delete postgrescluster.postgres-operator.crunchydata.com crunchy-source -n "${CRUNCHY_NS}"
    ```
 
@@ -354,7 +354,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    Without the Crunchy Operator, the deletion waits for the Operator’s finalizer and doesn’t complete. In this case, remove the finalizers so Kubernetes deletes the object:
 
-   ```
+   ```bash
    kubectl patch postgrescluster.postgres-operator.crunchydata.com crunchy-source -n "${CRUNCHY_NS}" \
      --type=json \
      -p='[{"op":"remove","path":"/metadata/finalizers"}]'
@@ -362,7 +362,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. Wait until Kubernetes deletes the data PVC (and the WAL PVC, if you have one). Deleting the `PostgresCluster` removes it in the background, so the PVC can still exist for a few seconds after the previous command returns:
 
-   ```
+   ```bash
    kubectl wait --for=delete pvc/"${PVC_NAME}" \
      -n "${CRUNCHY_NS}" \
      --timeout=120s
@@ -370,7 +370,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    The command returns without output if the PVC is already deleted. If you have a WAL volume, also wait for the WAL PVC:
 
-   ```
+   ```bash
    kubectl wait --for=delete pvc/"${WAL_PVC_NAME}" \
      -n "${CRUNCHY_NS}" \
      --timeout=120s
@@ -378,7 +378,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    Do the same for each tablespace PVC:
 
-   ```
+   ```bash
    kubectl wait --for=delete pvc/"${TS_PVC_NAME}" \
      -n "${CRUNCHY_NS}" \
      --timeout=120s
@@ -386,28 +386,28 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. After the data PVC is gone, the PV enters the `Released` state. However, it still references the old claim and cannot be claimed by a new PVC. Therefore, you need to clear its `claimRef`:
 
-   ```
+   ```bash
    kubectl patch pv "${PV_NAME}" --type=json \
      -p='[{"op":"remove","path":"/spec/claimRef"}]'
    ```
 
    If you have a WAL volume, clear the `claimRef` of the WAL PV too:
 
-   ```
+   ```bash
    kubectl patch pv "${WAL_PV_NAME}" --type=json \
      -p='[{"op":"remove","path":"/spec/claimRef"}]'
    ```
 
    Do the same for each tablespace PV:
 
-   ```
+   ```bash
    kubectl patch pv "${TS_PV_NAME}" --type=json \
      -p='[{"op":"remove","path":"/spec/claimRef"}]'
    ```
 
 1. Wait until the PV status becomes `Available`:
 
-   ```
+   ```bash
    kubectl wait pv "${PV_NAME}" \
      --for=jsonpath='{.status.phase}'=Available \
      --timeout=60s
@@ -415,13 +415,13 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    Expected output
 
-   ```
+   ```text
    persistentvolume/pvc-32f7bc5d-82c7-4d36-9886-56a581124cbd condition met
    ```
 
    If you have a WAL volume, wait for the WAL PV too:
 
-   ```
+   ```bash
    kubectl wait pv "${WAL_PV_NAME}" \
      --for=jsonpath='{.status.phase}'=Available \
      --timeout=60s
@@ -429,7 +429,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    Wait for each tablespace PV too:
 
-   ```
+   ```bash
    kubectl wait pv "${TS_PV_NAME}" \
      --for=jsonpath='{.status.phase}'=Available \
      --timeout=60s
@@ -447,14 +447,14 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
    - In `dataVolumeClaimSpec`, set `storageClassName` to the StorageClass name you gave the PV, and add a `selector` matching the PV label. This ensures the PVC binds only to the migrated PV.
    - If you have a WAL volume, add `walVolumeClaimSpec` with the same StorageClass name and a selector matching the WAL PV label. Without it, PostgreSQL doesn’t start: the `postgres-startup` init container fails with `mv: cannot stat '/pgwal/pg18_wal': No such file or directory`.
    - If you have tablespace volumes, add one `tablespaceVolumes` entry per tablespace. Use **the same name** as in the Crunchy cluster, the migration StorageClass name, and a selector matching the tablespace PV label. Without it, the cluster starts and reports `ready`, but queries on tables in the tablespace fail, and so do backups.
-   - Configure extensions in this manifest before you create the cluster. See [Compare extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#compare-extensions).
-   - List every migrated user in `spec.users` and set `autoCreateUserSchema` to match the source cluster’s behavior. See [Check what else changes after migration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#check-what-else-changes-after-migration).
+   - Configure extensions in this manifest before you create the cluster. See [Compare extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#compare-extensions).
+   - List every migrated user in `spec.users` and set `autoCreateUserSchema` to match the source cluster’s behavior. See [Check what else changes after migration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#check-what-else-changes-after-migration).
 
    You don’t need node affinity rules, even for node-local storage such as local-path: with the migration StorageClass name, Kubernetes binds the PVC to the PV first, and then schedules the Pod to the node or zone where the PV is.
 
    Here is the example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -516,7 +516,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. Apply the manifest:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n "${NAMESPACE}"
    ```
 
@@ -526,7 +526,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 1. Wait for the cluster to have the `Ready` status:
 
-   ```
+   ```bash
    kubectl wait perconapgcluster/cluster1 \
      -n "${NAMESPACE}" \
      --for=jsonpath='{.status.state}'=ready \
@@ -535,7 +535,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    Expected output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster1 condition met
    ```
 
@@ -545,7 +545,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    - Identify the primary pod:
 
-   ```
+   ```bash
    PERCONA_PRIMARY=$(kubectl get pod -n "${NAMESPACE}" \
      --selector postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -553,7 +553,7 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
    - Check the primary pod state:
 
-   ```
+   ```bash
    kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
      psql -t -c "SELECT pg_is_in_recovery();"
    ```
@@ -564,9 +564,9 @@ After you delete the Crunchy cluster and clear the PV’s claim reference, the P
 
 ## Repair collation-affected objects if the glibc builds differ
 
-Skip this section if the [collation risk assessment](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#assess-the-collation-risk) showed that no locale you use changed.
+Skip this section if the [collation risk assessment](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#assess-the-collation-risk) showed that no locale you use changed.
 
-The Percona cluster runs on the data directory of the Crunchy cluster. The indexes in it were built with the collation rules of the Crunchy image. Before any application connects, find and repair the affected objects on the primary. Follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.html).
+The Percona cluster runs on the data directory of the Crunchy cluster. The indexes in it were built with the collation rules of the Crunchy image. Before any application connects, find and repair the affected objects on the primary. Follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md).
 
 ## Scale out the cluster
 
@@ -576,7 +576,7 @@ While the selector and the migration StorageClass name are present in the cluste
 
 1. Update the cluster configuration by removing the selector and the StorageClass name and increasing the number of replicas:
 
-   ```
+   ```bash
    kubectl patch perconapgcluster cluster1 \
      --namespace "${NAMESPACE}" \
      --type=json \
@@ -589,7 +589,7 @@ While the selector and the migration StorageClass name are present in the cluste
 
    If you have a WAL volume, use this patch instead. It also removes the selector and the StorageClass name from `walVolumeClaimSpec`:
 
-   ```
+   ```bash
    kubectl patch perconapgcluster cluster1 \
      --namespace "${NAMESPACE}" \
      --type=json \
@@ -604,7 +604,7 @@ While the selector and the migration StorageClass name are present in the cluste
 
    If you have tablespace volumes, add these two operations to the patch for each `tablespaceVolumes` entry. The index (`0` here) is the position of the entry in the list:
 
-   ```
+   ```text
    {"op":"remove","path":"/spec/instances/0/tablespaceVolumes/0/dataVolumeClaimSpec/selector"},
    {"op":"remove","path":"/spec/instances/0/tablespaceVolumes/0/dataVolumeClaimSpec/storageClassName"},
    ```
@@ -613,7 +613,7 @@ While the selector and the migration StorageClass name are present in the cluste
 
 1. Wait until all three PostgreSQL instances are ready:
 
-   ```
+   ```bash
    kubectl wait perconapgcluster/cluster1 \
      --namespace "${NAMESPACE}" \
      --for=jsonpath='{.status.postgres.instances[?(@.name=="instance1")].ready}'=3 \
@@ -622,7 +622,7 @@ While the selector and the migration StorageClass name are present in the cluste
 
    Expected output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster1 condition met
    ```
 
@@ -630,13 +630,13 @@ While the selector and the migration StorageClass name are present in the cluste
 
 ## Take a post-migration backup
 
-Create a new baseline for further point-in-time restores by making a full backup. You can reuse the volume-based backup repository, such as `repo1`, that this guide uses to keep local backups on persistent storage within your cluster. Or see [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.html) to stream backups there.
+Create a new baseline for further point-in-time restores by making a full backup. You can reuse the volume-based backup repository, such as `repo1`, that this guide uses to keep local backups on persistent storage within your cluster. Or see [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.md) to stream backups there.
 
 1. Create the `post-migration-backup.yaml` configuration file. This example configures backups to a volume-based backup repository following the cluster configuration in this guide. Set `--type=full` in `options`: without it, `pgBackRest` makes an incremental backup on top of the full backup that the Operator takes automatically after the cluster starts.
 
    post-migration-backup.yaml
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGBackup
    metadata:
@@ -650,13 +650,13 @@ Create a new baseline for further point-in-time restores by making a full backup
 
 1. Apply the configuration to start a backup:
 
-   ```
+   ```bash
    kubectl apply -f post-migration-backup.yaml -n "${NAMESPACE}"
    ```
 
 1. Wait for the backup Job to complete:
 
-   ```
+   ```bash
    kubectl wait perconapgbackup/post-migration-backup \
      -n "${NAMESPACE}" \
      --for=jsonpath='{.status.state}'=Succeeded \
@@ -665,13 +665,13 @@ Create a new baseline for further point-in-time restores by making a full backup
 
    Expected output
 
-   ```
+   ```text
    perconapgbackup.pgv2.percona.com/post-migration-backup condition met
    ```
 
 1. Check that the backup is a full backup:
 
-   ```
+   ```bash
    kubectl get perconapgbackup post-migration-backup \
      -n "${NAMESPACE}" \
      -o jsonpath='{.status.backupType}{"\n"}'
@@ -683,14 +683,14 @@ Create a new baseline for further point-in-time restores by making a full backup
 
 1. Discover the `pgBouncer` Service for `cluster1`:
 
-   ```
+   ```bash
    kubectl get service -n "${NAMESPACE}" \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=pgbouncer
    ```
 
 1. Update your application’s connection string to use the `pgBouncer` service name (from the previous step) as the PostgreSQL host. For example:
 
-   ```
+   ```text
    Host:   cluster1-pgbouncer.<NAMESPACE>.svc.cluster.local
    Port:   5432
    ```
@@ -701,13 +701,13 @@ Create a new baseline for further point-in-time restores by making a full backup
 
 1. Remove the migration label from the PV after you no longer need to pin binding:
 
-   ```
+   ```bash
    kubectl label pv "${PV_NAME}" percona-pv-migration-
    ```
 
 1. The PV still has the `Retain` reclaim policy. With this policy, the disk stays after you delete the Percona cluster and its PVCs. To delete the disk together with the cluster, like the other volumes of the cluster, set the policy back to `Delete`:
 
-   ```
+   ```bash
    kubectl patch pv "${PV_NAME}" \
      -p '{"spec":{"persistentVolumeReclaimPolicy":"Delete"}}'
    ```
@@ -724,14 +724,14 @@ PV reuse is the least rollback-friendly path: once `cluster1` runs on the old di
 
 Confirm the PV label, phase, and StorageClass name, and check which PVC the PV is bound to:
 
-```
+```bash
 kubectl get pv "${PV_NAME}" --show-labels
 kubectl get pv "${PV_NAME}" -o jsonpath='{.status.phase}{"\t"}{.spec.storageClassName}{"\t"}{.spec.claimRef.namespace}/{.spec.claimRef.name}{"\n"}'
 ```
 
 Check the events of the Percona data PVC:
 
-```
+```bash
 kubectl describe pvc -n "${NAMESPACE}" \
   -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=pgdata
 ```
@@ -751,7 +751,7 @@ The simplest fix is to [isolate the PV](#retain-the-pv-and-remove-the-crunchy-cl
 
 1. Remove the stale node annotation from the PVC, or delete the PVC:
 
-   ```
+   ```bash
    kubectl annotate pvc <data-pvc-name> -n "${NAMESPACE}" volume.kubernetes.io/selected-node-
    ```
 
@@ -761,7 +761,7 @@ Remove the `affinity.nodeAffinity` rule before you [scale out the cluster](#scal
 
 Inspect database container logs:
 
-```
+```bash
 kubectl -n "${NAMESPACE}" logs "${PERCONA_PRIMARY}" -c database
 ```
 
@@ -777,4 +777,4 @@ To fix it, delete the `PerconaPGCluster` and the PVCs it left behind, clear the 
 
 ### PV was deleted
 
-If the dynamic provisioner deleted the volume when the PVC disappeared, data is gone from that path. Use [Migrate from Crunchy using backup and restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.html) from your latest remote backup instead.
+If the dynamic provisioner deleted the volume when the PVC disappeared, data is gone from that path. Use [Migrate from Crunchy using backup and restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.md) from your latest remote backup instead.

@@ -2,9 +2,9 @@
 
 # Percona Operator for PostgreSQL 3.1.0 (2026-09-09)
 
-Operator 2.8.0 and all 2.8.x patch releases have reached end of life. They no longer receive bug fixes, security updates, or support. Upgrade to a [supported Operator version](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.html#operator-and-crd-compatibility) to keep your clusters current and protected.
+Operator 2.8.0 and all 2.8.x patch releases have reached end of life. They no longer receive bug fixes, security updates, or support. Upgrade to a [supported Operator version](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.md#operator-and-crd-compatibility) to keep your clusters current and protected.
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 ## What’s new at a glance
 
@@ -53,7 +53,7 @@ Enable `pg_tde` in the Custom Resource and configure HashiCorp Vault as the key 
 
 This feature is available with PostgreSQL 17 and 18. In this release, only HashiCorp Vault (KV v2) is supported as a key provider. KMIP and other providers are planned for later.
 
-See [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html) and [Configure data-at-rest encryption with HashiCorp Vault](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.html).
+See [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md) and [Configure data-at-rest encryption with HashiCorp Vault](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-setup.md).
 
 ### Improve operational resilience and observability with persistent logging for PostgreSQL Pods
 
@@ -61,7 +61,7 @@ Debugging distributed systems just got easier. Percona Operator for PostgreSQL n
 
 The Operator uses [Fluent Bit](https://fluentbit.io/) to collect logs. Fluent Bit runs a `logs` sidecar container on each PostgreSQL instance Pod and mounts the same data volume. It collects logs and streams them to its own stdout as JSON lines. You can additionally configure Fluent Bit outputs such as S3 or Open Telemetry (OTel) envelope and have the logs forwarded there.
 
-[Learn more about persistent logging in the documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.html).
+[Learn more about persistent logging in the documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.md).
 
 ### Configure log rotation for persistent logs
 
@@ -73,7 +73,7 @@ You can configure log rotation in these ways:
 - Define additional configuration via a ConfigMap. In this case, the Operator adds your options to the default configuration
 - Set a new rotation schedule
 
-See our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.html) for step-by-step instructions for each option.
+See our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.md) for step-by-step instructions for each option.
 
 ### Define logical replicas declaratively (tech preview)
 
@@ -85,7 +85,7 @@ The Operator creates the volume, copies the data, converts the physical replica 
 
 Patroni does not manage nor promote it, so it stays a stable read endpoint.
 
-Logical replication is in the tech preview stage and requires PostgreSQL 17 or later. See [Deploy a logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html).
+Logical replication is in the tech preview stage and requires PostgreSQL 17 or later. See [Deploy a logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md).
 
 ### Mount extra volumes into PostgreSQL instances
 
@@ -97,7 +97,7 @@ Configure the volume and mount path under `instances.extraVolumes` in the Custom
 
 Every instance in the set sees the same mounts, so your assets stay consistent across the cluster. Prefer `subPath` mounts when you add files next to the existing directory, so you do not replace the contents that PostgreSQL already ships.
 
-For steps and examples, see [Mount extra volumes into PostgreSQL instances](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/extra-volumes.html).
+For steps and examples, see [Mount extra volumes into PostgreSQL instances](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/extra-volumes.md).
 
 ### More control over TLS certificate management
 
@@ -113,7 +113,7 @@ Starting with this release, set `spec.tls.certManagementPolicy` in the Custom Re
 
 For manually provided TLS, use `userProvidedOnly`:
 
-```
+```yaml
 spec:
   tls:
     mode: preferTLS
@@ -126,7 +126,7 @@ spec:
       name: replication1-cert
 ```
 
-See [TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.html) for more information.
+See [TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md) for more information.
 
 ### Enable Mutual TLS (mTLS) between clients and pgBouncer
 
@@ -136,7 +136,7 @@ Now, you can extend the pgBouncer frontend trust bundle with your external CA th
 
 With this improvement, you get mTLS for clients that use your corporate or application CA, and keep Operator-managed TLS for the cluster.
 
-See [Trust additional CAs for pgBouncer client mTLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.html) for configuration steps.
+See [Trust additional CAs for pgBouncer client mTLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.md) for configuration steps.
 
 ### Keep backup storage healthy with auto-growable disks for pgBackRest
 
@@ -144,7 +144,7 @@ A full `pgBackRest` repository volume can interrupt backups. Starting with this 
 
 Turn on the `AutoGrowVolumes=true` feature gate and set `spec.backups.pgbackrest.repos[].volume.volumeClaimSpec.resources.limits.storage` in the Custom Resource. If you already use automated storage scaling for data volumes, apply the same approach to your backup repos.
 
-```
+```yaml
 spec:
   backups:
     pgbackrest:
@@ -159,7 +159,7 @@ spec:
                 storage: 5Gi
 ```
 
-See [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#automated-scaling-with-auto-growable-disks) for the full setup.
+See [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#automated-scaling-with-auto-growable-disks) for the full setup.
 
 ### Pause and resume pgBouncer connections
 
@@ -175,18 +175,18 @@ UBI is the operating system inside the PostgreSQL container. PostgreSQL uses OS-
 
 By default, images that ship with the Operator are based on UBI 9 and have no OS version in the tag, for example `docker.io/percona/percona-distribution-postgresql:18.7.1-2`. UBI 8 and UBI 10 images add the OS version to the tag:
 
-```
+```text
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8-arm64
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi10
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi10-arm64
 ```
 
-Use UBI 9 as the baseline for PostgreSQL 14–18. This page lists the UBI 9 images. For UBI 8 and UBI 10, see [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html). Stay on UBI 8 when older extensions or Enterprise Linux 8 requirements still apply. Choose UBI 10 to align with RHEL 10 or OpenShift nodes that run Enterprise Linux 10, and to stay on an OS with a longer remaining support window and newer system libraries.
+Use UBI 9 as the baseline for PostgreSQL 14–18. This page lists the UBI 9 images. For UBI 8 and UBI 10, see [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md). Stay on UBI 8 when older extensions or Enterprise Linux 8 requirements still apply. Choose UBI 10 to align with RHEL 10 or OpenShift nodes that run Enterprise Linux 10, and to stay on an OS with a longer remaining support window and newer system libraries.
 
 Important
 
-Switching UBI major versions changes `glibc` and ICU. PostgreSQL reports a collation version mismatch, and indexes on `text`, `varchar`, `char`, and similar types can return incorrect results until you rebuild them. After you switch, identify affected indexes, run `REINDEX`, then run `ALTER DATABASE ... REFRESH COLLATION VERSION`. See the [minor upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html) and [major upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html) documentation.
+Switching UBI major versions changes `glibc` and ICU. PostgreSQL reports a collation version mismatch, and indexes on `text`, `varchar`, `char`, and similar types can return incorrect results until you rebuild them. After you switch, identify affected indexes, run `REINDEX`, then run `ALTER DATABASE ... REFRESH COLLATION VERSION`. See the [minor upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md) and [major upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md) documentation.
 
 Keep every instance in a cluster on the same UBI version. Treat a UBI change as an OS upgrade: take a backup first, and confirm that custom extensions are built for the target UBI.
 
@@ -198,11 +198,11 @@ We publish evaluation images for PostgreSQL, pgBouncer, and pgBackRest built fro
 
 Point the cluster at those images with `spec.image`, `spec.proxy.pgBouncer.image`, and `spec.backups.pgbackrest.image`. The Operator deploys and manages the cluster the same way it does for Percona Distribution for PostgreSQL. You cannot use Percona-only features such as [Transparent data encryption](#transparent-data-encryption-support-with-pg_tde). You own the image lifecycle and support. You need Operator 3.1.0 or later. See [PostgreSQL Community images](#postgresql-community-images) for the published tags.
 
-Community images are an experimental project. Try them and tell us what works, what is missing, and what you want the Operator to support. For build and deploy steps, see [Deploy a cluster with community PostgreSQL images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.html) and the Percona Blog post [Community Docker Images: keeping the operator open without a vendor registry lock-in](https://www.percona.com/blog/postgresql-community-images-operator/) by Slava Sarzhan.
+Community images are an experimental project. Try them and tell us what works, what is missing, and what you want the Operator to support. For build and deploy steps, see [Deploy a cluster with community PostgreSQL images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md) and the Percona Blog post [Community Docker Images: keeping the operator open without a vendor registry lock-in](https://www.percona.com/blog/postgresql-community-images-operator/) by Slava Sarzhan.
 
 ### Support of PostgreSQL 19 (tech preview)
 
-With this release, the Operator supports deployment of Community PostgreSQL 19. This support is currently in the tech preview stage because this major version is not officially released yet. However, you can already deploy it and evaluate the features coming with this version. This allows you to stay on top of upcoming enhancements and gives you enough time to prepare your upgrade and migration plans before the final release lands. See [Deploy the Operator with Community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.html) for guidelines.
+With this release, the Operator supports deployment of Community PostgreSQL 19. This support is currently in the tech preview stage because this major version is not officially released yet. However, you can already deploy it and evaluate the features coming with this version. This allows you to stay on top of upcoming enhancements and gives you enough time to prepare your upgrade and migration plans before the final release lands. See [Deploy the Operator with Community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md) for guidelines.
 
 ### Official support for Rancher Kubernetes Engine (RKE2)
 
@@ -241,12 +241,12 @@ When you enable custom extensions, the Operator restarts the cluster’s Pods. O
 
 The affected Pod’s PostgreSQL log shows the following:
 
-```
+```text
 LOG:  invalid xl_info in checkpoint record
 PANIC:  could not locate a valid checkpoint record at <LSN>
 ```
 
-To recover, you must manually [reinitialize the replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.html#reinitialize-by-deleting-replica-pod-and-its-persistentvolumeclaim). Before doing so, check if this replica has any transactions that are not replicated anywhere else. Then remove its data directory and let the instance perform a full copy from the primary.
+To recover, you must manually [reinitialize the replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.md#reinitialize-by-deleting-replica-pod-and-its-persistentvolumeclaim). Before doing so, check if this replica has any transactions that are not replicated anywhere else. Then remove its data directory and let the instance perform a full copy from the primary.
 
 ## Changelog
 
@@ -335,7 +335,7 @@ This list only includes the platforms that the Percona Operators are specificall
 
 ## PostgreSQL Community images
 
-Community images are available on UBI 9 and UBI 8. PostgreSQL 19 is a tech preview and ships on UBI 9 only. pgBouncer and pgBackRest community images are compatible with both UBI 8 and 9. See [PostgreSQL community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images-community.html).
+Community images are available on UBI 9 and UBI 8. PostgreSQL 19 is a tech preview and ships on UBI 9 only. pgBouncer and pgBackRest community images are compatible with both UBI 8 and 9. See [PostgreSQL community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images-community.md).
 
 ## Percona certified images
 

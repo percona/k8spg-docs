@@ -42,7 +42,7 @@ Specifies the name of the `pgBackRest` repository where to save a backup. It mus
 
 ### `method`
 
-Specifies what method to use for the backup. When undefined, uses `pgBackRest` by default. Supported values are `volumeSnapshot` and `pgBackRest`. See [PVC snapshot support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html) to learn more.
+Specifies what method to use for the backup. When undefined, uses `pgBackRest` by default. Supported values are `volumeSnapshot` and `pgBackRest`. See [PVC snapshot support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md) to learn more.
 
 | Value type | Example          |
 | ---------- | ---------------- |

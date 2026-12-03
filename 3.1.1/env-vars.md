@@ -18,4 +18,4 @@ You can configure environment variables in Percona Operator for PostgreSQL for t
 
 ## Next steps
 
-[Configure Operator environment variables](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.html) [Environment variables for cluster components](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-cluster.html)
+[Configure Operator environment variables](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.md) [Environment variables for cluster components](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-cluster.md)

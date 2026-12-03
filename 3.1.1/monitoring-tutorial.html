@@ -129,7 +129,7 @@ In this section you will learn how to monitor the health of Percona Distribution
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring-tutorial.md"></head>
   
   
     
@@ -139,7 +139,7 @@ In this section you will learn how to monitor the health of Percona Distribution
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring-tutorial.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring-tutorial.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7027,7 +7027,7 @@ Please refer to the <a href="https://docs.percona.com/percona-monitoring-and-man
 <li>
 <p>Create a Secret configuration file. You can use the <a href="https://github.com/percona/percona-postgresql-operator/blob/main/deploy/secrets.yaml">deploy/secrets.yaml <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> secrets file.</p>
 <p>Specify the service account token as the <code>PMM_SERVER_TOKEN</code> value in the secrets file:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Secret</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1-pmm-secret</span>
@@ -7038,11 +7038,11 @@ Please refer to the <a href="https://docs.percona.com/percona-monitoring-and-man
 </li>
 <li>
 <p>Create the Secrets object using the <code>deploy/secrets.yaml</code> file.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/secrets.yaml<span class="w"> </span>-n<span class="w"> </span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/secrets.yaml<span class="w"> </span>-n<span class="w"> </span>postgres-operator
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>secret/cluster1-pmm-secret created
+<div class="language-text no-copy highlight"><pre><span></span><code>secret/cluster1-pmm-secret created
 </code></pre></div>
 </details>
 </li>
@@ -7056,7 +7056,7 @@ Please refer to the <a href="https://docs.percona.com/percona-monitoring-and-man
 <li>Specify your PMM Server hostname / an IP address for the <code>pmm.serverHost</code> option. The PMM Server IP address should be resolvable and reachable from within your cluster.</li>
 <li>Specify the name of the Secret object that you created earlier</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">pmm</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">  </span><span class="nt">pmm</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/pmm-client:3.11.0</span>
 <span class="c1">#    imagePullPolicy: IfNotPresent</span>
@@ -7066,13 +7066,13 @@ Please refer to the <a href="https://docs.percona.com/percona-monitoring-and-man
 </li>
 <li>
 <p>Update the cluster</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>postgres-operator
 </code></pre></div>
 </li>
 <li>
 <p>Check that corresponding Pods are not in a cycle of stopping and restarting.
     This cycle occurs if there are errors on the previous steps:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>postgres-operator
 kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;pod_name&gt;<span class="w"> </span>-c<span class="w"> </span>pmm-client
 </code></pre></div>
 </li>

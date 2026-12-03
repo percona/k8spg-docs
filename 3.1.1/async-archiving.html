@@ -131,7 +131,7 @@ unsuccessful by the Operator because of the timeout.">
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/async-archiving.md"></head>
   
   
     
@@ -141,7 +141,7 @@ unsuccessful by the Operator because of the timeout.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/async-archiving.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/async-archiving.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6872,7 +6872,7 @@ by using the <a href="https://pgbackrest.org/user-guide-centos7.html#async-archi
 <p>You can further fine-tune asynchronous archiving by setting the max number of parallel processes for <code>archive-push</code> and <code>archive-get</code> commands.</p>
 <p>Be sure not to set a high <code>process-max</code> value because it may affect normal database operations.</p>
 <p>Your storage configuration file may look as follows:</p>
-<div class="highlight"><span class="filename">s3.conf</span><pre><span></span><code><span class="k">[global]</span>
+<div class="language-ini highlight"><span class="filename">s3.conf</span><pre><span></span><code><span class="k">[global]</span>
 <span class="na">repo2-s3-key</span><span class="o">=</span><span class="s">REPLACE-WITH-AWS-ACCESS-KEY</span>
 <span class="na">repo2-s3-key-secret</span><span class="o">=</span><span class="s">REPLACE-WITH-AWS-SECRET-KEY</span>
 <span class="na">repo2-storage-verify-tls</span><span class="o">=</span><span class="s">n</span>

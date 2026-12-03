@@ -4,17 +4,19 @@
 
 The Operator provides entry points for accessing the database by client applications. The database cluster is exposed with regular Kubernetes [Service objects](https://kubernetes.io/docs/concepts/services-networking/service/) configured by the Operator.
 
-This document describes the usage of [Custom Resource manifest options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html) to expose the clusters deployed with the Operator.
+This document describes the usage of [Custom Resource manifest options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md) to expose the clusters deployed with the Operator.
 
 ## PgBouncer
 
 We recommend exposing the cluster through PgBouncer, which is enabled by default.
 
+*Image: image*
+
 You can disable pgBouncer by setting `proxy.pgBouncer.replicas` to 0.
 
 The following example deploys two pgBouncer nodes exposed through a LoadBalancer Service object:
 
-```
+```yaml
 proxy:
   pgBouncer:
     replicas: 2
@@ -25,13 +27,13 @@ proxy:
 
 The Service will be called `<clusterName>-pgbouncer`:
 
-```
+```bash
 kubectl get service
 ```
 
 Expected output
 
-```
+```text
 NAME                 TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)          AGE
 ...
 cluster1-pgbouncer   LoadBalancer   10.88.8.48     34.133.38.186   5432:30601/TCP   20m
@@ -46,15 +48,17 @@ If your application runs inside the Kubernetes cluster as well, you might want t
 
 You can connect to the cluster without a proxy.
 
+*Image: image*
+
 The Operator creates two Services that point to the primary: `<clusterName>-primary` and `<clusterName>-ha`. List the Services:
 
-```
+```bash
 kubectl get service
 ```
 
 Expected output
 
-```
+```text
 NAME                 TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
 ...
 cluster1-ha          ClusterIP   10.88.8.121   <none>        5432/TCP   115s
@@ -68,13 +72,13 @@ Both Services resolve to the active primary. After a failover, both follow the n
 - `cluster1-primary` is a headless Service for clients inside the Kubernetes cluster. The cluster’s TLS certificate includes its name, so use it for clients that verify the server’s TLS identity by hostname. You can’t expose this Service outside the Kubernetes cluster. The `expose.type` option doesn’t change it.
 - `cluster1-ha` is the Service that Patroni manages for leader election. The cluster’s TLS certificate doesn’t include its name. It’s the only Service that honors `expose.type`, so use it to reach the primary from outside the Kubernetes cluster without pgBouncer.
 
-To send read requests to PostgreSQL replica instances, use the `cluster1-replicas` Service. Set its type with [`exposeReplicas.type`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#exposereplicastype). Reads through this Service bypass pgBouncer. To pool them, see [Configure separate read and write pools](#configure-separate-read-and-write-pools).
+To send read requests to PostgreSQL replica instances, use the `cluster1-replicas` Service. Set its type with [`exposeReplicas.type`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#exposereplicastype). Reads through this Service bypass pgBouncer. To pool them, see [Configure separate read and write pools](#configure-separate-read-and-write-pools).
 
-For a summary of every Service the Operator creates, see [Services that clients connect to](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.html#services-that-clients-connect-to).
+For a summary of every Service the Operator creates, see [Services that clients connect to](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.md#services-that-clients-connect-to).
 
-To change the type of the `cluster1-ha` Service, use [`expose.type`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#exposetype) in the Custom Resource manifest. This option doesn’t affect `cluster1-primary`. For example, the following manifest exposes `cluster1-ha` through a load balancer:
+To change the type of the `cluster1-ha` Service, use [`expose.type`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#exposetype) in the Custom Resource manifest. This option doesn’t affect `cluster1-primary`. For example, the following manifest exposes `cluster1-ha` through a load balancer:
 
-```
+```yaml
 spec:
 ...
   expose:
@@ -85,7 +89,7 @@ spec:
 
 By default, pgBouncer pools every connection to the primary. The `<cluster>-replicas` Service reaches the standbys, and those connections skip pgBouncer.
 
-You can configure separate read and write pools so that pgBouncer chooses the PostgreSQL server from the database name in the client connection string. Set that mapping in the `[databases]` section under [`proxy.pgBouncer.config`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#proxypgbouncerconfig).
+You can configure separate read and write pools so that pgBouncer chooses the PostgreSQL server from the database name in the client connection string. Set that mapping in the `[databases]` section under [`proxy.pgBouncer.config`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#proxypgbouncerconfig).
 
 Each entry in the mapping is a key-value pair. The key is the database name the client connects to. The value is the connection pgBouncer opens for that name: `host` and `port` select the Service, and `dbname` selects the database on that Service. When `dbname` is absent, pgBouncer opens the same name the client sent.
 
@@ -95,7 +99,7 @@ The cluster needs at least one standby so the replicas Service has endpoints for
 
 The following example uses cluster `cluster1` as the cluster name and database `mydb`.
 
-```
+```yaml
 proxy:
   pgBouncer:
     config:
@@ -127,7 +131,7 @@ Create a read-only user for the read string. The user can’t write, even if the
 
 1. Add the user to the Custom Resource:
 
-   ```
+   ```yaml
    spec:
      users:
        - name: cluster1-reader
@@ -135,9 +139,9 @@ Create a read-only user for the read string. The user can’t write, even if the
 
    The Operator creates the user and the Secret `cluster1-pguser-cluster1-reader` with its password.
 
-1. Connect to `<your_database>` on the primary as the `postgres` user, bypassing pgBouncer. See [Superuser and pgBouncer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#superuser-and-pgbouncer). Make the user read-only:
+1. Connect to `<your_database>` on the primary as the `postgres` user, bypassing pgBouncer. See [Superuser and pgBouncer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#superuser-and-pgbouncer). Make the user read-only:
 
-   ```
+   ```sql
    ALTER ROLE "cluster1-reader" SET default_transaction_read_only = on;
    GRANT CONNECT ON DATABASE <your_database> TO "cluster1-reader";
    GRANT USAGE ON SCHEMA <your_schema> TO "cluster1-reader";
@@ -162,7 +166,7 @@ The host and the port are the same in both strings. The database name differs. T
 
   Example:
 
-  ```
+  ```text
   host=cluster1-pgbouncer.<namespace>.svc.cluster.local port=5432 dbname=mydb user=<user> password=<password>
   ```
 
@@ -170,11 +174,11 @@ The host and the port are the same in both strings. The database name differs. T
 
   Example:
 
-  ```
+  ```text
   host=cluster1-pgbouncer.<namespace>.svc.cluster.local port=5432 dbname=mydb_ro user=<read-only-user> password=<read-only-password>
   ```
 
-The user Secret already stores a connection URI for the write path. See [Connect to the PostgreSQL cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html). Take the host and the port from that URI. For the read path, set the database name to `mydb_ro` and use the credentials of the read-only user.
+The user Secret already stores a connection URI for the write path. See [Connect to the PostgreSQL cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md). Take the host and the port from that URI. For the read path, set the database name to `mydb_ro` and use the credentials of the read-only user.
 
 The application has to follow these rules:
 
@@ -204,27 +208,27 @@ pgBouncer closes the server connections of a pool when you run `RECONNECT` in it
 
 1. Get the password of the admin user `_crunchypgbounceradmin`. The Operator stores it under the `pgbouncer-admin-password` key in the `<clusterName>-pgbouncer` Secret:
 
-   ```
+   ```bash
    kubectl get secret cluster1-pgbouncer -n <namespace> \
      -o jsonpath='{.data.pgbouncer-admin-password}' | base64 -d
    ```
 
 1. List the pgBouncer Pods and note their IP addresses:
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> -o wide \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=pgbouncer
    ```
 
 1. From a Pod that has `psql`, connect to the `pgbouncer` administrative database on one pgBouncer Pod. Use the Pod IP address, not the Service. The Service sends the connection to a single Pod, and `RECONNECT` affects only that Pod:
 
-   ```
+   ```bash
    psql -h <pgbouncer-pod-ip> -p 5432 -U _crunchypgbounceradmin pgbouncer
    ```
 
 1. Recycle the read pool and wait until pgBouncer closes the connections:
 
-   ```
+   ```sql
    RECONNECT mydb_ro;
    WAIT_CLOSE mydb_ro;
    ```
@@ -237,7 +241,7 @@ In the `session` pool mode, pgBouncer closes a connection only after the client 
 
 Set `server_lifetime` and `pool_mode` for the read pool only. The Operator applies the options to the `mydb_ro` entry and leaves the write pool unchanged:
 
-```
+```yaml
 spec:
   proxy:
     pgBouncer:
@@ -256,7 +260,7 @@ The `transaction` pool mode doesn’t keep the session state between transaction
 
 Connect through the read string and run:
 
-```
+```sql
 SELECT pg_is_in_recovery();
 ```
 
@@ -266,9 +270,9 @@ This check samples one server connection on one pgBouncer Pod. Other connections
 
 ## Expose a logical replica
 
-A [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html) has its own Service, `<cluster-name>-lr-<replica-name>`. It is not behind pgBouncer. Set `spec.logicalReplicas[].expose` in the same way as `spec.expose`:
+A [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md) has its own Service, `<cluster-name>-lr-<replica-name>`. It is not behind pgBouncer. Set `spec.logicalReplicas[].expose` in the same way as `spec.expose`:
 
-```
+```yaml
 spec:
   logicalReplicas:
     - name: analytics
@@ -276,4 +280,4 @@ spec:
         type: LoadBalancer
 ```
 
-See [`logicalReplicas.expose`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#logicalreplicasexpose).
+See [`logicalReplicas.expose`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#logicalreplicasexpose).

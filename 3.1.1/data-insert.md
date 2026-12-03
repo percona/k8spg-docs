@@ -2,7 +2,7 @@
 
 # 3 Insert sample data
 
-The next step after [connecting to the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html) is to insert some sample data to PostgreSQL.
+The next step after [connecting to the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md) is to insert some sample data to PostgreSQL.
 
 When you start a PostgreSQL container and connect to the database, a user is created with the username that matches the name of your cluster. Also, a database and a schema named after the name of this user are created so that you can [create a table](#create-a-table) right away.
 
@@ -14,7 +14,7 @@ A schema stores database objects like tables, views, indexes and allows organizi
 
 Use the following statement to create a schema
 
-```
+```sql
 CREATE SCHEMA demo;
 ```
 
@@ -24,7 +24,7 @@ After you created a schema, all tables you create end up in this schema if not s
 
 At this step, we will create a sample table `Library` as follows:
 
-```
+```sql
 CREATE TABLE LIBRARY(
    ID INTEGER NOT NULL,
    NAME TEXT,
@@ -41,7 +41,7 @@ Tip
 
 If the schema has not been automatically set to the one you created, set it manually using the following SQL statement:
 
-```
+```sql
 SET schema 'demo';
 ```
 
@@ -53,7 +53,7 @@ PostgreSQL does not have the built-in support to generate random data. However, 
 
 Combine these functions with a couple of others to populate the table with the data:
 
-```
+```sql
 INSERT INTO LIBRARY(id, name, short_description, author,
                               description,content, last_updated, created)
 SELECT id, 'name', md5(random()::text), 'name2'
@@ -74,4 +74,4 @@ Now your cluster has some data in it.
 
 ## Next steps
 
-[Make a backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-tutorial.html)
+[Make a backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-tutorial.md)

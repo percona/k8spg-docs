@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7016,32 +7016,32 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Create a <code>sleep-forever</code> file in the data directory with the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>touch<span class="w"> </span>/pgdata/sleep-forever
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>touch<span class="w"> </span>/pgdata/sleep-forever
 </code></pre></div>
 </li>
 <li>
 <p>Delete the Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>cluster1-instance1-24b8-0
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>cluster1-instance1-24b8-0
 </code></pre></div>
 </li>
 <li>
 <p>After the Pod restarts, it won’t start PostgreSQL. You can check it with the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>database
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>database
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>The pgdata/sleep-forever file is detected, node entered an infinite sleep
+<div class="language-text highlight"><pre><span></span><code>The pgdata/sleep-forever file is detected, node entered an infinite sleep
 If you want to exit from the infinite sleep, remove the pgdata/sleep-forever file
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Now you can start PostgreSQL manually:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>pg_ctl<span class="w"> </span>-D<span class="w"> </span>/pgdata/pg17<span class="w"> </span>start
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>pg_ctl<span class="w"> </span>-D<span class="w"> </span>/pgdata/pg17<span class="w"> </span>start
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>2025-04-01 16:27:41.850 UTC [1434] LOG:  pgaudit extension initialized
+<div class="language-text highlight"><pre><span></span><code>2025-04-01 16:27:41.850 UTC [1434] LOG:  pgaudit extension initialized
 2025-04-01 16:27:42.075 UTC [1434] LOG:  redirecting log output to logging collector process
 2025-04-01 16:27:42.075 UTC [1434] HINT:  Future log output will appear in directory "log".
  done
@@ -7051,7 +7051,7 @@ server started
 </li>
 <li>
 <p>When you are done with the maintenance, remove the <code>sleep-forever</code> file to re-enable the liveness probe.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>rm<span class="w"> </span>/pgdata/sleep-forever
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>rm<span class="w"> </span>/pgdata/sleep-forever
 </code></pre></div>
 </li>
 </ol>
@@ -7059,7 +7059,7 @@ server started
 <p>The Operator reconciles the database cluster to ensure its current state doesn’t differ from the state defined in the configuration. It can automatically install, update, or repair the cluster when needed.</p>
 <p>By doing this, the Operator might interfere with your operations during the maintenance. Therefore, you can put a cluster in an unmanaged mode to stop the Operator from reconciling the cluster at all.</p>
 <p>Edit the <code>deploy/cr.yaml</code> Custom Resource manifest and set the <code>spec.unmanaged</code> option to <code>true</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
@@ -7068,7 +7068,7 @@ server started
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 </code></pre></div>
 <p>Apply the changes:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -7078,11 +7078,11 @@ server started
 <h3 id="for-a-whole-cluster">For a whole cluster<a data-markdown-ignore class="headerlink" href="#for-a-whole-cluster" title="Permanent link">¶</a></h3>
 <p>The Operator creates a ConfigMap called <code>&lt;cluster-name&gt;-config</code> to store a Patroni cluster configuration. If you just edit the ConfigMap contents, the Operator will immediately rewrite and remove your changes. To override anything in this ConfigMap and keep the changes, you need to annotate it using a special annotation <code>pgv2.percona.com/override-config</code>. </p>
 <p>Here is the example command for the cluster named <code>cluster1</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-config<span class="w"> </span>pgv2.percona.com/override-config<span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-config<span class="w"> </span>pgv2.percona.com/override-config<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>configmap/cluster1-config annotated
+<div class="language-text highlight"><pre><span></span><code>configmap/cluster1-config annotated
 </code></pre></div>
 </details>
 <p>As long as the ConfigMap has this <code>pgv2.percona.com/override-config</code> annotation, the Operator doesn’t rewrite your changes. You can edit the ConfigMap’s contents however you want.</p>
@@ -7092,23 +7092,23 @@ server started
 <p>Before applying any changes, consult the <a href="https://patroni.readthedocs.io/en/latest/patroni_configuration.html">Patroni documentation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> to ensure your configuration is correct. This will help you avoid issues caused by invalid settings.</p>
 </div>
 <p>It takes some time for your changes of ConfigMap to propagate to running containers. You can verify if changes are propagated by checking the mounted file in containers. For example:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_cluster.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_cluster.yaml
 </code></pre></div>
 <p>Operator doesn’t apply a new configuration for Patroni automatically. You must run <code>patronictl reload &lt;cluster_name&gt; &lt;pod-name&gt;</code> to apply it after your changes are propagated to the container.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Don’t forget to remove this annotation once you’ve finished. It’s not recommended to use this feature to permanently override Patroni configuration. As long as this annotation exists, the Operator won’t touch the ConfigMap and you might have problems with your cluster.</p>
 <p>To remove the annotation, use the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-config<span class="w"> </span>pgv2.percona.com/override-config-
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-config<span class="w"> </span>pgv2.percona.com/override-config-
 </code></pre></div>
 </div>
 <h3 id="for-an-individual-pod">For an individual Pod<a data-markdown-ignore class="headerlink" href="#for-an-individual-pod" title="Permanent link">¶</a></h3>
 <p>Operator creates a ConfigMap called <code>&lt;pod-name&gt;-config</code> to store Patroni instance configuration for each Pod. If you just edit the ConfigMap contents, the Operator will immediately rewrite and remove your changes. To override anything in these ConfigMaps and keep the changes, you need to annotate them using a special annotation:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-instance1-24b8-config<span class="w"> </span>pgv2.percona.com/override-config<span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-instance1-24b8-config<span class="w"> </span>pgv2.percona.com/override-config<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>configmap/cluster1-instance1-24b8-config annotated
+<div class="language-text highlight"><pre><span></span><code>configmap/cluster1-instance1-24b8-config annotated
 </code></pre></div>
 </details>
 <p>As long as the ConfigMap has the <code>pgv2.percona.com/override-config</code> annotation, the Operator doesn’t rewrite your changes. You can edit the ConfigMap’s contents however you want.</p>
@@ -7118,15 +7118,15 @@ server started
 <p>Before applying any changes, consult the <a href="https://patroni.readthedocs.io/en/latest/patroni_configuration.html">Patroni documentation <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> to ensure your configuration is correct. This will help you avoid problems caused by invalid settings.</p>
 </div>
 <p>It takes some time for your changes of ConfigMap to propagate to running containers. You can verify if changes are propagated by checking the mounted file in containers for a Pod. For example:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_cluster.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_cluster.yaml
 </code></pre></div>
 <p>Operator doesn’t apply a new configuration automatically. You must run <code>patronictl reload &lt;cluster_name&gt; &lt;pod_name&gt;</code> to apply it after your changes are propagated to the container. </p>
 <p>To find the cluster name, run:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>list
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>list
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Cluster: cluster1-ha (7523193408153182293) -------------------------+---------+-----------+----+-----------+
+<div class="language-text no-copy highlight"><pre><span></span><code>Cluster: cluster1-ha (7523193408153182293) -------------------------+---------+-----------+----+-----------+
 | Member                    | Host                                    | Role    | State     | TL | Lag in MB |
 +---------------------------+-----------------------------------------+---------+-----------+----+-----------+
 | cluster1-instance1-24b8-0 | cluster1-instance1-bw58-0.cluster1-pods | Replica | streaming |  3 |         0 |
@@ -7139,16 +7139,16 @@ server started
 <p class="admonition-title">Warning</p>
 <p>Don’t forget to remove this annotation once you’ve finished. It’s not recommended to use this feature to permanently override Patroni configuration. As long as this annotation exists, the Operator won’t touch the ConfigMap and you might have problems with your cluster.</p>
 <p>To remove the annotation, use the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>pgv2.percona.com/override-config-
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>cm<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>pgv2.percona.com/override-config-
 </code></pre></div>
 </div>
 <h2 id="override-postgresql-parameters">Override PostgreSQL parameters<a data-markdown-ignore class="headerlink" href="#override-postgresql-parameters" title="Permanent link">¶</a></h2>
 <p>Use the <code>patronictl show-config</code> command to print PostgreSQL parameters used in the cluster. For example:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>show-config
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>show-config
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>loop_wait: 10
+<div class="language-text highlight"><pre><span></span><code>loop_wait: 10
 postgresql:
   parameters:
     archive_command: 'pgbackrest --stanza=db archive-push "%p" &amp;&amp; timestamp=$(pg_waldump "%p" | grep -oP "COMMIT \K[^;]+" | sed -E "s/([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}) (UTC|[\\+\\-][0-9]{2})/\1T\2\3/" | sed "s/UTC/Z/" | tail -n 1 | grep -E "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}(Z|[\+\-][0-9]{2})$"); if [ ! -z ${timestamp} ]; then echo ${timestamp} &gt; /pgdata/latest_commit_timestamp.txt; fi'
@@ -7183,11 +7183,11 @@ ttl: 30
 </details>
 <p>Use the <code>patronictl edit-config</code> command to change any PostgreSQL parameter.</p>
 <p>For example, run the following command to change the <code>restore_command</code> parameter:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>edit-config<span class="w"> </span>--pg<span class="w"> </span><span class="nv">restore_command</span><span class="o">=</span>/bin/true
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>edit-config<span class="w"> </span>--pg<span class="w"> </span><span class="nv">restore_command</span><span class="o">=</span>/bin/true
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>---
+<div class="language-text highlight"><pre><span></span><code>---
 +++
 @@ -9,7 +9,7 @@
      huge_pages: 'off'
@@ -7203,11 +7203,11 @@ Apply these changes? [y/N]:
 </code></pre></div>
 </details>
 <p>This command changes the <code>shared_preload_libraries</code> parameter:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>edit-config<span class="w"> </span>--pg<span class="w"> </span><span class="nv">shared_preload_libraries</span><span class="o">=</span><span class="s2">""</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>edit-config<span class="w"> </span>--pg<span class="w"> </span><span class="nv">shared_preload_libraries</span><span class="o">=</span><span class="s2">""</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>---
+<div class="language-text highlight"><pre><span></span><code>---
 +++
 @@ -11,7 +11,6 @@
      password_encryption: scram-sha-256
@@ -7227,7 +7227,7 @@ Apply these changes? [y/N]:
 </div>
 <h2 id="override-pg_hba-entries">Override <code>pg_hba</code> entries<a data-markdown-ignore class="headerlink" href="#override-pg_hba-entries" title="Permanent link">¶</a></h2>
 <p>You may want to append entries to <code>pg_hba</code>. You can use the <code>spec.patroni.postgresl.pg_hba</code> field to add your rules. </p>
-<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">dynamicConfiguration</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">postgresql</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">pg_hba</span><span class="p">:</span>
@@ -7235,7 +7235,7 @@ Apply these changes? [y/N]:
 <span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reject all all all</span>
 </code></pre></div>
 <p>The order of parameters matters in <code>pg_hba.conf</code>, so consider overriding the list completely. For this, you can use the <code>patronictl edit-config</code> command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>edit-config<span class="w"> </span>--set<span class="w"> </span>postgresql.pg_hba<span class="o">=</span><span class="s1">'[</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>edit-config<span class="w"> </span>--set<span class="w"> </span>postgresql.pg_hba<span class="o">=</span><span class="s1">'[</span>
 <span class="s1">  "local all all trust",</span>
 <span class="s1">  "reject all all all"</span>
 <span class="s1">]'</span>

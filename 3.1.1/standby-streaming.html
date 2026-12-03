@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6983,7 +6983,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>The Main cluster needs to expose it, so that standby can connect to the primary PostgreSQL instance. To expose the primary PostgreSQL instance, use the <code>spec.expose</code> section:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">expose</span><span class="p p-Indicator">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ClusterIP</span>
@@ -6992,15 +6992,15 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Once configured, apply the custom resource:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>main-pg
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>main-pg
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
+<div class="language-bash no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
 </code></pre></div>
 </details>
 <p>The service that you should use for connecting to standby is called <clustername>-ha (main-ha in my case):</clustername></p>
-<div class="highlight"><pre><span></span><code>main-ha          ClusterIP   10.118.227.214   &lt;none&gt;        5432/TCP   163m
+<div class="language-text highlight"><pre><span></span><code>main-ha          ClusterIP   10.118.227.214   &lt;none&gt;        5432/TCP   163m
 </code></pre></div>
 </li>
 </ol>
@@ -7018,7 +7018,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li>The server certificate of each site must contain the names of its own <code>&lt;cluster&gt;-primary</code> and <code>&lt;cluster&gt;-replicas</code> Services, each as <code>&lt;name&gt;</code>, <code>&lt;name&gt;.&lt;namespace&gt;</code>, <code>&lt;name&gt;.&lt;namespace&gt;.svc</code> and <code>&lt;name&gt;.&lt;namespace&gt;.svc.cluster.local</code>. A shared certificate contains the names of both sites. pgBouncer checks the <code>&lt;cluster&gt;-primary</code> name of its own cluster. If the certificate has only the names of the Main site, pgBouncer on the DR site can’t connect to PostgreSQL after a promotion, and its log shows <code>name 'dr-primary' not present in server certificate</code>.</li>
 </ol>
 <p>Create the Secrets in the namespace where the DR cluster is going to run, and reference them under <code>spec.secrets</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">secrets</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">customTLSSecret</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dr-cluster-cert</span>
@@ -7027,7 +7027,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </code></pre></div>
 <p>You can find more about certificates in the <a href="TLS.html">TLS doc</a>.</p>
 <p>Apart from setting certificates correctly, you should also set standby configuration.</p>
-<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">standby</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">  </span><span class="nt">standby</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main-ha.main-pg.svc</span>
 <span class="w">    </span><span class="nt">maxAcceptableLag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10Mi</span><span class="w">  </span><span class="c1"># optional: enables replication lag detection</span>
@@ -7038,11 +7038,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li><code>standby.maxAcceptableLag</code> (optional) enables replication lag detection. When the WAL lag exceeds this value, the standby primary pod is marked as unready, the cluster goes into <code>initializing</code> state, and a <code>StandbyLagging</code> condition is set in the status.</li>
 </ul>
 <p>Deploy the standby cluster by applying the manifest:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>dr-cr.yaml<span class="w"> </span>-n<span class="w"> </span>dr-pg
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>dr-cr.yaml<span class="w"> </span>-n<span class="w"> </span>dr-pg
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
+<div class="language-bash no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
 </code></pre></div>
 </details>
 <p>Once both clusters are up, you can verify that replication is working.</p>

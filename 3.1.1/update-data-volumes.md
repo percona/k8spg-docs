@@ -10,13 +10,13 @@ The following conditions should be met for the Volumes-based migration:
 - You have both Operators deployed and allow them to control resources in the same namespace
 - Old and new clusters must be of the same PostgreSQL major version
 
-This migration method has two limitations. First of all, this migration method introduces a downtime. Also, you can only reverse such migration by restoring the old cluster from the backup. See [other migration methods](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.html) if you need lower downtime and a roll back plan.
+This migration method has two limitations. First of all, this migration method introduces a downtime. Also, you can only reverse such migration by restoring the old cluster from the backup. See [other migration methods](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.md) if you need lower downtime and a roll back plan.
 
 ## Prepare version 1.x cluster for the migration
 
 1. Remove all Replicas from the cluster, keeping only primary running. It is required to assure that Volume of the primary [PVC](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) does not change. The `deploy/cr.yaml` configuration file should have it as follows:
 
-   ```
+   ```yaml
    ...
    pgReplicas:
        hotStandby:
@@ -25,25 +25,25 @@ This migration method has two limitations. First of all, this migration method i
 
 1. Apply the Custom Resource in a usual way:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml
    ```
 
 1. When all Replicas are gone, proceed with removing the cluster. Double check that `spec.keepData` is in place, otherwise the Operator will delete the volumes!
 
-   ```
+   ```bash
    kubectl delete perconapgcluster cluster1
    ```
 
 1. Find PVC for the Primary and `pgBackRest`:
 
-   ```
+   ```bash
    kubectl get pvc --selector=pg-cluster=cluster1 -n pgo
    ```
 
    Expected output
 
-   ```
+   ```text
    NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
    cluster1             Bound    pvc-940cdc23-cd4c-4f62-ac3a-dc69850042b0   1Gi        RWO            standard-rwo   57m
    cluster1-pgbr-repo   Bound    pvc-afb00490-5a45-45cb-a1cb-10af8e48bb13   1Gi        RWO            standard-rwo   57m
@@ -55,7 +55,7 @@ This migration method has two limitations. First of all, this migration method i
 
    chown-pod.yaml
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Pod
    metadata:
@@ -80,7 +80,7 @@ This migration method has two limitations. First of all, this migration method i
 
    Apply it as follows:
 
-   ```
+   ```bash
    kubectl apply -f chown-pod.yaml -n pgo
    ```
 
@@ -88,17 +88,17 @@ This migration method has two limitations. First of all, this migration method i
 
 The old cluster is shut down, and Volumes are ready to be used to provision the new cluster managed by the Operator version 2.x.
 
-1. **Install the Operator version 2** (if not done yet). Pick your favorite method from [our documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines).
+1. **Install the Operator version 2** (if not done yet). Pick your favorite method from [our documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines).
 
 1. Run the following command to show the names of PVC belonging to the old cluster:
 
-   ```
+   ```bash
    kubectl get pvc --selector=pg-cluster=cluster1 -n pgo
    ```
 
    Expected output
 
-   ```
+   ```text
    NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
    cluster1             Bound    pvc-db9bf618-04d5-4807-948d-e32e81098575   1Gi        RWO            standard-rwo   87m
    cluster1-pgbr-repo   Bound    pvc-37d93aa9-bf02-4295-bbbc-c1f834ed6045   1Gi        RWO            standard-rwo   87m
@@ -106,7 +106,7 @@ The old cluster is shut down, and Volumes are ready to be used to provision the 
 
 1. Now edit the Custom Resource manifest (`deploy/cr.yaml` configuration file) of the version 2.x cluster: add fields to the `dataSource.volumes` subsection, pointing to the PVCs of the version 1.x cluster:
 
-   ```
+   ```yaml
    ...
    dataSource:
      volumes:
@@ -120,7 +120,7 @@ The old cluster is shut down, and Volumes are ready to be used to provision the 
 
 1. Do not forget to set the proper PostgreSQL major version. It must be the same version that was used in version 1 cluster. You can set the version in the corresponding `image` sections and `postgresVersion`. The following example sets version 14:
 
-   ```
+   ```yaml
    spec:
      image: percona/percona-postgresql-operator:3.1.1-ppg14-postgres
      postgresVersion: 14
@@ -134,7 +134,7 @@ The old cluster is shut down, and Volumes are ready to be used to provision the 
 
 1. Apply the manifest:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml
    ```
 

@@ -4,13 +4,13 @@
 
 To restore data into an existing cluster, use the `PerconaPGRestore` custom resource.
 
-Use this document to make **a full restore**. For a restore to a specific moment, use the [In-place restore with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.html) tutorial.
+Use this document to make **a full restore**. For a restore to a specific moment, use the [In-place restore with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.md) tutorial.
 
 Warning
 
 This operation overwrites the current data and is destructive. Test it on a staging environment first.
 
-An in-place restore also invalidates [logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html). After the restore, [reseed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html#reseed-a-logical-replica) each replica.
+An in-place restore also invalidates [logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md). After the restore, [reseed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md#reseed-a-logical-replica) each replica.
 
 Configure `PerconaPGRestore` custom resource using a *backup restore* configuration file. The example of the backup configuration file is [deploy/restore.yaml](https://github.com/percona/percona-postgresql-operator/blob/v3.1.1/deploy/restore.yaml) .
 
@@ -18,7 +18,7 @@ Configure `PerconaPGRestore` custom resource using a *backup restore* configurat
 
 Export the namespace where your cluster is running as an environment variable. Replace the `<namespace>` placeholder with your value:
 
-```
+```bash
 export NAMESPACE=<namespace>
 ```
 
@@ -32,7 +32,7 @@ Specify the following options in the `deploy/restore.yaml` configuration file fo
 
 Here is the example configuration:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGRestore
 metadata:
@@ -44,7 +44,7 @@ spec:
 
 Start the restore process:
 
-```
+```bash
 kubectl apply -f deploy/restore.yaml -n $NAMESPACE
 ```
 
@@ -58,19 +58,19 @@ Here’s the sequence of steps to follow:
 
 1. List available backups:
 
-   ```
+   ```bash
    kubectl get pg-backup -n $NAMESPACE
    ```
 
 1. Get detailed information about the backup you wish to restore from:
 
-   ```
+   ```bash
    kubectl describe pg-backup <BACKUP NAME> -n $NAMESPACE
    ```
 
    Sample output
 
-   ```
+   ```text
    Name:         cluster1-backup-c55w-f858g
    Namespace:    default
    Labels:       <none>
@@ -108,7 +108,7 @@ Here’s the sequence of steps to follow:
 
    Here’s the example configuration to restore from a backup `20240628-074416F`:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGRestore
    metadata:
@@ -123,7 +123,7 @@ Here’s the sequence of steps to follow:
 
 1. Start the restore
 
-   ```
+   ```bash
    kubectl apply -f deploy/restore.yaml -n $NAMESPACE
    ```
 
@@ -131,7 +131,7 @@ Here’s the sequence of steps to follow:
 
 There may be cases where it is needed to control what files are restored from the backup and apply fine-grained filtering to them. For such scenarios there is a possibility to overwrite the [restore_command used in PosgreSQL archive recovery](https://www.postgresql.org/docs/current/runtime-config-wal.html#RUNTIME-CONFIG-WAL-ARCHIVE-RECOVERY) . You can do it in the `patroni.dynamicConfiguration` subsection of the Custom Resource as follows:
 
-```
+```yaml
 patroni:
   dynamicConfiguration:
     postgresql:
@@ -143,4 +143,4 @@ The `%f` template in the above example is replaced by the name of the file to re
 
 ## Fix the cluster if the restore fails
 
-If the restore fails, see [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.html).
+If the restore fails, see [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.md).

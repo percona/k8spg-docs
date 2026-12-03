@@ -9,7 +9,7 @@ The upgrade on OpenShift consists of two steps:
 
 ## Upgrade the Operator via Operator Lifecycle Manager (OLM)
 
-You can upgrade the Operator Deployment for PostgreSQL that was [installed on the OpenShift platform using OLM](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/openshift.html#install-via-the-operator-lifecycle-manager-olm) directly through the Operator Lifecycle Manager.
+You can upgrade the Operator Deployment for PostgreSQL that was [installed on the OpenShift platform using OLM](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/openshift.md#install-via-the-operator-lifecycle-manager-olm) directly through the Operator Lifecycle Manager.
 
 If you know the OLM upgrade workflow, jump to the [Operator Deployment upgrade steps](#before-you-start).
 
@@ -42,7 +42,7 @@ A Subscription is the OLM resource that defines which operator you want to insta
 
 Here’s how you can customize the Operator Deployment. This example command sets an environment variable for the Operator:
 
-```
+```bash
 kubectl patch subscription percona-postgresql-operator -n <namespace> \
   --type merge \
   -p '{"spec":{"config":{"env":[{"name":"LOG_LEVEL","value":"DEBUG"}]}}}'
@@ -83,7 +83,7 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    **Command line**
 
-   ```
+   ```bash
    oc get operatorgroup -n <operator-namespace> -o yaml
    ```
 
@@ -91,7 +91,7 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    - A **single-namespace** install usually defines target namespaces explicitly:
 
-   ```
+   ```yaml
    spec:
      targetNamespaces:
        - <target-namespace>
@@ -99,7 +99,7 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    - An **all-namespaces** install has no `spec.targetNamespaces` configured:
 
-   ```
+   ```yaml
    spec: {}
    ```
 
@@ -115,7 +115,7 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    1. Export the namespaces and the cluster name you use in the commands. Use your Operator namespace and the namespace where each cluster Custom Resource lives. They may differ in multi-namespace setups.
 
-      ```
+      ```bash
       export OPERATOR_NAMESPACE=postgres-operator
       export CLUSTER_NAMESPACE=postgres-operator
       export CLUSTER_NAME=cluster1
@@ -123,20 +123,20 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    1. Retrieve the current Operator image to reuse for `initContainer.image`:
 
-      ```
+      ```bash
       oc get deploy percona-postgresql-operator -n "$OPERATOR_NAMESPACE" \
         -o jsonpath='{.spec.template.spec.containers[*].image}'
       ```
 
       Find the `image` value in the output, for example:
 
-      ```
+      ```yaml
       registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:986941a8c5f5d00a0c9cc7bd12acc9f78aa51fdcc98c7d0acddff05392d4b9a0
       ```
 
    1. Patch each PostgreSQL cluster Custom Resource. Replace `<IMAGE_FROM_PREVIOUS_COMMAND>` with the image value from the previous command:
 
-      ```
+      ```bash
       oc patch pg "$CLUSTER_NAME" -n "$CLUSTER_NAMESPACE" --type=merge --patch '{
           "spec": {
             "initContainer": { "image": "<IMAGE_FROM_PREVIOUS_COMMAND>" }
@@ -148,6 +148,9 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 ### Upgrade the Operator
 
 1. Log in to the OpenShift web console and check the list of installed Operators in your namespace to see if upgrades are available.
+
+   *Image: image*
+
 1. Click the “Upgrade available” link to review details, click “Preview InstallPlan,” and then click “Approve” to upgrade the Operator.
 
 ## Upgrade Percona Distribution for PostgreSQL
@@ -161,20 +164,20 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
 1. Export the namespace and the name of your cluster as environment variables:
 
-   ```
+   ```bash
    export CLUSTER_NAMESPACE=<my-namespace>
    export CLUSTER_NAME=cluster1
    ```
 
 1. Find the **new** initial Operator installation image name (it had changed during the Operator upgrade) and other image names for the components of your cluster with the `kubectl get deploy` command:
 
-   ```
+   ```text
    kubectl get deploy percona-postgresql-operator -n <operator-namespace> -o yaml
    ```
 
    Sample output
 
-   ```
+   ```json
    {
      "initContainer": {
        "image": "registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:ae9b319eaf3367f73d135fdda4ce69f58bcb9a2b05eea71903b7d631bd8b56c2"
@@ -208,7 +211,7 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    **With PMM Client**
 
-   ```
+   ```bash
    kubectl patch pg "$CLUSTER_NAME" -n "$CLUSTER_NAMESPACE" --type=merge --patch '{
    "spec": {
    "crVersion":"3.1.1",
@@ -222,7 +225,7 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
    **Without PMM Client**
 
-   ```
+   ```bash
    kubectl patch pg "$CLUSTER_NAME" -n "$CLUSTER_NAMESPACE" --type=merge --patch '{
    "spec": {
    "crVersion":"3.1.1",
@@ -235,12 +238,12 @@ Before you upgrade the Operator deployment, prepare your environment depending o
 
 1. The deployment rollout will be automatically triggered by the applied patch. You can track the rollout process in real time with the `kubectl rollout status` command with the name of your cluster:
 
-   ```
+   ```bash
    kubectl rollout status deployments percona-postgresql-operator -n postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    deployment "percona-postgresql-operator" successfully rolled out
    ```

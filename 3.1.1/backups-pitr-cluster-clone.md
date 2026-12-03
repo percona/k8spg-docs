@@ -4,9 +4,9 @@
 
 Restore a backup to a **new** cluster and bring it forward to a specific moment using archived WAL. You define the restore in the Custom Resource of the new cluster under `spec.dataSource`.
 
-For how point-in-time recovery works and how to use the latest restorable time, see [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html). For a full clone without a target time, see [Restore the backup to a new cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.html).
+For how point-in-time recovery works and how to use the latest restorable time, see [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md). For a full clone without a target time, see [Restore the backup to a new cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md).
 
-If you create a new cluster from a PVC snapshot, see [Create a new cluster from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#create-a-new-cluster-from-a-pvc-snapshot).
+If you create a new cluster from a PVC snapshot, see [Create a new cluster from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#create-a-new-cluster-from-a-pvc-snapshot).
 
 ## What you need
 
@@ -22,7 +22,7 @@ Add the `dataSource.postgresCluster` section to the Custom Resource of the *new*
 
 - `clusterName` – name of the source cluster
 
-- `clusterNamespace` – namespace of the source cluster (required when cloning to a different namespace; requires the Operator in [cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html#install-the-operator-cluster-wide))
+- `clusterNamespace` – namespace of the source cluster (required when cloning to a different namespace; requires the Operator in [cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md#install-the-operator-cluster-wide))
 
 - `repoName` – name of the pgBackRest repository in the source cluster containing the backup to use for the restore
 
@@ -32,14 +32,14 @@ Add the `dataSource.postgresCluster` section to the Custom Resource of the *new*
 
   - `--target`: The timestamp up to which to restore the data. To get the timestamp, run this command on the **source cluster**:
 
-    ```
+    ```bash
     kubectl get pg-backup <backup_name> -n <namespace> \
       -o jsonpath='{.status.latestRestorableTime}'
     ```
 
-    See [Latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html#latest-restorable-time) for more information.
+    See [Latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md#latest-restorable-time) for more information.
 
-  - `--set` (optional): Allows you to specify a particular backup as the starting point for point-in-time recovery. For more information on how to do this, see [Specify a base backup for point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.html#specify-a-base-backup-for-point-in-time-restore).
+  - `--set` (optional): Allows you to specify a particular backup as the starting point for point-in-time recovery. For more information on how to do this, see [Specify a base backup for point-in-time restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.md#specify-a-base-backup-for-point-in-time-restore).
 
 You also need to configure the storage and backup settings for the new cluster:
 
@@ -48,7 +48,7 @@ You also need to configure the storage and backup settings for the new cluster:
 
 The following example creates a cluster named `cluster2` as a point-in-time clone of `cluster1` in the `percona-db-1` namespace:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 metadata:
@@ -87,7 +87,7 @@ spec:
 
 Deploy the new cluster:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n percona-db-2
 ```
 
@@ -95,8 +95,8 @@ The new cluster will be restored to the specified point in time and then promote
 
 ## Related topics
 
-- [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html)
-- [In-place restore with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.html)
-- [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#in-place-restore-with-point-in-time-recovery)
-- [Create a new cluster from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#create-a-new-cluster-from-a-pvc-snapshot)
-- [Clone from an existing cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.html#clone-from-an-existing-cluster)
+- [Point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md)
+- [In-place restore with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-inplace.md)
+- [In-place restore with point-in-time recovery from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#in-place-restore-with-point-in-time-recovery)
+- [Create a new cluster from a PVC snapshot](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#create-a-new-cluster-from-a-pvc-snapshot)
+- [Clone from an existing cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md#clone-from-an-existing-cluster)

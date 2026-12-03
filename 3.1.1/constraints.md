@@ -14,7 +14,7 @@ Pod anti-affinity is controlled by the `affinity.podAntiAffinity` subsection, wh
 
 `podAntiAffinity` allows you to use standard Kubernetes affinity constraints of any complexity:
 
-```
+```yaml
 affinity:
   podAntiAffinity:
     preferredDuringSchedulingIgnoredDuringExecution:
@@ -35,7 +35,7 @@ You can see the explanation of these affinity options [in Kubernetes documentati
 
 Pod topology spread constraints are controlled by the `topologySpreadConstraints` subsection, which can be put into `proxy.pgBouncer` and `backups.pgbackrest.repoHost` sections of the `deploy/cr.yaml` configuration file as follows:
 
-```
+```yaml
 topologySpreadConstraints:
   - maxSkew: 1
     topologyKey: my-node-label
@@ -53,7 +53,7 @@ You can taint a Kubernetes node to prevent Pods from scheduling on the node unle
 
 Each toleration is defined by: * a `key` * an `operator`. The default Kubernetes `operator` is `Exists`. You can set it to `Equal`. `Equal` requires a `value` * an `effect`:
 
-```
+```text
 * `NoSchedule` — Pods without a matching toleration are not scheduled on the node
 * `PreferNoSchedule` — Kubernetes prefers other nodes, but can still schedule there
 * `NoExecute` — Pods without a matching toleration are evicted, immediately or after `tolerationSeconds`
@@ -67,11 +67,11 @@ You can set tolerations in these Custom Resource sections of `deploy/cr.yaml`:
 - `backups.pgbackrest.jobs.tolerations` — backup jobs
 - `backups.pgbackrest.restore.tolerations` — restore jobs. If you do not set `backups.pgbackrest.restore.tolerations`, the Operator applies `backups.pgbackrest.jobs.tolerations` to restore jobs.
 - `backups.volumeSnapshots.jobs.tolerations` — PVC snapshot restore preparation jobs. The Operator applies these tolerations to the job that prepares volumes before restoring from a PVC snapshot.
-- `dataSource.*.tolerations` — data migration and clone jobs (see [Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html))
+- `dataSource.*.tolerations` — data migration and clone jobs (see [Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md))
 
 Example:
 
-```
+```yaml
 tolerations:
 - effect: NoSchedule
   key: role

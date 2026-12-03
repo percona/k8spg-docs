@@ -2,21 +2,21 @@
 
 # TLS certificate management policy
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 You can control how the Operator creates and manages TLS certificates: who issues them, whether cert-manager is used, and what happens when TLS Secrets are missing.
 
-Depending on the [TLS source](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html#how-the-operator-chooses-tls-source), the Operator either uses the TLS Secrets you referenced in the Custom Resource, or it uses the Secrets that it generated itself or through the cert-manager.
+Depending on the [TLS source](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md#how-the-operator-chooses-tls-source), the Operator either uses the TLS Secrets you referenced in the Custom Resource, or it uses the Secrets that it generated itself or through the cert-manager.
 
 The Operator has the following policies to manage TLS certificates. You define a policy via the `spec.tls.certManagementPolicy` option in the Custom Resource **when you create a cluster**:
 
-- `auto` (default) — The Operator creates new certificates, either self-signed or via [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html), and restarts the database Pods. If cert-manager is installed, the Operator uses it and honors the Issuer or ClusterIssuer settings, if defined in `spec.tls.issuerConf`. New certificates have a new CA, so clients must reconnect.
+- `auto` (default) — The Operator creates new certificates, either self-signed or via [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md), and restarts the database Pods. If cert-manager is installed, the Operator uses it and honors the Issuer or ClusterIssuer settings, if defined in `spec.tls.issuerConf`. New certificates have a new CA, so clients must reconnect.
 
   **When to use:** You want the Operator to own certificate creation, including cert-manager and a custom issuer.
 
 - `userProvidedOnly` — The Operator never creates or replaces TLS Secrets. You own the certificate lifecycle and must restore Secrets if they go missing. This avoids an unexpected new CA, which can drop clients that still trust the old one.
 
-  **When to use:** You manage TLS Secrets yourself [manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html) or outside the Operator Kubernetes Secrets synced from AWS Secrets Manager or via [External Secrets Operator](https://external-secrets.io/)and must keep the existing CA if a Secret is lost.
+  **When to use:** You manage TLS Secrets yourself [manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md) or outside the Operator Kubernetes Secrets synced from AWS Secrets Manager or via [External Secrets Operator](https://external-secrets.io/)and must keep the existing CA if a Secret is lost.
 
 - `operatorProvidedOnly` — The Operator always creates and manages TLS with its own PKI. It does not create cert-manager `Certificate` or `Issuer` objects, even if cert-manager is installed, and it ignores `spec.tls.issuerConf`.
 
@@ -41,7 +41,7 @@ Important
 
 You can set the TLS management policy only during the cluster creation. Changing it on a running cluster is not supported.
 
-1. Create the TLS Secrets in the cluster namespace, or make sure your sync tool creates them before the database Pods must start. See [Generate TLS certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html).
+1. Create the TLS Secrets in the cluster namespace, or make sure your sync tool creates them before the database Pods must start. See [Generate TLS certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md).
 
 1. Deploy the Operator if you haven’t done it before.
 
@@ -51,7 +51,7 @@ You can set the TLS management policy only during the cluster creation. Changing
 
    - Set `spec.tls.certManagementPolicy` to `userProvidedOnly`
 
-     ```
+     ```yaml
      apiVersion: pgv2.percona.com/v2
      kind: PerconaPGCluster
      metadata:
@@ -68,7 +68,7 @@ You can set the TLS management policy only during the cluster creation. Changing
 
 1. Apply the manifest:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -80,11 +80,11 @@ Check the cluster state for the following conditions: `TLSSecretsReady` and `Pro
 
 Run the following command:
 
-```
+```bash
 kubectl -n <namespace> get perconapgcluster cluster1 -o jsonpath='{range .status.conditions[?(@.type=="TLSSecretsReady" || @.type=="Progressing")]}{.type}{"\t"}{.status}{"\t"}{.reason}{"\t"}{.message}{"\n"}{end}'
 ```
 
-What you should see depends on the policy. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.html#conditions) for the full list of conditions.
+What you should see depends on the policy. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.md#conditions) for the full list of conditions.
 
 ### auto
 
@@ -99,7 +99,7 @@ If a required TLS Secret is missing, the Operator does not create a replacement.
 
 Sample output when a Secret is missing
 
-```
+```text
 False
 TLSSecretsMissing
 Missing user-provided TLS secrets: cluster1-cluster-cert, cluster1-replication-cert. certManagementPolicy is userProvidedOnly
@@ -115,7 +115,7 @@ Treat `TLSSecretsReady=False` as a blocked state. Existing Pods may keep running
 
 1. Find the missing Secret names in the `TLSSecretsReady` message, or check the expected names. If you referenced custom Secrets, use `spec.secrets.customTLSSecret` and `spec.secrets.customReplicationTLSSecret` instead.
 
-   ```
+   ```bash
    kubectl -n <namespace> get secret \
      cluster1-cluster-ca-cert \
      cluster1-cluster-cert \
@@ -126,7 +126,7 @@ Treat `TLSSecretsReady=False` as a blocked state. Existing Pods may keep running
 
 1. Recreate or re-sync the Secrets. Label each one with the cluster name so the Operator watches it:
 
-   ```
+   ```yaml
    metadata:
      labels:
        postgres-operator.crunchydata.com/cluster: cluster1
@@ -134,10 +134,10 @@ Treat `TLSSecretsReady=False` as a blocked state. Existing Pods may keep running
 
 1. If the cluster never finished creating, restore cluster-level Secrets first. After `TLSSecretsReady` is `True`, the Operator creates the instance StatefulSet. Then create `<statefulset-name>-certs` (for example, `cluster1-instance1-abcd-certs`).
 
-1. Confirm `TLSSecretsReady` is `True`. Restoring Secrets does not force a restart. Pods keep the certificates already loaded until you [update certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.html).
+1. Confirm `TLSSecretsReady` is `True`. Restoring Secrets does not force a restart. Pods keep the certificates already loaded until you [update certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md).
 
 ## Rotate certificates with userProvidedOnly
 
-Certificate rotation remains your responsibility. Follow the steps in [Update certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.html) for your certificate source.
+Certificate rotation remains your responsibility. Follow the steps in [Update certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md) for your certificate source.
 
 The Operator picks up new Secret content and reconciles Pods according to its normal TLS update flow.

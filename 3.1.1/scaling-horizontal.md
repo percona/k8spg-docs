@@ -29,7 +29,7 @@ Use this approach when you want a cluster with **identical** members for high av
 
 For example, you have three members (one primary and 2 standbys):
 
-```
+```yaml
 spec:
 ...
   instances:
@@ -39,7 +39,7 @@ spec:
 
 Increase the replica count:
 
-```
+```yaml
 spec:
 ...
   instances:
@@ -49,7 +49,7 @@ spec:
 
 Apply the Custom Resource:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml
 ```
 
@@ -57,9 +57,9 @@ The Operator adds two more members in the same instance set. The new standbys ar
 
 **Best practices**
 
-- Prefer **3** members for production high availability. Two is a fragile minimum. See [High availability](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html).
-- Pair scaling with [anti-affinity and topology spread](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html) so members do not share a single Kubernetes node.
-- More replicas do not increase write capacity. Only the primary accepts writes. To spread read load, connect read-only clients to the replica Service or pgBouncer. See [Exposing cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.html).
+- Prefer **3** members for production high availability. Two is a fragile minimum. See [High availability](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md).
+- Pair scaling with [anti-affinity and topology spread](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md) so members do not share a single Kubernetes node.
+- More replicas do not increase write capacity. Only the primary accepts writes. To spread read load, connect read-only clients to the replica Service or pgBouncer. See [Exposing cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md).
 - Each new standby needs its own PVC and copies data from the primary. Plan for that storage and network load.
 - Raise the replica count gradually. Wait until each new standby finishes syncing before you rely on it.
 - If you reduce the number of replicas in the instance set, the Operator keeps the primary and removes a standby Pod. You can set the target count but you cannot define which standby Pod to remove.
@@ -79,7 +79,7 @@ Typical use cases:
 
 For example, migrate from `old-ssd` to `new-ssd` while keeping the existing instance set intact:
 
-```
+```yaml
 spec:
 ...
   instances:
@@ -110,6 +110,6 @@ Apply the Custom Resource, wait until the new members are healthy and caught up,
 - Extra instance sets fit migration and mixed configuration. For identical members, increasing `replicas` on one set is usually simpler.
 - Name instance sets clearly (for example `instance1`, `instance2-new-ssd`).
 - Members in each instance set get dedicated PVC. When you deploy several instance sets, you need storage and replication capacity for all of them. Plan for that before you scale.
-- Decide which set should host the primary during cutover, then remove the old set deliberately. See [Change the primary](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.html).
-- Apply [affinity and topology rules](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html) so new members are spread across failure domains.
+- Decide which set should host the primary during cutover, then remove the old set deliberately. See [Change the primary](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md).
+- Apply [affinity and topology rules](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md) so new members are spread across failure domains.
 - Scale each set on its own: for example, bring `instance2` up first, then set `instance1` replicas to `0` or remove that entry after cutover.

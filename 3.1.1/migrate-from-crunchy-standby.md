@@ -6,7 +6,7 @@ A standby cluster is a PostgreSQL cluster that doesn’t have a writable primary
 
 Using a standby cluster when migrating your PostgreSQL workloads, you maintain a live, synchronized copy of your original Crunchy cluster in Percona Operator for PostgreSQL. This approach minimizes downtime and gives you a way to validate the new cluster before switching over.
 
-In this migration guide, we deploy Percona Operator for PostgreSQL as a standby cluster for a Crunchy PostgreSQL cluster by using a combination of backup and streaming replication. This approach ensures a fast initial data sync and keeps your data up to date with minimal downtime during cutover. For more information about standby cluster types, see [standby cluster types](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html#types-of-standby-clusters).
+In this migration guide, we deploy Percona Operator for PostgreSQL as a standby cluster for a Crunchy PostgreSQL cluster by using a combination of backup and streaming replication. This approach ensures a fast initial data sync and keeps your data up to date with minimal downtime during cutover. For more information about standby cluster types, see [standby cluster types](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md#types-of-standby-clusters).
 
 Then we cut over the Crunchy PostgreSQL cluster and promote Percona Operator for PostgreSQL.
 
@@ -25,7 +25,7 @@ Other combinations aren’t tested.
 
 The `PostgresCluster` examples in this guide use the `postgres-operator.crunchydata.com/v1beta1` API version. Crunchy PostgreSQL Operator 6.0 also serves this version, so the examples work for both Crunchy versions. Crunchy 6.0 adds the `v1` version, and `kubectl` returns objects in `v1` by default.
 
-For the differences between the Crunchy and Percona Custom Resources, see [Crunchy and Percona Custom Resource differences](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-crunchy-differences.html).
+For the differences between the Crunchy and Percona Custom Resources, see [Crunchy and Percona Custom Resource differences](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-crunchy-differences.md).
 
 The examples use S3-compatible storage for backups. If you use another remote storage, configure access to it for both clusters.
 
@@ -35,9 +35,9 @@ Important
 
 Complete all checks and understand your steps before you run this procedure.
 
-Complete the [Pre-migration compatibility checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html). Physical methods require a matching PostgreSQL major version and CPU architecture.
+Complete the [Pre-migration compatibility checks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md). Physical methods require a matching PostgreSQL major version and CPU architecture.
 
-Compare the `glibc` build of the Crunchy and the Percona images. If they differ, the indexes that the standby receives can return wrong results. A standby is read-only, so you repair the affected objects after you [promote the standby](#promote-percona-postgresql-cluster), and the repair adds to the cutover downtime. See the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#understand-the-glibc-collation-limitation).
+Compare the `glibc` build of the Crunchy and the Percona images. If they differ, the indexes that the standby receives can return wrong results. A standby is read-only, so you repair the affected objects after you [promote the standby](#promote-percona-postgresql-cluster), and the repair adds to the cutover downtime. See the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#understand-the-glibc-collation-limitation).
 
 ## Prerequisites
 
@@ -53,7 +53,7 @@ Ensure you have the following:
 
 1. Create the namespaces for Crunchy Operator for PostgreSQL and Percona Operator for PostgreSQL and export them as the environment variables. If you already run Crunchy Operator for PostgreSQL, export its namespace as the environment variable.
 
-   ```
+   ```bash
    export CRUNCHY_NS=postgres-operator
    export NAMESPACE=pgo
    ```
@@ -62,13 +62,13 @@ Ensure you have the following:
 
    - For Crunchy PostgreSQL Operator:
 
-   ```
+   ```bash
    git clone https://github.com/CrunchyData/postgres-operator.git
    ```
 
    - For Percona Operator for PostgreSQL:
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    ```
 
@@ -91,7 +91,7 @@ To meet these requirements, do the following:
 
    storage-access.yaml
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Secret
    metadata:
@@ -105,11 +105,11 @@ To meet these requirements, do the following:
 
    Don’t put the values in quotes. `pgBackRest` reads quotes as part of the value, and the storage then rejects the credentials.
 
-   For more configuration examples for other storages, see [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.html)
+   For more configuration examples for other storages, see [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.md)
 
 1. Apply the file to create the Secret:
 
-   ```
+   ```bash
    kubectl apply -f storage-access.yaml -n $CRUNCHY_NS
    ```
 
@@ -126,7 +126,7 @@ To meet these requirements, do the following:
 
    postgres.yaml
 
-   ```
+   ```yaml
    apiVersion: postgres-operator.crunchydata.com/v1beta1
    kind: PostgresCluster
    metadata:
@@ -168,13 +168,13 @@ To meet these requirements, do the following:
 
 1. Apply the configuration to create the new or update the existing Crunchy PostgreSQL cluster:
 
-   ```
+   ```bash
    kubectl apply -f postgres.yaml -n $CRUNCHY_NS
    ```
 
 1. Wait until all PostgreSQL instances of the cluster are ready. Set the number to the `replicas` value of the `instance1` instance set (`3` in this example):
 
-   ```
+   ```bash
    kubectl wait postgrescluster.postgres-operator.crunchydata.com/crunchy-source \
      -n "${CRUNCHY_NS}" \
      --for=jsonpath='{.status.instances[?(@.name=="instance1")].readyReplicas}'=3 \
@@ -183,7 +183,7 @@ To meet these requirements, do the following:
 
    Expected output
 
-   ```
+   ```text
    postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
    ```
 
@@ -195,7 +195,7 @@ Make a full backup. This ensures the standby cluster has a recent restore point 
 
 1. Start a full backup of your Crunchy PostgreSQL cluster. The annotation value identifies this backup request, so save it in a variable:
 
-   ```
+   ```bash
    BACKUP_ID=$(date +%s)
    kubectl annotate postgrescluster.postgres-operator.crunchydata.com crunchy-source \
      --namespace "${CRUNCHY_NS}" \
@@ -207,7 +207,7 @@ Make a full backup. This ensures the standby cluster has a recent restore point 
 
 1. Wait until the Crunchy Operator picks up this backup request:
 
-   ```
+   ```bash
    kubectl wait postgrescluster.postgres-operator.crunchydata.com/crunchy-source \
      -n "${CRUNCHY_NS}" \
      --for=jsonpath='{.status.pgbackrest.manualBackup.id}'="${BACKUP_ID}" \
@@ -216,7 +216,7 @@ Make a full backup. This ensures the standby cluster has a recent restore point 
 
 1. Wait for the backup to finish:
 
-   ```
+   ```bash
    kubectl wait postgrescluster.postgres-operator.crunchydata.com/crunchy-source \
      -n "${CRUNCHY_NS}" \
      --for=jsonpath='{.status.pgbackrest.manualBackup.finished}'=true \
@@ -227,13 +227,13 @@ Make a full backup. This ensures the standby cluster has a recent restore point 
 
    Expected output
 
-   ```
+   ```text
    postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
    ```
 
 1. Check that the backup succeeded:
 
-   ```
+   ```bash
    kubectl get postgrescluster.postgres-operator.crunchydata.com crunchy-source \
      -n "${CRUNCHY_NS}" \
      -o jsonpath='{.status.pgbackrest.manualBackup.succeeded}{"\n"}'
@@ -243,7 +243,7 @@ Make a full backup. This ensures the standby cluster has a recent restore point 
 
    If the backup fails, the Crunchy Operator retries it. During the retries, `finished` stays `false` and the previous wait times out, while `status.pgbackrest.manualBackup.failed` counts the failed attempts. Check it with:
 
-   ```
+   ```bash
    kubectl get postgrescluster.postgres-operator.crunchydata.com crunchy-source \
      -n "${CRUNCHY_NS}" \
      -o jsonpath='{.status.pgbackrest.manualBackup}{"\n"}'
@@ -251,7 +251,7 @@ Make a full backup. This ensures the standby cluster has a recent restore point 
 
    To find the backup Job and check its logs, run:
 
-   ```
+   ```bash
    kubectl get job -n "${CRUNCHY_NS}" \
      -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/pgbackrest-backup=manual
    ```
@@ -264,13 +264,13 @@ If the Percona cluster runs in a **different** namespace than Crunchy, copy the 
 
 1. Retrieve the Secrets:
 
-   ```
+   ```bash
    kubectl get secrets -n $CRUNCHY_NS
    ```
 
    Expected output
 
-   ```
+   ```text
    crunchy-pgbackrest-secret             Opaque               1      7h29m
    crunchy-source-cluster-cert           Opaque               3      7h29m
    crunchy-source-instance1-khbq-certs   Opaque               6      7h29m
@@ -287,7 +287,7 @@ If the Percona cluster runs in a **different** namespace than Crunchy, copy the 
 
 1. Export Secrets to a file:
 
-   ```
+   ```bash
    kubectl get secret crunchy-source-cluster-cert -o json -n "$CRUNCHY_NS" \
      | yq -o yaml '
    {
@@ -319,14 +319,14 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
 1. List the user Secrets of the Crunchy cluster:
 
-   ```
+   ```bash
    kubectl get secret -n "${CRUNCHY_NS}" \
      -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/role=pguser
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME                                   TYPE     DATA   AGE
    crunchy-source-pguser-crunchy-source   Opaque   12     7h29m
    ```
@@ -335,7 +335,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
 1. For every user, create a Secret named `<perconaClusterName>-pguser-<userName>` in the Percona namespace with the `password` and `verifier` keys from the Crunchy Secret. The following example copies the credentials of the `crunchy-source` user to the Secret for the `cluster1` Percona cluster:
 
-   ```
+   ```bash
    export USER_NAME=crunchy-source
    kubectl create secret generic cluster1-pguser-${USER_NAME} -n "${NAMESPACE}" \
      --from-literal=password="$(kubectl get secret crunchy-source-pguser-${USER_NAME} -n "${CRUNCHY_NS}" -o jsonpath='{.data.password}' | base64 --decode)" \
@@ -350,20 +350,20 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
 1. Deploy Percona Operator for PostgreSQL:
 
-   ```
+   ```bash
    kubectl apply --server-side -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/bundle.yaml -n ${
    ```
 
 1. Import the TLS Secrets using the configuration files you created earlier:
 
-   ```
+   ```bash
    kubectl apply -f ~/crunchy-source-cluster-cert.yaml -n ${
    kubectl apply -f ~/crunchy-source-replication-cert.yaml -n $NAMESPACE
    ```
 
 1. Create the shared Secret for the backup storage. You can reuse the same Secret configuration file from the [Adapt the configuration for Crunchy PostgreSQL cluster](#adapt-the-configuration-for-crunchy-postgresql-cluster) step:
 
-   ```
+   ```bash
    echo "apiVersion: v1   
    kind: Secret
    metadata:
@@ -387,7 +387,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
      Replace example names such as `crunchy-source-ha`, `crunchy-source-pgbackrest`, and `cluster1-pgbouncer` if you use different cluster names. The service name `crunchy-source-ha` in the following example is derived from the source `PostgresCluster` name `crunchy-source`. Replace `<CRUNCHY_NS>` with the namespace of the Crunchy cluster.
 
-     ```
+     ```yaml
      spec:
         standby:
           enabled: true                     
@@ -398,7 +398,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
    - For the mutual TLS communication, reference the TLS Secrets you created for the `secrets.customTLSSecret` and `secrets.customReplicationTLSSecret` options
 
-     ```
+     ```yaml
      secrets:
        customTLSSecret:
          name: crunchy-source-cluster-cert 
@@ -414,7 +414,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
    - Configure the backup storage to exactly match the configuration on the Crunchy PostgreSQL cluster:
 
-   ```
+   ```yaml
    backups:
        pgbackrest:
        ....
@@ -436,12 +436,12 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
    ```
 
    - If the Crunchy cluster uses tablespace volumes (`spec.instances[].tablespaceVolumes`), add a `tablespaceVolumes` entry with **the same name** for each tablespace to the Percona instance, for example `tablespaceVolumes: [{name: ts1, dataVolumeClaimSpec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 5Gi}}}}]`. Without it, the standby can’t create the tablespace directories and doesn’t start.
-   - Configure extensions in this manifest before you create the cluster. See [Compare extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#compare-extensions).
-   - List every migrated user in `spec.users` and set `autoCreateUserSchema` to match the source cluster’s behavior. See [Check what else changes after migration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#check-what-else-changes-after-migration).
+   - Configure extensions in this manifest before you create the cluster. See [Compare extensions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#compare-extensions).
+   - List every migrated user in `spec.users` and set `autoCreateUserSchema` to match the source cluster’s behavior. See [Check what else changes after migration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#check-what-else-changes-after-migration).
 
 1. Create the Percona PostgreSQL cluster
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
@@ -453,7 +453,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
 1. Wait for the cluster to report the `Ready` status:
 
-   ```
+   ```bash
    kubectl wait perconapgcluster/cluster1 \
      -n $NAMESPACE \
      --for=jsonpath='{.status.state}'=ready \
@@ -462,7 +462,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
    Expected output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster1 condition met
    ```
 
@@ -470,7 +470,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
    - Export the standby leader Pod as an environment variable. The standby leader replicates from Crunchy, and the other Pods replicate from it. The Operator labels the standby leader with `role=primary`:
 
-   ```
+   ```bash
    STANDBY_POD=$(kubectl get pod -n $NAMESPACE \
    -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
    -o jsonpath='{.items[0].metadata.name}')
@@ -478,7 +478,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
    - Connect to the pod and verify the cluster is replicating:
 
-   ```
+   ```bash
    kubectl -n "${NAMESPACE}" exec "${STANDBY_POD}" -c database -- \
    psql -t -c "SELECT pg_is_in_recovery(), pg_last_wal_replay_lsn();"
    ```
@@ -487,7 +487,7 @@ To keep the Crunchy passwords, copy them to the Percona namespace **before** you
 
    Sample output
 
-   ```
+   ```text
    t                 | 0/14000000
    ```
 
@@ -497,7 +497,7 @@ On the Crunchy **primary** Pod, confirm the Percona standby is connected and lag
 
 1. Identify the primary:
 
-   ```
+   ```bash
    CRUNCHY_PRIMARY=$(kubectl get pod \
    -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/role=master \
      -n "${CRUNCHY_NS}" \
@@ -506,7 +506,7 @@ On the Crunchy **primary** Pod, confirm the Percona standby is connected and lag
 
 1. Exec to the primary and verify the replication lag:
 
-   ```
+   ```bash
    kubectl -n "${CRUNCHY_NS}" exec "${CRUNCHY_PRIMARY}" -c database -- \
      psql -c "
        SELECT application_name, client_addr, state,
@@ -520,7 +520,7 @@ On the Crunchy **primary** Pod, confirm the Percona standby is connected and lag
 
    Sample output
 
-   ```
+   ```text
       application_name         | client_addr |   state   | byte_lag |    write_lag    |    flush_lag    |   replay_lag
    ----------------------------+-------------+-----------+----------+-----------------+-----------------+-----------------
     crunchy-source-instance1-n642-0 | 10.76.0.6   | streaming |        0 | 00:00:00.004238 | 00:00:00.00733  | 00:00:00.009044
@@ -537,7 +537,7 @@ Now you are ready for the cutover. Note that this step causes downtime as both c
 
 1. Patch the Crunchy PostgreSQL cluster to the standby mode. Patroni shuts down the primary cleanly, which archives its last WAL segment to the shared repository. The `repoName` option makes Crunchy a standby that follows this repository, which is what [Rollback](#rollback) relies on:
 
-   ```
+   ```bash
    kubectl patch postgrescluster crunchy-source \
      -n $CRUNCHY_NS \
      --type=merge \
@@ -546,7 +546,7 @@ Now you are ready for the cutover. Note that this step causes downtime as both c
 
 1. Wait until the former primary reports recovery. Right after the patch, the check can still return `f` or a connection error for a few seconds while Patroni restarts PostgreSQL:
 
-   ```
+   ```bash
    until [ "$(kubectl -n "${CRUNCHY_NS}" exec "${CRUNCHY_PRIMARY}" -c database -- \
      psql -tAc 'SELECT pg_is_in_recovery();' 2>/dev/null)" = "t" ]; do
      echo "Waiting for ${CRUNCHY_PRIMARY} to enter recovery..."
@@ -559,7 +559,7 @@ Now you are ready for the cutover. Note that this step causes downtime as both c
 
 After the Percona standby has replayed WAL, shut down Crunchy to avoid split-brain:
 
-```
+```bash
 kubectl patch postgrescluster crunchy-source \
   -n $CRUNCHY_NS \
   --type=merge \
@@ -576,7 +576,7 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
 1. Verify the Percona standby cluster has stopped replaying WAL files. The Operator can restart the standby Pods after you created the cluster, so look up the standby leader again first:
 
-   ```
+   ```bash
    STANDBY_POD=$(kubectl get pod -n $NAMESPACE \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -584,7 +584,7 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
    Then check the replay position:
 
-   ```
+   ```bash
    kubectl -n $NAMESPACE exec "${STANDBY_POD}" -c database -- \
      psql -t -c "SELECT pg_last_wal_replay_lsn();"
    ```
@@ -593,7 +593,7 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
 1. Promote the Percona PostgreSQL cluster to be the new primary by patching the cluster:
 
-   ```
+   ```bash
    kubectl patch perconapgcluster cluster1 \
      -n $NAMESPACE \
      --type=merge \
@@ -604,7 +604,7 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
    - Identify the primary Pod:
 
-   ```
+   ```bash
    PERCONA_PRIMARY=$(kubectl get pod -n $NAMESPACE \
     -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
     -o jsonpath='{.items[0].metadata.name}')
@@ -612,7 +612,7 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
    - Check the recovery mode until the Pod reports `f`, which means the instance is read-write:
 
-   ```
+   ```bash
    until [ "$(kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
      psql -tAc 'SELECT pg_is_in_recovery();' 2>/dev/null)" = "f" ]; do
      echo "Waiting for ${PERCONA_PRIMARY} to accept writes..."
@@ -625,7 +625,7 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
 1. After promoting the Percona cluster, it is important to confirm that the `pgBackRest` stanza has been created. The stanza is required for managing backups and enabling restores. Without it, regular backup operations and recovery from backup will not be possible. Waiting for `stanzaCreated` to become `true` ensures that backup tooling has been initialized properly before proceeding.
 
-   ```
+   ```bash
    kubectl wait perconapgcluster/cluster1 \
      -n $NAMESPACE \
      --for=jsonpath='{.status.pgbackrest.repos[0].stanzaCreated}'=true \
@@ -634,15 +634,15 @@ Once the LSN value stops changing and stays the same across two consecutive chec
 
    Expected output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster1 condition met
    ```
 
 ## Repair collation-affected objects if the glibc builds differ
 
-Skip this section if the [collation risk assessment](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.html#assess-the-collation-risk) showed that no locale you use changed.
+Skip this section if the [collation risk assessment](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md#assess-the-collation-risk) showed that no locale you use changed.
 
-The standby received the indexes of the Crunchy cluster. They were built with the collation rules of the Crunchy image. Keep the applications stopped, and find and repair the affected objects on the new primary. Follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.html).
+The standby received the indexes of the Crunchy cluster. They were built with the collation rules of the Crunchy image. Keep the applications stopped, and find and repair the affected objects on the new primary. Follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md).
 
 ## Take a post-migration backup
 
@@ -656,7 +656,7 @@ Do this step before you point applications to `cluster1`. The WAL that `cluster1
 
 1. Change the repository path. Use a path that no other cluster uses:
 
-   ```
+   ```bash
    kubectl patch perconapgcluster cluster1 \
      -n $NAMESPACE \
      --type=merge \
@@ -665,7 +665,7 @@ Do this step before you point applications to `cluster1`. The WAL that `cluster1
 
 1. Wait until the `pgBackRest` configuration on the primary Pod shows the new path:
 
-   ```
+   ```bash
    until kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
      grep -qE 'repo1-path *= */percona/cluster1/repo1$' /etc/pgbackrest/conf.d/pgbackrest_instance.conf 2>/dev/null; do
      echo "Waiting for the new repository path..."
@@ -675,7 +675,7 @@ Do this step before you point applications to `cluster1`. The WAL that `cluster1
 
 1. Create the `pgBackRest` stanza in the new path. The Operator doesn’t do it when only the path changes:
 
-   ```
+   ```bash
    kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
      pgbackrest --stanza=db stanza-create
    ```
@@ -684,7 +684,7 @@ Do this step before you point applications to `cluster1`. The WAL that `cluster1
 
 1. Wait until the repository host Pod also has the new path. Backups run from this Pod, and it gets the new configuration up to a minute later than the primary:
 
-   ```
+   ```bash
    until kubectl -n $NAMESPACE exec cluster1-repo-host-0 -c pgbackrest -- \
      grep -qE 'repo1-path *= */percona/cluster1/repo1$' /etc/pgbackrest/conf.d/pgbackrest_repo.conf 2>/dev/null; do
      echo "Waiting for the repository host..."
@@ -698,7 +698,7 @@ Then take a full backup in the new path:
 
    post-migration-backup.yaml
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGBackup
    metadata:
@@ -712,13 +712,13 @@ Then take a full backup in the new path:
 
 1. Apply the configuration to start the backup:
 
-   ```
+   ```bash
    kubectl apply -f post-migration-backup.yaml -n $NAMESPACE
    ```
 
 1. Wait for the backup job to complete:
 
-   ```
+   ```bash
    kubectl wait perconapgbackup/post-migration-backup \
      -n $NAMESPACE \
      --for=jsonpath='{.status.state}'=Succeeded \
@@ -727,13 +727,13 @@ Then take a full backup in the new path:
 
    Expected output
 
-   ```
+   ```text
    perconapgbackup.pgv2.percona.com/post-migration-backup condition met
    ```
 
 1. Check that the backup is a full backup:
 
-   ```
+   ```bash
    kubectl get perconapgbackup post-migration-backup \
      -n $NAMESPACE \
      -o jsonpath='{.status.backupType}{"\n"}'
@@ -749,7 +749,7 @@ Like the repository path change, this step ends the rollback window: replication
 
 1. Remove the references to the Crunchy certificates from the cluster configuration:
 
-   ```
+   ```bash
    kubectl patch perconapgcluster cluster1 \
      -n $NAMESPACE \
      --type=json \
@@ -763,7 +763,7 @@ Like the repository path change, this step ends the rollback window: replication
 
 1. Watch the PostgreSQL Pods:
 
-   ```
+   ```bash
    kubectl get pod -n $NAMESPACE -w \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/data=postgres
    ```
@@ -772,13 +772,13 @@ Like the repository path change, this step ends the rollback window: replication
 
    1. Delete the other replica Pod that still runs with the old certificates, so that it restarts with the new ones:
 
-      ```
+      ```bash
       kubectl delete pod <old-replica-pod> -n $NAMESPACE
       ```
 
    1. The replicas with the new certificates can’t stream from the primary, so they replay WAL only from the backup repository and lag behind. Patroni refuses a switchover to a lagging replica. Make the primary archive its current WAL file, then check that the lag of the replica you switch to is `0`:
 
-      ```
+      ```bash
       kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
         psql -c "SELECT pg_switch_wal();"
       kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
@@ -789,7 +789,7 @@ Like the repository path change, this step ends the rollback window: replication
 
    1. Make the replica that runs with the new certificates the primary. Writes stop for about 10 seconds during the switchover:
 
-      ```
+      ```bash
       kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
         patronictl switchover --candidate <new-replica-pod> --force
       ```
@@ -800,13 +800,13 @@ Like the repository path change, this step ends the rollback window: replication
 
 1. After all PostgreSQL Pods are restarted and ready, check that the cluster reports the `ready` state:
 
-   ```
+   ```bash
    kubectl get perconapgcluster cluster1 -n $NAMESPACE
    ```
 
 1. Check that clients can connect with full certificate verification. Save the certificate authority of the cluster to a file:
 
-   ```
+   ```bash
    kubectl get secret cluster1-cluster-cert -n $NAMESPACE \
      -o jsonpath='{.data.ca\.crt}' | base64 --decode > cluster1-ca.crt
    ```
@@ -819,7 +819,7 @@ After you migrated to Percona Operator for PostgreSQL, update your application c
 
 1. Get the `pgBouncer` service exposed by the Percona Operator:
 
-   ```
+   ```bash
    kubectl get service -n $NAMESPACE cluster1-pgbouncer
    ```
 
@@ -827,7 +827,7 @@ The output will show the `cluster1-pgbouncer` service, along with its ClusterIP 
 
 1. Update your application’s connection string to use the `pgBouncer` service name (from the previous step) as the PostgreSQL host. For example:
 
-   ```
+   ```text
    Host:   cluster1-pgbouncer.$NAMESPACE.svc.cluster.local
    Port:   5432
    ```
@@ -836,7 +836,7 @@ Replace `${NAMESPACE}` with your cluster’s namespace. Update your application 
 
 ## Rollback
 
-The standby path is the most rollback-friendly of the [migration options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy.html): Crunchy and Percona share the same `pgBackRest` repository until you move `cluster1` to its own repository path.
+The standby path is the most rollback-friendly of the [migration options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy.md): Crunchy and Percona share the same `pgBackRest` repository until you move `cluster1` to its own repository path.
 
 ### Before you move cluster1 to its own repository
 
@@ -853,7 +853,7 @@ To roll back, do the following:
 
 1. Record the position of the last write on `cluster1` and the WAL file that contains it, and make `cluster1` archive this file. You need these values to check that Crunchy gets every write. Run this and the following steps in the same terminal session, so that the `FINAL_LSN` and `FINAL_WAL` variables are kept, or note the values from the output:
 
-   ```
+   ```bash
    PERCONA_PRIMARY=$(kubectl get pod -n "${NAMESPACE}" \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -868,7 +868,7 @@ To roll back, do the following:
 
 1. Put `cluster1` back into standby so it stops acting as the primary (Patroni will follow the Custom Resource). The `standby.host`, `standby.port`, and `standby.repoName` you configured earlier should still be present; merge only toggles standby on:
 
-   ```
+   ```bash
    kubectl patch perconapgcluster cluster1 \
      -n $NAMESPACE \
      --type=merge \
@@ -877,7 +877,7 @@ To roll back, do the following:
 
 1. Wait until every `cluster1` Pod is in recovery. A single check right after the patch isn’t enough: the primary keeps returning `f`, and then a connection error, for a few seconds while Patroni demotes it.
 
-   ```
+   ```bash
    for pod in $(kubectl get pod -n "${NAMESPACE}" -o name \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/data=postgres); do
      until [ "$(kubectl -n "${NAMESPACE}" exec "${pod}" -c database -- \
@@ -895,7 +895,7 @@ To roll back, do the following:
 
 1. Check that the WAL file with the last write is in the shared repository. The following command tries to fetch the file from the repository for about 6 minutes:
 
-   ```
+   ```bash
    ARCHIVED=no
    for i in $(seq 1 60); do
      if kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
@@ -913,7 +913,7 @@ To roll back, do the following:
 
    Fixing the cause, for example wrong storage credentials, isn’t enough: PostgreSQL doesn’t retry WAL files that the failed archive command reported as archived. After you fix the cause, push the missing WAL files from `cluster1` to the repository manually. The files are still in the `pg_wal` directory of the Pod. Replace `pg18` with your PostgreSQL major version:
 
-   ```
+   ```bash
    kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- bash -c '
      cd /pgdata/pg18/pg_wal
      for f in $(ls | grep -E "^'"${FINAL_WAL:0:8}"'[0-9A-F]{16}$" | sort); do
@@ -926,7 +926,7 @@ To roll back, do the following:
 
 1. If you applied [(Optional) Shut down the Crunchy cluster](#optional-shut-down-the-crunchy-cluster), clear shutdown:
 
-   ```
+   ```bash
    kubectl patch postgrescluster crunchy-source \
      -n "${CRUNCHY_NS}" \
      --type=merge \
@@ -937,7 +937,7 @@ To roll back, do the following:
 
    If you shut down Crunchy, it starts the former primary first and the other instances later. Wait until all instances are ready. Set the number to the `replicas` value of the `instance1` instance set (`3` in this example):
 
-   ```
+   ```bash
    kubectl wait postgrescluster.postgres-operator.crunchydata.com/crunchy-source \
      -n "${CRUNCHY_NS}" \
      --for=jsonpath='{.status.instances[?(@.name=="instance1")].readyReplicas}'=3 \
@@ -946,7 +946,7 @@ To roll back, do the following:
 
    Then check the replay position on every Crunchy Pod:
 
-   ```
+   ```bash
    for pod in $(kubectl get pod -n "${CRUNCHY_NS}" -o name \
      -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/data=postgres); do
      until [ "$(kubectl -n "${CRUNCHY_NS}" exec "${pod}" -c database -- \
@@ -960,7 +960,7 @@ To roll back, do the following:
 
 1. Take Crunchy out of standby so Patroni can promote it back to primary:
 
-   ```
+   ```bash
    kubectl patch postgrescluster crunchy-source \
      -n "${CRUNCHY_NS}" \
      --type=merge \
@@ -969,7 +969,7 @@ To roll back, do the following:
 
 1. Confirm roles: Crunchy should accept writes and `cluster1` should be in recovery until replication catches up. The `role=master` label appears on the promoted Pod only after the promotion, so wait for it:
 
-   ```
+   ```bash
    until CRUNCHY_PRIMARY=$(kubectl get pod \
      -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/role=master \
      -n "${CRUNCHY_NS}" \
@@ -988,7 +988,7 @@ To roll back, do the following:
 
    Check that `cluster1` follows Crunchy:
 
-   ```
+   ```bash
    kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
      psql -t -c "SELECT pg_is_in_recovery();"
    ```
@@ -997,7 +997,7 @@ To roll back, do the following:
 
 1. Restore the password of the Crunchy pgBouncer user. After the promotion, the Percona Operator set a new password for the `_crunchypgbouncer` role, and the rollback carried this password back to Crunchy. Until you restore it, the Crunchy pgBouncer fails to authenticate. Set the role password back to the value from the Crunchy pgBouncer Secret:
 
-   ```
+   ```bash
    VERIFIER=$(kubectl get secret crunchy-source-pgbouncer -n "${CRUNCHY_NS}" \
      -o jsonpath='{.data.pgbouncer-verifier}' | base64 --decode)
    kubectl -n "${CRUNCHY_NS}" exec "${CRUNCHY_PRIMARY}" -c database -- \
@@ -1008,7 +1008,7 @@ To roll back, do the following:
 
 1. Point applications back at the Crunchy `pgBouncer` Service:
 
-   ```
+   ```bash
    kubectl get service -n "${CRUNCHY_NS}" \
      -l postgres-operator.crunchydata.com/cluster=crunchy-source,postgres-operator.crunchydata.com/role=pgbouncer
    ```
@@ -1017,7 +1017,7 @@ If you migrate to Percona again after a rollback
 
 Step 10 sets the Crunchy password for `_crunchypgbouncer`, and `cluster1` replicates it. After you promote `cluster1` again, the Operator doesn’t reset this password, so `cluster1-pgbouncer` fails to authenticate. After the promotion, set the password from the Percona pgBouncer Secret on the `cluster1` primary:
 
-```
+```bash
 VERIFIER=$(kubectl get secret cluster1-pgbouncer -n "${NAMESPACE}" \
   -o jsonpath='{.data.pgbouncer-verifier}' | base64 --decode)
 kubectl -n $NAMESPACE exec "${PERCONA_PRIMARY}" -c database -- \
@@ -1028,7 +1028,7 @@ kubectl -n $NAMESPACE exec "${PERCONA_PRIMARY}" -c database -- \
 
 After `cluster1` archives WAL to its own repository path, Crunchy no longer receives its writes. You should treat Crunchy as a historical reference, not a live paired primary.
 
-Rolling back from here is the same idea as a fresh restore: deploy or restore a Crunchy cluster from the repository state you need, or follow [Migrate from Crunchy using backup and restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.html) in reverse order for your environment. Plan the rollback **before** cutover if you require a guaranteed fast path.
+Rolling back from here is the same idea as a fresh restore: deploy or restore a Crunchy cluster from the repository state you need, or follow [Migrate from Crunchy using backup and restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-backup-restore.md) in reverse order for your environment. Plan the rollback **before** cutover if you require a guaranteed fast path.
 
 ## Troubleshooting
 
@@ -1036,7 +1036,7 @@ Rolling back from here is the same idea as a fresh restore: deploy or restore a 
 
 Confirm the PostgreSQL HA Service for `crunchy-source` resolves from the Percona database Pod. Replace `crunchy-source-ha` if your Service name differs.
 
-```
+```bash
 kubectl -n "${NAMESPACE}" exec "${STANDBY_POD}" -c database -- \
   bash -c "getent hosts crunchy-source-ha.${CRUNCHY_NS}.svc.cluster.local"
 ```
@@ -1051,7 +1051,7 @@ The standby leader is in `CrashLoopBackOff`, and its log shows `unable to create
 
 The Percona standby connects to Crunchy as the PostgreSQL role `_crunchyrepl` using the replication TLS material. Ensure `crunchy-source-replication-cert` exists in `$NAMESPACE` and matches what Crunchy generated (re-export from `"${CRUNCHY_NS}"` if you rotated certificates).
 
-```
+```bash
 kubectl get secret crunchy-source-replication-cert -n "${NAMESPACE}"
 ```
 
@@ -1063,7 +1063,7 @@ Symptoms include failed restore Jobs, missing `archive.info`, or the standby nev
 
 1. Confirm `repo1-path` is **identical** on Crunchy and on `cluster1` (for example `/crunchy-to-percona/repo1` in this guide). This applies until you [move `cluster1` to its own repository path](#take-a-post-migration-backup). After the move, the paths differ on purpose.
 
-   ```
+   ```bash
    kubectl get postgrescluster crunchy-source -n "${CRUNCHY_NS}" \
      -o jsonpath='{.spec.backups.pgbackrest.global.repo1-path}{"\n"}'
 
@@ -1071,11 +1071,11 @@ Symptoms include failed restore Jobs, missing `archive.info`, or the standby nev
      -o jsonpath='{.spec.backups.pgbackrest.global.repo1-path}{"\n"}'
    ```
 
-1. Confirm both clusters use credentials that can read and write the same bucket (equivalent Secrets). See [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.html) for TLS flags such as `repo1-s3-verify-tls` and path-style settings.
+1. Confirm both clusters use credentials that can read and write the same bucket (equivalent Secrets). See [Configure backup storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.md) for TLS flags such as `repo1-s3-verify-tls` and path-style settings.
 
 1. From a throwaway Pod in `$NAMESPACE`, verify object storage reachability with your endpoint, bucket, and keys (adapt for your provider):
 
-   ```
+   ```bash
    kubectl run s3-check \
      --image=perconalab/awscli \
      --restart=Never \
@@ -1092,7 +1092,7 @@ Symptoms include failed restore Jobs, missing `archive.info`, or the standby nev
 
    The command finishes quickly, so read its output from the Pod logs, and then delete the Pod:
 
-   ```
+   ```bash
    kubectl wait pod/s3-check -n $NAMESPACE \
      --for=jsonpath='{.status.phase}'=Succeeded --timeout=120s
    kubectl logs s3-check -n $NAMESPACE
@@ -1103,7 +1103,7 @@ Symptoms include failed restore Jobs, missing `archive.info`, or the standby nev
 
 Some Crunchy PGO configurations using async archive mode can hit a missing timeline history file on the archive after promotion (see [Crunchy PGO issue #4472](https://github.com/CrunchyData/postgres-operator/issues/4472) ). If `pgBackRest` or replicas complain about `*.history` on the archive, push the file once from the **new** primary:
 
-```
+```bash
 kubectl -n "${NAMESPACE}" exec "${PERCONA_PRIMARY}" -c database -- \
   bash -c "
     pgbackrest --stanza=db --no-archive-async \

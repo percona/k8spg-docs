@@ -8,7 +8,7 @@ When the Operator creates a database cluster, it checks whether cert-manager is 
 
 You can use cert-manager in these ways:
 
-- **Operator-managed issuers (default)** — The Operator creates a namespace-scoped `Issuer` and a local self-signed CA in the database namespace. For [multi-namespace](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html) deployments, configure a cluster-scoped `ClusterIssuer` instead. Managing `ClusterIssuer` resources requires extra RBAC permissions that are not in the default Operator roles. See [Operator-managed issuers with ClusterIssuer scope](#operator-managed-issuers-with-clusterissuer-scope).
+- **Operator-managed issuers (default)** — The Operator creates a namespace-scoped `Issuer` and a local self-signed CA in the database namespace. For [multi-namespace](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md) deployments, configure a cluster-scoped `ClusterIssuer` instead. Managing `ClusterIssuer` resources requires extra RBAC permissions that are not in the default Operator roles. See [Operator-managed issuers with ClusterIssuer scope](#operator-managed-issuers-with-clusterissuer-scope).
 - **Your existing issuer** — Point the Operator at a cert-manager `ClusterIssuer` or another issuer your platform already manages (for example Vault or ACME). Certificates are then signed and renewed under your organization’s PKI policies. Percona Distribution for PostgreSQL requires all certificates in a cluster to come from the same CA, so that issuer must sign every leaf certificate the Operator requests (cluster, instance, replication, PgBouncer, and pgBackRest).
 
 If cert-manager is not installed or not ready, the Operator falls back to its built-in certificate generation.
@@ -35,13 +35,13 @@ By default the cert-manager is installed in the `cert-manager` namespace.
 
 **with kubectl**
 
-```
+```bash
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.1/cert-manager.yaml
 ```
 
 Expected output
 
-```
+```text
 namespace/cert-manager created
 customresourcedefinition.apiextensions.k8s.io/certificaterequests.cert-manager.io created
 customresourcedefinition.apiextensions.k8s.io/certificates.cert-manager.io created
@@ -97,14 +97,14 @@ validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook
 
 1. Add the Helm chart and update the repositories
 
-   ```
+   ```bash
    helm repo add jetstack https://charts.jetstack.io --force-update
    helm repo update
    ```
 
 1. Install cert-manager with default parameters:
 
-   ```
+   ```bash
    helm install cert-manager jetstack/cert-manager \
      --namespace cert-manager \
      --create-namespace \
@@ -114,7 +114,7 @@ validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook
 
    Expected output
 
-   ```
+   ```text
    Pulled: quay.io/jetstack/charts/cert-manager:v1.19.4
    Digest: sha256:135b97727e98ab0af229c2dceaf2e2c3c074a7b83495c6e09a1697c85e5ef6c7
    NAME: cert-manager
@@ -130,19 +130,19 @@ validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook
 
 Verify that cert-manager is running:
 
-```
+```bash
 kubectl get pods -n cert-manager
 ```
 
 Expected output
 
-```
+```text
 cert-manager-548f7cf98c-kjrvx             1/1     Running   0          22s
 cert-manager-cainjector-8798f647f-kv9j4   1/1     Running   0          23s
 cert-manager-webhook-6c8678dc46-whmxp     1/1     Running   0          22s
 ```
 
-At this point you are ready to [install the Operator and deploy a Percona Distribution for PostgreSQL cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubernetes.html).
+At this point you are ready to [install the Operator and deploy a Percona Distribution for PostgreSQL cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubernetes.md).
 
 See the sections below for how you can fine-tune the Operator and cert-manager when managing TLS for your cluster:
 
@@ -150,7 +150,7 @@ See the sections below for how you can fine-tune the Operator and cert-manager w
 
 1. Add the `tls` section to your Custom Resource to set certificate validity durations. These options apply only when cert-manager is used.
 
-   ```
+   ```yaml
    spec:
      tls:
        certValidityDuration: 2160h   # 90 days for TLS certificates (default: 8760h / 1 year)
@@ -162,7 +162,7 @@ See the sections below for how you can fine-tune the Operator and cert-manager w
 
 1. Deploy the cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -176,11 +176,11 @@ Once you create the database with the Operator and cert-manager is running, the 
 - a signing `Issuer` (`<cluster-name>-tls-issuer`) that references the CA,
 - leaf TLS `Certificate` resources for the cluster, instances, replication client, PgBouncer, and pgBackRest.
 
-cert-manager issues short-lived certificates and renews them on schedule. You can optionally set [`tls.issuerConf.name`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#tlsissuerconfname) with `kind: Issuer` to customize the name of the signing `Issuer` the Operator manages.
+cert-manager issues short-lived certificates and renews them on schedule. You can optionally set [`tls.issuerConf.name`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#tlsissuerconfname) with `kind: Issuer` to customize the name of the signing `Issuer` the Operator manages.
 
 ## Operator-managed issuers with ClusterIssuer scope
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 If you want the Operator to manage the CA chain and issue certificates across all namespaces, use the `ClusterIssuer` resource rather than namespace-scoped `Issuer` resources.
 
@@ -188,7 +188,7 @@ The Operator requires additional permissions to create and manage the `ClusterIs
 
 1. Create a ClusterRole and ClusterRoleBinding. Replace the `<operator-namespace>` placeholder with the namespace where the Operator is deployed:
 
-   ```
+   ```bash
    kubectl create clusterrole pg-clusterissuer-manager \
      --verb=get,list,watch,create,update,patch \
      --resource=clusterissuers.cert-manager.io
@@ -200,7 +200,7 @@ The Operator requires additional permissions to create and manage the `ClusterIs
 
 1. Configure the Custom Resource. Set `tls.issuerConf.kind` to `ClusterIssuer` and provide a unique `name`. Do not pre-create issuers yourself for this mode:
 
-   ```
+   ```yaml
    spec:
      tls:
        issuerConf:
@@ -211,7 +211,7 @@ The Operator requires additional permissions to create and manage the `ClusterIs
 
 1. Apply the configuration. Replace the `<namespace>` with the namespace where your cluster is deployed:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -222,17 +222,17 @@ The Operator requires additional permissions to create and manage the `ClusterIs
    - a CA-backed `ClusterIssuer` named `<name>` that signs leaf certificates,
    - leaf `Certificate` resources in the database namespace that reference the CA-backed `ClusterIssuer`.
 
-If you installed cert-manager in a custom namespace, set the [`CERTMANAGER_NAMESPACE`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.html#certmanager_namespace) environment variable on the Operator Deployment.
+If you installed cert-manager in a custom namespace, set the [`CERTMANAGER_NAMESPACE`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.md#certmanager_namespace) environment variable on the Operator Deployment.
 
 ## Use an existing ClusterIssuer
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 If your cluster already runs cert-manager with a cluster-wide issuer, such as Let’s Encrypt, Smallstep, or an internal CA, you can configure the Operator to request certificates for Percona Distribution for PostgreSQL from that issuer instead of creating its own CA chain.
 
 Configure the Custom Resource as follows:
 
-```
+```yaml
 spec:
   tls:
     issuerConf:
@@ -249,11 +249,11 @@ Because the Operator does not manage the root CA in this mode, it reads the CA c
 
 ## Use a custom issuer kind
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 If your platform uses a custom cert-manager issuer type, set `tls.issuerConf` to that issuer’s `name`, `kind`, and API `group`. The following configuration example showcases a Vault Issuer:
 
-```
+```yaml
 spec:
   tls:
     issuerConf:
@@ -270,7 +270,7 @@ After the cluster is created, you can inspect the cert-manager resources:
 
 **Namespace-scoped Issuer (default)**
 
-```
+```bash
 # List Issuers
 kubectl get issuers -n <namespace>
 
@@ -285,7 +285,7 @@ The Operator creates Issuers and Certificates in the same namespace as the clust
 
 **ClusterIssuer**
 
-```
+```bash
 # List cluster-scoped issuers
 kubectl get clusterissuer
 
@@ -302,10 +302,10 @@ When you use an existing organizational issuer, only your issuer appears among c
 
 ## Operator environment variable
 
-When the Operator manages a CA chain with `tls.issuerConf.kind: ClusterIssuer`, it stores the CA `Certificate` in the cert-manager namespace. By default this namespace is `cert-manager`. If you installed cert-manager elsewhere, set the [`CERTMANAGER_NAMESPACE`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.html#certmanager_namespace) environment variable on the Operator Deployment.
+When the Operator manages a CA chain with `tls.issuerConf.kind: ClusterIssuer`, it stores the CA `Certificate` in the cert-manager namespace. By default this namespace is `cert-manager`. If you installed cert-manager elsewhere, set the [`CERTMANAGER_NAMESPACE`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.md#certmanager_namespace) environment variable on the Operator Deployment.
 
-For more details on all cert-manager-related Custom Resource options, see the [`tls.issuerConf` options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#tlsissuerconfname) in the Operator spec reference.
+For more details on all cert-manager-related Custom Resource options, see the [`tls.issuerConf` options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#tlsissuerconfname) in the Operator spec reference.
 
 ## Related
 
-If you want to stop using cert-manager for an existing cluster and use your own TLS Secrets instead, see [Migrate from cert-manager to custom TLS certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-from-cert-manager.html).
+If you want to stop using cert-manager for an existing cluster and use your own TLS Secrets instead, see [Migrate from cert-manager to custom TLS certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-from-cert-manager.md).

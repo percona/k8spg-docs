@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7031,7 +7031,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>For LDAPS, the LDAP server certificate must match the hostname that you will specify in the <code>ldapserver</code> option in the Custom Resource (either <code>commonName</code> or a Subject Alternative Name). If it does not match, PostgreSQL will reject the connection.</p>
 </div>
 <p>Clone the repository, because you will need to modify the default configuration in the cluster Custom Resource:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
 </code></pre></div>
 <h2 id="configure-the-openldap-server">Configure the OpenLDAP server<a data-markdown-ignore class="headerlink" href="#configure-the-openldap-server" title="Permanent link">¶</a></h2>
 <p>Add users to your LDAP directory. To do that, use LDIF (LDAP Data Interchange Format) files. LDIF is a standard plain-text format for representing LDAP entries and operations. You create LDIF files to define new users, groups, or other LDAP directory entries, and then apply them to your directory using LDAP utilities like <code>ldapadd</code>. LDIF can describe any LDAP entry or modification, making it essential for managing your LDAP Data Information Tree (DIT).</p>
@@ -7046,7 +7046,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li><code>cn=admin,ou=perconadba,dc=ldap,dc=local</code> — This is a <strong>group entry</strong> in LDAP, representing a group named “admin” within the organizational unit “perconadba”. This entry groups together related users, in this case adding the user <code>uid=percona,ou=perconadba,dc=ldap,dc=local</code> as a member. Groups like this can be used to assign roles or manage access collectively within LDAP.</li>
 </ul>
 <p>Use the <code>ldapadd</code> command to add this structure. Use your LDAP server hostname and your bind user DN and password in the following command:</p>
-<div class="highlight"><pre><span></span><code>ldapadd<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;ldap-server-hostname&gt;:389<span class="w"> </span>-D<span class="w"> </span><span class="s2">"cn=admin,dc=ldap,dc=local"</span><span class="w"> </span>-w<span class="w"> </span>adminpassword<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<div class="language-bash highlight"><pre><span></span><code>ldapadd<span class="w"> </span>-x<span class="w"> </span>-H<span class="w"> </span>ldap://&lt;ldap-server-hostname&gt;:389<span class="w"> </span>-D<span class="w"> </span><span class="s2">"cn=admin,dc=ldap,dc=local"</span><span class="w"> </span>-w<span class="w"> </span>adminpassword<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
 <span class="s">dn: ou=perconadba,dc=ldap,dc=local</span>
 <span class="s">objectClass: organizationalUnit</span>
 <span class="s">ou: perconadba</span>
@@ -7065,7 +7065,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <span class="s">EOF</span>
 </code></pre></div>
 <p>Verify that the user was added successfully:</p>
-<div class="highlight"><pre><span></span><code>ldapsearch<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>ldapsearch<span class="w"> </span>-x<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span>ldap://&lt;ldap-server-hostname&gt;:389<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-D<span class="w"> </span><span class="s2">"cn=admin,dc=ldap,dc=local"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-w<span class="w"> </span>adminpassword<span class="w"> </span><span class="se">\</span>
@@ -7074,7 +7074,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code># LDAPv3
+<div class="language-text no-copy highlight"><pre><span></span><code># LDAPv3
 # base &lt;ou=perconadba,dc=ldap,dc=local&gt; with scope subtree
 # filter: (uid=percona)
 # requesting: ALL
@@ -7102,7 +7102,7 @@ result: 0 Success
 <ol>
 <li>
 <p>Export the namespace where your cluster will be running as an environment variable:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
@@ -7126,7 +7126,7 @@ result: 0 Success
 <li><code>ldapsuffix</code> - The string to append to the username when forming a DN to bind as. In our example this is <code>",ou=perconadba,dc=ldap,dc=local"</code></li>
 </ul>
 <p>The example configuration looks like this:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">users</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona</span>
 <span class="w">      </span><span class="nt">databases</span><span class="p">:</span>
@@ -7148,7 +7148,7 @@ result: 0 Success
 </li>
 <li>
 <p>Apply the configuration to create the cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7158,12 +7158,12 @@ result: 0 Success
 <ol>
 <li>
 <p>Export the namespace where your cluster will be running as an environment variable:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Create a Secret with the LDAP server’s CA certificate. Specify the path to the CA certificate:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>ldap-ca<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>ldap-ca<span class="w"> </span><span class="se">\</span>
 --from-file<span class="o">=</span>ca.crt<span class="o">=</span>/path/to/ca.crt
 </code></pre></div>
 </li>
@@ -7193,7 +7193,7 @@ result: 0 Success
 </li>
 </ul>
 <p>This is the example configuration:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">users</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona</span>
 <span class="w">      </span><span class="nt">databases</span><span class="p">:</span>
@@ -7223,7 +7223,7 @@ result: 0 Success
 </li>
 <li>
 <p>Apply the configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 </ol>
@@ -7237,22 +7237,22 @@ result: 0 Success
 <ol>
 <li>
 <p>List the services:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>svc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>svc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>Look for the <code>&lt;cluster-name&gt;-pgbouncer</code> service.</p>
 </li>
 <li>
 <p>Create a Pod where you start a container with Percona Distribution for PostgreSQL and establish a shell session inside:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>-i<span class="w"> </span>--rm<span class="w"> </span>--tty<span class="w"> </span>pg-client<span class="w"> </span>--image<span class="o">=</span>perconalab/percona-distribution-postgresql:18<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w">  </span>--<span class="w"> </span>bash
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>-i<span class="w"> </span>--rm<span class="w"> </span>--tty<span class="w"> </span>pg-client<span class="w"> </span>--image<span class="o">=</span>perconalab/percona-distribution-postgresql:18<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w">  </span>--<span class="w"> </span>bash
 </code></pre></div>
 </li>
 <li>
 <p>Inside the Pod, connect to PostgreSQL:</p>
-<div class="highlight"><pre><span></span><code>psql<span class="w"> </span><span class="s2">"postgres://percona@&lt;cluster-name&gt;-pgbouncer.&lt;namespace&gt;.svc:5432/percona"</span>
+<div class="language-bash highlight"><pre><span></span><code>psql<span class="w"> </span><span class="s2">"postgres://percona@&lt;cluster-name&gt;-pgbouncer.&lt;namespace&gt;.svc:5432/percona"</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>Password for user percona:
+<div class="language-text highlight"><pre><span></span><code>Password for user percona:
 </code></pre></div>
 </details>
 </li>
@@ -7260,7 +7260,7 @@ result: 0 Success
 <p>Specify the LDAP password for the user. </p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>psql (18.3 - Percona Server for PostgreSQL 18.3.1)
+<div class="language-text highlight"><pre><span></span><code>psql (18.3 - Percona Server for PostgreSQL 18.3.1)
 SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off, ALPN: postgresql)
 Type "help" for help.
 

@@ -2,7 +2,7 @@
 
 # Deploy a cluster with community PostgreSQL images
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 You can run the Operator against **community PostgreSQL images**. Use community images when you need extensions that are not included in Percona Distribution for PostgreSQL, such as TimescaleDB or Citus.
 
@@ -21,14 +21,14 @@ The flow consist of two steps:
 
 Community images do not include Percona-specific features such as Transparent Data Encryption (TDE). Those features ship only with Percona Distribution for PostgreSQL images.
 
-If you need TDE or other Percona-specific features, follow the [Quickstart](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.html) and deploy the cluster with [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html).
+If you need TDE or other Percona-specific features, follow the [Quickstart](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.md) and deploy the cluster with [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md).
 
 ## Prerequisites
 
 To deploy a cluster with community images, you need the following:
 
 1. The **kubectl** tool to manage and deploy applications on Kubernetes. If it is not already installed, [follow the official installation instructions](https://kubernetes.io/docs/tasks/tools/install-kubectl/) .
-1. A Kubernetes environment. You can deploy it on [Minikube](https://github.com/kubernetes/minikube) for testing or use any cloud provider of your choice. Check the list of our [officially supported platforms](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#supported-platforms).
+1. A Kubernetes environment. You can deploy it on [Minikube](https://github.com/kubernetes/minikube) for testing or use any cloud provider of your choice. Check the list of our [officially supported platforms](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#supported-platforms).
 
 ## Procedure
 
@@ -36,33 +36,33 @@ Here’s a sequence of steps to follow:
 
 1. Clone the `percona-postgresql-operator` repository. You will edit the cluster Custom Resource. Specify your desired version with the `-b` flag:
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    cd percona-postgresql-operator
    ```
 
 1. Create the Kubernetes namespace for your cluster and export it as an environment variable. Isolating workloads in a custom namespace is a good practice. Replace the `<my-namespace>` placeholder with your value:
 
-   ```
+   ```bash
    kubectl create namespace <my-namespace>
    export NAMESPACE=<my-namespace>
    ```
 
    Expected output
 
-   ```
+   ```text
    namespace/<my-namespace> was created
    ```
 
 1. Create the Operator Deployment with the following command:
 
-   ```
+   ```bash
    kubectl apply --server-side -f deploy/bundle.yaml -n $NAMESPACE
    ```
 
    Expected output
 
-   ```
+   ```text
    customresourcedefinition.apiextensions.k8s.io/crunchybridgeclusters.postgres-operator.crunchydata.com serverside-applied
    customresourcedefinition.apiextensions.k8s.io/perconapgbackups.pgv2.percona.com serverside-applied
    customresourcedefinition.apiextensions.k8s.io/perconapgclusters.pgv2.percona.com serverside-applied
@@ -87,7 +87,7 @@ Here’s a sequence of steps to follow:
 
    This is the example for PostgreSQL 18:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -105,19 +105,19 @@ Here’s a sequence of steps to follow:
 
 1. Deploy the cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
    Expected output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster1 created
    ```
 
 1. Check the Operator and cluster Pods status:
 
-   ```
+   ```bash
    kubectl get pg -n $NAMESPACE
    ```
 
@@ -125,7 +125,7 @@ Here’s a sequence of steps to follow:
 
    Expected output
 
-   ```
+   ```text
    NAME       ENDPOINT                                   STATUS   POSTGRES   PGBOUNCER   AGE
    cluster1   cluster1-pgbouncer.postgres-operator.svc   ready    3          3           143m
    ```
@@ -136,7 +136,7 @@ You have successfully deployed the Operator with a PostgreSQL cluster that uses 
 
 Published evaluation images live under `docker.io/percona/percona-postgresql-operator`. Use the UBI 9 tags in the example above, or the UBI 8 tags if you need Enterprise Linux 8.
 
-See [PostgreSQL community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images-community.html) for the full list of tags and digests, including the shared pgBouncer and pgBackRest images.
+See [PostgreSQL community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images-community.md) for the full list of tags and digests, including the shared pgBouncer and pgBackRest images.
 
 ## Build your own community images
 
@@ -144,7 +144,7 @@ The Dockerfile, package list, and sample build targets ship in [percona-docker/p
 
 To build and push UBI9 images to your registry, use the following commands:
 
-```
+```bash
 docker buildx create --use --name multiarch
 git clone https://github.com/percona/percona-docker
 cd percona-docker/postgresql-containers/community
@@ -153,13 +153,13 @@ make all TAG=1.0.0 REGISTRY=myrepo/percona-postgresql-operator
 
 To build a single PostgreSQL major version, run:
 
-```
+```bash
 make postgres17 TAG=1.0.0 REGISTRY=myrepo/percona-postgresql-operator
 ```
 
 To build UBI8 variants, run:
 
-```
+```bash
 make all-ubi8 TAG=1.0.0-ubi8 REGISTRY=myrepo/percona-postgresql-operator
 ```
 
@@ -173,4 +173,4 @@ Percona Blog: [Community Docker Images: keeping the operator open without a vend
 
 ## Next steps
 
-[Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html)
+[Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md)

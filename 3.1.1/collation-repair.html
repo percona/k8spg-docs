@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6980,7 +6980,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p><strong>Stop writes before you change the image.</strong> From the moment a Pod starts on the new image, the old indexes let duplicate keys in, and <code>INSERT ... ON CONFLICT</code> can insert rows it should skip. Scale the applications that write to the database to zero replicas, for example:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>&lt;application&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;application-namespace&gt;<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>&lt;application&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;application-namespace&gt;<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span>
 </code></pre></div>
 <p>Also stop the applications that read from replicas. Replicas return wrong results until the repair is done. Keep the applications stopped until you finish the <a href="#verify-the-repair">verification</a>.</p>
 </li>
@@ -6989,7 +6989,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p><strong>Open one <code>psql</code> session on the primary.</strong> Several steps use session settings and the <code>psql</code> command <code>\gexec</code>, so run all steps of one database in the same session. Find the primary Pod and connect to the database:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/role<span class="o">=</span>primary
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/role<span class="o">=</span>primary
 kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;primary-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>psql<span class="w"> </span>-d<span class="w"> </span>&lt;database_name&gt;
 </code></pre></div>
 <p>You need the privileges of the superuser or the database owner.</p>
@@ -7001,7 +7001,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <ol>
 <li>
 <p>Find the indexes that depend on a <code>glibc</code> collation. In the full procedure, the list shows which unique indexes can fail in step 2:</p>
-<div class="highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
 <span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">datlocprovider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'c'</span>
 <span class="w">         </span><span class="k">AND</span><span class="w"> </span><span class="n">datcollate</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'C'</span><span class="p">,</span><span class="w"> </span><span class="s1">'POSIX'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">default_is_libc</span>
 <span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_database</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_database</span><span class="p">()</span>
@@ -7040,7 +7040,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code> schema | table_name |     index_name      | index_type |        collation         | is_unique |  partial_predicate
+<div class="language-text no-copy highlight"><pre><span></span><code> schema | table_name |     index_name      | index_type |        collation         | is_unique |  partial_predicate
 --------+------------+---------------------+------------+--------------------------+-----------+----------------------
  public | customers  | customers_doc_idx   | btree      | database default (jsonb) | f         |
  public | customers  | customers_email_key | btree      | database default         | t         |
@@ -7057,19 +7057,19 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <ul>
 <li>
 <p>Full procedure: rebuild all indexes of the database. <code>VERBOSE</code> prints each table as it’s done:</p>
-<div class="highlight"><pre><span></span><code><span class="k">REINDEX</span><span class="w"> </span><span class="p">(</span><span class="k">VERBOSE</span><span class="p">)</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">database_name</span><span class="o">&gt;</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">REINDEX</span><span class="w"> </span><span class="p">(</span><span class="k">VERBOSE</span><span class="p">)</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">database_name</span><span class="o">&gt;</span><span class="p">;</span>
 </code></pre></div>
 </li>
 <li>
 <p>Targeted repair: rebuild each index from the step 1 list whose collation changed:</p>
-<div class="highlight"><pre><span></span><code><span class="k">REINDEX</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="o">&lt;</span><span class="n">index_name</span><span class="o">&gt;</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">REINDEX</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="o">&lt;</span><span class="n">index_name</span><span class="o">&gt;</span><span class="p">;</span>
 </code></pre></div>
 </li>
 </ul>
 <p><code>REINDEX</code> blocks writes to the table and the queries that use the index while it runs. If the applications must keep reading during the repair, use <code>REINDEX INDEX CONCURRENTLY &lt;index_name&gt;;</code> instead. It takes longer, and it can’t rebuild the index of an exclusion constraint, so use the plain form for those.</p>
 <p>A <code>UNIQUE</code> index, a primary key or an exclusion constraint fails to rebuild if the old sort order let duplicate keys in. The error names the index and the duplicated key. A failed concurrent rebuild also leaves an invalid index named <code>&lt;index_name&gt;_ccnew</code>. Drop it with <code>DROP INDEX CONCURRENTLY &lt;index_name&gt;_ccnew;</code>.</p>
 <p>To find the duplicates, turn off index scans in your session, so that PostgreSQL doesn’t read the broken index:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="n">enable_indexscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="n">enable_indexscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
 <span class="k">SET</span><span class="w"> </span><span class="n">enable_indexonlyscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
 <span class="k">SET</span><span class="w"> </span><span class="n">enable_bitmapscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
 <span class="k">SELECT</span><span class="w"> </span><span class="o">&lt;</span><span class="n">key_columns</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
@@ -7084,7 +7084,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <ol>
 <li>
 <p>Find the partitioned tables whose key uses a <code>glibc</code> collation:</p>
-<div class="highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
 <span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">datlocprovider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'c'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">datcollate</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'C'</span><span class="p">,</span><span class="w"> </span><span class="s1">'POSIX'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">default_is_libc</span>
 <span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_database</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">datname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_database</span><span class="p">()</span>
 <span class="p">)</span>
@@ -7107,7 +7107,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>For each table from the list, count the rows that are outside the bounds of their partition. Run this in <code>psql</code>. <code>\gexec</code> runs the query that the first query builds:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="n">enable_indexscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="n">enable_indexscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
 <span class="k">SET</span><span class="w"> </span><span class="n">enable_indexonlyscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
 <span class="k">SET</span><span class="w"> </span><span class="n">enable_bitmapscan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">off</span><span class="p">;</span>
 <span class="k">SELECT</span><span class="w"> </span><span class="n">string_agg</span><span class="p">(</span>
@@ -7123,14 +7123,14 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <li>
 <p>For each table with misplaced rows, move the rows through the top-level table, which routes them again with the new rules.</p>
 <p>If another table has a foreign key that references this table, drop that foreign key first. Otherwise the move fails with <code>violates foreign key constraint</code>, or, if the foreign key has <code>ON DELETE CASCADE</code>, deletes the referencing rows without an error. To find these foreign keys, run:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">conrelid</span><span class="p">::</span><span class="n">regclass</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">conname</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">constraint_name</span><span class="p">,</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">conrelid</span><span class="p">::</span><span class="n">regclass</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">table_name</span><span class="p">,</span><span class="w"> </span><span class="n">conname</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">constraint_name</span><span class="p">,</span>
 <span class="w">       </span><span class="n">pg_get_constraintdef</span><span class="p">(</span><span class="n">oid</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">definition</span>
 <span class="k">FROM</span><span class="w"> </span><span class="n">pg_constraint</span>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">contype</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'f'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">confrelid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;partitioned_table&gt;'</span><span class="p">::</span><span class="n">regclass</span><span class="p">;</span>
 </code></pre></div>
 <p>Save the definitions, and drop each foreign key with <code>ALTER TABLE &lt;table_name&gt; DROP CONSTRAINT &lt;constraint_name&gt;;</code>.</p>
 <p>Then run the move in <code>psql</code>, in the same session as the previous step, so that index scans stay off. The query builds a statement for each partition, and <code>\gexec</code> runs them. Each statement deletes the misplaced rows from one partition and inserts them through the top-level table:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">format</span><span class="p">(</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">format</span><span class="p">(</span>
 <span class="w">         </span><span class="s1">'WITH moved AS (DELETE FROM ONLY %s WHERE NOT (%s) RETURNING %s) INSERT INTO %s (%s) %s SELECT %s FROM moved'</span><span class="p">,</span>
 <span class="w">         </span><span class="n">t</span><span class="p">.</span><span class="n">relid</span><span class="p">,</span><span class="w"> </span><span class="n">pg_get_partition_constraintdef</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">relid</span><span class="p">),</span><span class="w"> </span><span class="n">cols</span><span class="p">.</span><span class="n">list</span><span class="p">,</span>
 <span class="w">         </span><span class="n">pg_partition_root</span><span class="p">(</span><span class="n">t</span><span class="p">.</span><span class="n">relid</span><span class="p">),</span><span class="w"> </span><span class="n">cols</span><span class="p">.</span><span class="n">list</span><span class="p">,</span>
@@ -7147,12 +7147,12 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <span class="err">\</span><span class="n">gexec</span>
 </code></pre></div>
 <p>The statements list the columns by name and leave out generated columns, which PostgreSQL computes again. For an identity column defined as <code>GENERATED ALWAYS</code>, they add <code>OVERRIDING SYSTEM VALUE</code>, so each row keeps its value. A statement for a partition without misplaced rows reports <code>INSERT 0 0</code>. For example, for the partition <code>sales_low</code> of the table <code>sales</code>, the query builds:</p>
-<div class="highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span><span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="k">ONLY</span><span class="w"> </span><span class="n">sales_low</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="p">(((</span><span class="n">sku</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="n">sku</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="s1">'m'</span><span class="p">::</span><span class="nb">text</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="ss">"C.utf8"</span><span class="p">)))</span><span class="w"> </span><span class="n">RETURNING</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="p">)</span><span class="w"> </span><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="p">)</span><span class="w"> </span><span class="k">OVERRIDING</span><span class="w"> </span><span class="k">SYSTEM</span><span class="w"> </span><span class="n">VALUE</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">moved</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">WITH</span><span class="w"> </span><span class="n">moved</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span><span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="k">ONLY</span><span class="w"> </span><span class="n">sales_low</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="p">(((</span><span class="n">sku</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="n">sku</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="s1">'m'</span><span class="p">::</span><span class="nb">text</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="ss">"C.utf8"</span><span class="p">)))</span><span class="w"> </span><span class="n">RETURNING</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="p">)</span><span class="w"> </span><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">sales</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="p">)</span><span class="w"> </span><span class="k">OVERRIDING</span><span class="w"> </span><span class="k">SYSTEM</span><span class="w"> </span><span class="n">VALUE</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">sku</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">moved</span>
 </code></pre></div>
 <p>Each statement moves all misplaced rows of a partition in one transaction. To move many rows in smaller batches, replace <code>WHERE NOT (&lt;bounds&gt;)</code> with <code>WHERE ctid IN (SELECT ctid FROM ONLY &lt;partition&gt; WHERE NOT (&lt;bounds&gt;) LIMIT 10000)</code>, and run the statement until it reports <code>INSERT 0 0</code>.</p>
 <p>If a statement fails with a duplicate key error, a row with the same key was inserted into the right partition after the <code>glibc</code> change. A query through the parent table finds only that new row. To see both rows, query the two partitions with <code>FROM ONLY</code>: the partition you’re moving from, and the partition of the index named in the error. Delete the row you don’t want to keep with <code>DELETE FROM ONLY &lt;partition&gt; WHERE &lt;key_column&gt; = &lt;value&gt;;</code>, and run the move again.</p>
 <p>When all rows are moved, add the foreign keys back with <code>NOT VALID</code>, then validate them:</p>
-<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table_name</span><span class="o">&gt;</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">constraint_name</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&lt;</span><span class="n">definition</span><span class="o">&gt;</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">VALID</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table_name</span><span class="o">&gt;</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">constraint_name</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&lt;</span><span class="n">definition</span><span class="o">&gt;</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">VALID</span><span class="p">;</span>
 <span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table_name</span><span class="o">&gt;</span><span class="w"> </span><span class="n">VALIDATE</span><span class="w"> </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">constraint_name</span><span class="o">&gt;</span><span class="p">;</span>
 </code></pre></div>
 </li>
@@ -7189,17 +7189,17 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Record the new collation version. <code>REFRESH COLLATION VERSION</code> only updates the metadata and doesn’t repair anything, so run it last:</p>
-<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">database_name</span><span class="o">&gt;</span><span class="w"> </span><span class="n">REFRESH</span><span class="w"> </span><span class="k">COLLATION</span><span class="w"> </span><span class="k">VERSION</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">database_name</span><span class="o">&gt;</span><span class="w"> </span><span class="n">REFRESH</span><span class="w"> </span><span class="k">COLLATION</span><span class="w"> </span><span class="k">VERSION</span><span class="p">;</span>
 </code></pre></div>
 <p>If a column or an index uses a collation other than the database default, refresh that collation too:</p>
-<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">COLLATION</span><span class="w"> </span><span class="o">&lt;</span><span class="k">collation_name</span><span class="o">&gt;</span><span class="w"> </span><span class="n">REFRESH</span><span class="w"> </span><span class="k">VERSION</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">COLLATION</span><span class="w"> </span><span class="o">&lt;</span><span class="k">collation_name</span><span class="o">&gt;</span><span class="w"> </span><span class="n">REFRESH</span><span class="w"> </span><span class="k">VERSION</span><span class="p">;</span>
 </code></pre></div>
 <p>Repeat for every database, including <code>postgres</code> and <code>template1</code>. If <code>template1</code> keeps the old version, <code>CREATE DATABASE</code> fails with <code>template database "template1" has a collation version mismatch</code>.</p>
 <p>PostgreSQL 14 doesn’t have <code>ALTER DATABASE ... REFRESH COLLATION VERSION</code>. On PostgreSQL 14, run only <code>ALTER COLLATION ... REFRESH VERSION</code>.</p>
 </li>
 <li>
 <p>Update the planner statistics:</p>
-<div class="highlight"><pre><span></span><code><span class="k">ANALYZE</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">ANALYZE</span><span class="p">;</span>
 </code></pre></div>
 </li>
 </ol>
@@ -7207,7 +7207,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <ol>
 <li>
 <p>Check the indexes of all databases with <code>pg_amcheck</code> in the <code>database</code> container of the primary Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;primary-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;primary-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>pg_amcheck<span class="w"> </span>--all<span class="w"> </span>--install-missing<span class="w"> </span>--heapallindexed
 </code></pre></div>
 <p>No output and exit code 0 mean no errors. If you run the check again, <code>pg_amcheck</code> prints <code>NOTICE:  extension "amcheck" already exists, skipping</code> for each database. These notices aren’t errors.</p>

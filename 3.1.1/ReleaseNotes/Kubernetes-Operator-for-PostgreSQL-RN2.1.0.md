@@ -8,7 +8,7 @@
 
 - **Installation**
 
-  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines)
+  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines)
 
 The Percona Operator built with best practices of configuration and setup of [Percona Distribution for PostgreSQL on Kubernetes](https://www.percona.com/doc/postgresql/LATEST/index.html) .
 
@@ -35,7 +35,7 @@ Version 2.1.0 of the Percona Operator for PostgreSQL is a **tech preview release
 ## Improvements
 
 - [K8SPG-262](https://jira.percona.com/browse/K8SPG-262): The Operator now does not attempt to start Percona Monitoring and Management (PMM) client if the corresponding secret does not contain the `pmmserver` or `pmmserverkey` key
-- [K8SPG-285](https://jira.percona.com/browse/K8SPG-285): To improve the Operator we capture anonymous telemetry and usage data. In this release we [add more data points](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/telemetry.html) to it
+- [K8SPG-285](https://jira.percona.com/browse/K8SPG-285): To improve the Operator we capture anonymous telemetry and usage data. In this release we [add more data points](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/telemetry.md) to it
 - [K8SPG-295](https://jira.percona.com/browse/K8SPG-295): Additional information was added to the status of the Operator Custom Resource, which now shows `name`, `endpoint`, `status`, and `age` fields
 - [K8SPG-304](https://jira.percona.com/browse/K8SPG-304): The Operator stops using trust authentication method in `pg_hba.conf` for better security
 - [K8SPG-325](https://jira.percona.com/browse/K8SPG-325): Custom Resource options previously named `paused` and `shutdown` were renamed to `unmanaged` and `pause` for better alignment with other Percona Operators

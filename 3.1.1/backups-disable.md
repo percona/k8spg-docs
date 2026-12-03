@@ -14,7 +14,7 @@ There are some specific use cases when you may wish to run a database without en
 Before you proceed with disabling backups, here’s what you need to know and carefully assess:
 
 1. Without backups you have no way to restore data. If by mistake you drop a table, that data is lost as you have no option to recover it.
-1. You cannot clone a cluster when you [deploy a standby cluster for disaster recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.html). This is because cloning is based on restoring a backup on a new cluster.
+1. You cannot clone a cluster when you [deploy a standby cluster for disaster recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.md). This is because cloning is based on restoring a backup on a new cluster.
 1. When you run a cluster without backups, `pgBackRest` metrics are unavailable.
 
 ## Start a new cluster with disabled backups
@@ -23,13 +23,13 @@ To deploy a new cluster without backups, do the following:
 
 1. Clone the Operator repository to be able to edit resource manifests.
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    ```
 
 1. Edit the `deploy/cr.yaml` Custom Resource and set the `backups.enabled` option to `false`
 
-   ```
+   ```yaml
    spec:
      backups:
        enabled: false
@@ -37,7 +37,7 @@ To deploy a new cluster without backups, do the following:
 
 1. Apply the Custom Resource to start the cluster creation.
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -52,7 +52,7 @@ To disable backups for a running cluster, update the `deploy/cr.yaml` Custom Res
 
 Since it is a running cluster, we will use the `kubectl patch` command to update its configuration:
 
-```
+```bash
 kubectl patch pg cluster1 --type merge \
   -p '{
     "metadata": {
@@ -78,13 +78,13 @@ To re-enable backups for a running cluster, do the following:
 
 1. Remove the annotation `pgv2.percona.com/authorizeBackupRemoval:"true"`
 
-   ```
+   ```bash
    kubectl annotate pg cluster1 pgv2.percona.com/authorizeBackupRemoval-
    ```
 
 1. Apply the patch to your running cluster and enable backups:
 
-   ```
+   ```bash
    kubectl patch pg cluster1 --type merge \
      -p '{
        "spec": {

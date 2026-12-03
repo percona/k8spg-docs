@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-standby.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-standby.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-standby.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7516,7 +7516,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Create the namespaces for Crunchy Operator for PostgreSQL and Percona Operator for PostgreSQL and export them as the environment variables. If you already run Crunchy Operator for PostgreSQL, export its namespace as the environment variable.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CRUNCHY_NS</span><span class="o">=</span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CRUNCHY_NS</span><span class="o">=</span>postgres-operator
 <span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>pgo
 </code></pre></div>
 </li>
@@ -7525,12 +7525,12 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ul>
 <li>For Crunchy PostgreSQL Operator:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/CrunchyData/postgres-operator.git
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/CrunchyData/postgres-operator.git
 </code></pre></div>
 <ul>
 <li>For Percona Operator for PostgreSQL:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
 </code></pre></div>
 </li>
 </ol>
@@ -7547,7 +7547,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Create a Secret containing the access credentials for your backup storage. This example configuration uses AWS S3 as the backup storage and the <code>repo1</code> as the <code>pgBackRest</code> repository for storing backups there:</p>
-<div class="highlight"><span class="filename">storage-access.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml highlight"><span class="filename">storage-access.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Secret</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crunchy-pgbackrest-secret</span>
@@ -7562,7 +7562,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Apply the file to create the Secret:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>storage-access.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>storage-access.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span>
 </code></pre></div>
 </li>
 <li>
@@ -7575,7 +7575,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li>The shared path for both Crunchy and Percona standby clusters</li>
 </ul>
 <p>Here’s the example configuration for Crunchy PostgreSQL cluster showing these important settings:</p>
-<div class="highlight"><span class="filename">postgres.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres-operator.crunchydata.com/v1beta1</span>
+<div class="language-yaml highlight"><span class="filename">postgres.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres-operator.crunchydata.com/v1beta1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PostgresCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crunchy-source</span><span class="w">   </span>
@@ -7616,19 +7616,19 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Apply the configuration to create the new or update the existing Crunchy PostgreSQL cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>postgres.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>postgres.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span>
 </code></pre></div>
 </li>
 <li>
 <p>Wait until all PostgreSQL instances of the cluster are ready. Set the number to the <code>replicas</code> value of the <code>instance1</code> instance set (<code>3</code> in this example):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.instances[?(@.name=="instance1")].readyReplicas}'</span><span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
 </code></pre></div>
 </details>
 <p>This command waits on the cluster status, so you can run it right after <code>kubectl apply</code>. A <code>kubectl wait pod</code> command fails with <code>no matching resources found</code> if the Pods don’t exist yet.</p>
@@ -7639,7 +7639,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Start a full backup of your Crunchy PostgreSQL cluster. The annotation value identifies this backup request, so save it in a variable:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">BACKUP_ID</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">BACKUP_ID</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%s<span class="k">)</span>
 kubectl<span class="w"> </span>annotate<span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--namespace<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--overwrite<span class="w"> </span><span class="se">\</span>
@@ -7649,7 +7649,7 @@ kubectl<span class="w"> </span>annotate<span class="w"> </span>postgrescluster.p
 </li>
 <li>
 <p>Wait until the Crunchy Operator picks up this backup request:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.pgbackrest.manualBackup.id}'</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BACKUP_ID</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>120s
@@ -7657,7 +7657,7 @@ kubectl<span class="w"> </span>annotate<span class="w"> </span>postgrescluster.p
 </li>
 <li>
 <p>Wait for the backup to finish:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.pgbackrest.manualBackup.finished}'</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
@@ -7665,24 +7665,24 @@ kubectl<span class="w"> </span>annotate<span class="w"> </span>postgrescluster.p
 <p>On a newly created Crunchy cluster, the Crunchy Operator first completes its automatic initial backup and starts your backup only after that. The timeout covers both backups. For a large cluster, increase it.</p>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>postgrescluster.postgres-operator.crunchydata.com/crunchy-source condition met
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Check that the backup succeeded:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.pgbackrest.manualBackup.succeeded}{"\n"}'</span>
 </code></pre></div>
 <p>The output is <code>1</code> for a successful backup.</p>
 <p>If the backup fails, the Crunchy Operator retries it. During the retries, <code>finished</code> stays <code>false</code> and the previous wait times out, while <code>status.pgbackrest.manualBackup.failed</code> counts the failed attempts. Check it with:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.pgbackrest.manualBackup}{"\n"}'</span>
 </code></pre></div>
 <p>To find the backup Job and check its logs, run:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>job<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>job<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>crunchy-source,postgres-operator.crunchydata.com/pgbackrest-backup<span class="o">=</span>manual
 </code></pre></div>
 <p>After you fix the cause, start the backup again with a new <code>BACKUP_ID</code> value.</p>
@@ -7693,11 +7693,11 @@ kubectl<span class="w"> </span>annotate<span class="w"> </span>postgrescluster.p
 <ol>
 <li>
 <p>Retrieve the Secrets:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>crunchy-pgbackrest-secret             Opaque               1      7h29m
+<div class="language-text no-copy highlight"><pre><span></span><code>crunchy-pgbackrest-secret             Opaque               1      7h29m
 crunchy-source-cluster-cert           Opaque               3      7h29m
 crunchy-source-instance1-khbq-certs   Opaque               6      7h29m
 crunchy-source-instance1-ndrp-certs   Opaque               6      7h29m
@@ -7713,7 +7713,7 @@ pgo-root-cacert                       Opaque               2      7h29m
 </li>
 <li>
 <p>Export Secrets to a file:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-cluster-cert<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CRUNCHY_NS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-cluster-cert<span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CRUNCHY_NS</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>yq<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span><span class="s1">'</span>
 <span class="s1">{</span>
 <span class="s1">  "apiVersion": .apiVersion,</span>
@@ -7743,12 +7743,12 @@ kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w">
 <ol>
 <li>
 <p>List the user Secrets of the Crunchy cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>crunchy-source,postgres-operator.crunchydata.com/role<span class="o">=</span>pguser
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                                   TYPE     DATA   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                                   TYPE     DATA   AGE
 crunchy-source-pguser-crunchy-source   Opaque   12     7h29m
 </code></pre></div>
 </details>
@@ -7756,7 +7756,7 @@ crunchy-source-pguser-crunchy-source   Opaque   12     7h29m
 </li>
 <li>
 <p>For every user, create a Secret named <code>&lt;perconaClusterName&gt;-pguser-&lt;userName&gt;</code> in the Percona namespace with the <code>password</code> and <code>verifier</code> keys from the Crunchy Secret. The following example copies the credentials of the <code>crunchy-source</code> user to the Secret for the <code>cluster1</code> Percona cluster:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">USER_NAME</span><span class="o">=</span>crunchy-source
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">USER_NAME</span><span class="o">=</span>crunchy-source
 kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster1-pguser-<span class="si">${</span><span class="nv">USER_NAME</span><span class="si">}</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-pguser-<span class="si">${</span><span class="nv">USER_NAME</span><span class="si">}</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.password}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">verifier</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-pguser-<span class="si">${</span><span class="nv">USER_NAME</span><span class="si">}</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.verifier}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="k">)</span><span class="s2">"</span>
@@ -7771,18 +7771,18 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
 <ol>
 <li>
 <p>Deploy Percona Operator for PostgreSQL:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/bundle.yaml<span class="w"> </span>-n<span class="w"> </span><span class="si">${</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>--server-side<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/bundle.yaml<span class="w"> </span>-n<span class="w"> </span><span class="si">${</span>
 </code></pre></div>
 </li>
 <li>
 <p>Import the TLS Secrets using the configuration files you created earlier:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>~/crunchy-source-cluster-cert.yaml<span class="w"> </span>-n<span class="w"> </span><span class="si">${</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>~/crunchy-source-cluster-cert.yaml<span class="w"> </span>-n<span class="w"> </span><span class="si">${</span>
 <span class="p">kubectl apply -f ~/crunchy-source-replication-cert.yaml -n </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 <li>
 <p>Create the shared Secret for the backup storage. You can reuse the same Secret configuration file from the <a href="#adapt-the-configuration-for-crunchy-postgresql-cluster">Adapt the configuration for Crunchy PostgreSQL cluster</a> step:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"apiVersion: v1   </span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">"apiVersion: v1   </span>
 <span class="s2">kind: Secret</span>
 <span class="s2">metadata:</span>
 <span class="s2">  name: percona-pgbackrest-secret</span>
@@ -7810,7 +7810,7 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
    different cluster names. The service name <code>crunchy-source-ha</code> in
    the following example is derived from the source <code>PostgresCluster</code>
    name <code>crunchy-source</code>. Replace <code>&lt;CRUNCHY_NS&gt;</code> with the namespace of the Crunchy cluster.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">   </span><span class="nt">standby</span><span class="p">:</span>
 <span class="w">     </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                     </span>
 <span class="w">     </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crunchy-source-ha.&lt;CRUNCHY_NS&gt;.svc.cluster.local</span>
@@ -7820,7 +7820,7 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
 </li>
 <li>
 <p>For the mutual TLS communication, reference the TLS Secrets you created for the <code>secrets.customTLSSecret</code> and <code>secrets.customReplicationTLSSecret</code> options</p>
-<div class="highlight"><pre><span></span><code><span class="nt">secrets</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">secrets</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">customTLSSecret</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">crunchy-source-cluster-cert</span><span class="w"> </span>
 <span class="w">  </span><span class="nt">customReplicationTLSSecret</span><span class="p">:</span>
@@ -7836,7 +7836,7 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
 <p>Configure the backup storage to exactly match the configuration on the Crunchy PostgreSQL cluster:</p>
 </li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nt">backups</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgbackrest</span><span class="p">:</span>
 <span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">....</span>
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">configuration</span><span class="p p-Indicator">:</span>
@@ -7867,7 +7867,7 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
 </li>
 <li>
 <p>Create the Percona PostgreSQL cluster</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>The Percona Operator deploys the cluster and:</p>
 <ul>
@@ -7878,14 +7878,14 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
 </li>
 <li>
 <p>Wait for the cluster to report the <code>Ready</code> status:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster1 condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster1 condition met
 </code></pre></div>
 </details>
 </li>
@@ -7894,20 +7894,20 @@ kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="
 <ul>
 <li>Export the standby leader Pod as an environment variable. The standby leader replicates from Crunchy, and the other Pods replicate from it. The Operator labels the standby leader with <code>role=primary</code>:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nv">STANDBY_POD</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">STANDBY_POD</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 -l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 -o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 </code></pre></div>
 <ul>
 <li>Connect to the pod and verify the cluster is replicating:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STANDBY_POD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STANDBY_POD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_is_in_recovery(), pg_last_wal_replay_lsn();"</span>
 </code></pre></div>
 <p>You should see <code>t</code> for <code>pg_is_in_recovery()</code> and a non-null LSN.</p>
 <details class="example">
 <summary>Sample output</summary>
-<div class="highlight"><pre><span></span><code>t                 | 0/14000000
+<div class="language-text highlight"><pre><span></span><code>t                 | 0/14000000
 </code></pre></div>
 </details>
 </li>
@@ -7917,7 +7917,7 @@ psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span>
 <ol>
 <li>
 <p>Identify the primary:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">CRUNCHY_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">CRUNCHY_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span><span class="se">\</span>
 -l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>crunchy-source,postgres-operator.crunchydata.com/role<span class="o">=</span>master<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
@@ -7925,7 +7925,7 @@ psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span>
 </li>
 <li>
 <p>Exec to the primary and verify the replication lag:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
 <span class="s2">    SELECT application_name, client_addr, state,</span>
 <span class="s2">           pg_wal_lsn_diff(sent_lsn, replay_lsn) AS byte_lag,</span>
@@ -7936,7 +7936,7 @@ psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span>
 <p>The output also lists the Crunchy replicas. The Percona standby leader is the row whose <code>application_name</code> starts with <code>cluster1-instance1</code>.</p>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>   application_name         | client_addr |   state   | byte_lag |    write_lag    |    flush_lag    |   replay_lag
+<div class="language-text no-copy highlight"><pre><span></span><code>   application_name         | client_addr |   state   | byte_lag |    write_lag    |    flush_lag    |   replay_lag
 ----------------------------+-------------+-----------+----------+-----------------+-----------------+-----------------
  crunchy-source-instance1-n642-0 | 10.76.0.6   | streaming |        0 | 00:00:00.004238 | 00:00:00.00733  | 00:00:00.009044
  crunchy-source-instance1-shr4-0 | 10.76.2.9   | streaming |        0 | 00:00:00.011289 | 00:00:00.013495 | 00:00:00.014209
@@ -7952,7 +7952,7 @@ psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span>
 <ol>
 <li>
 <p>Patch the Crunchy PostgreSQL cluster to the standby mode. Patroni shuts down the primary cleanly, which archives its last WAL segment to the shared repository. The <code>repoName</code> option makes Crunchy a standby that follows this repository, which is what <a href="#rollback">Rollback</a> relies on:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec": {"standby": {"enabled": true, "repoName": "repo1"}}}'</span>
@@ -7960,7 +7960,7 @@ psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span>
 </li>
 <li>
 <p>Wait until the former primary reports recovery. Right after the patch, the check can still return <code>f</code> or a connection error for a few seconds while Patroni restarts PostgreSQL:</p>
-<div class="highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-tAc<span class="w"> </span><span class="s1">'SELECT pg_is_in_recovery();'</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"t"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Waiting for </span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2"> to enter recovery..."</span>
 <span class="w">  </span>sleep<span class="w"> </span><span class="m">2</span>
@@ -7971,7 +7971,7 @@ psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span>
 </ol>
 <h2 id="optional-shut-down-the-crunchy-cluster">(Optional) Shut down the Crunchy cluster<a data-markdown-ignore class="headerlink" href="#optional-shut-down-the-crunchy-cluster" title="Permanent link">¶</a></h2>
 <p>After the Percona standby has replayed WAL, shut down Crunchy to avoid split-brain:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$CRUNCHY_NS</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec": {"shutdown": true}}'</span>
@@ -7984,19 +7984,19 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 <ol>
 <li>
 <p>Verify the Percona standby cluster has stopped replaying WAL files. The Operator can restart the standby Pods after you created the cluster, so look up the standby leader again first:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">STANDBY_POD</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">STANDBY_POD</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 </code></pre></div>
 <p>Then check the replay position:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STANDBY_POD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STANDBY_POD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_last_wal_replay_lsn();"</span>
 </code></pre></div>
 <p>Repeat this command several times until the LSN value stops advancing.</p>
 </li>
 <li>
 <p>Promote the Percona PostgreSQL cluster to be the new primary by patching the cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec": {"standby": {"enabled": false}}}'</span>
@@ -8007,14 +8007,14 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 <ul>
 <li>Identify the primary Pod:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nv">PERCONA_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PERCONA_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 </code></pre></div>
 <ul>
 <li>Check the recovery mode until the Pod reports <code>f</code>, which means the instance is read-write:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-tAc<span class="w"> </span><span class="s1">'SELECT pg_is_in_recovery();'</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"f"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Waiting for </span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2"> to accept writes..."</span>
 <span class="w">  </span>sleep<span class="w"> </span><span class="m">2</span>
@@ -8025,14 +8025,14 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 </li>
 <li>
 <p>After promoting the Percona cluster, it is important to confirm that the <code>pgBackRest</code> stanza has been created. The stanza is required for managing backups and enabling restores. Without it, regular backup operations and recovery from backup will not be possible. Waiting for <code>stanzaCreated</code> to become <code>true</code> ensures that backup tooling has been initialized properly before proceeding.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.pgbackrest.repos[0].stanzaCreated}'</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>300s
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster1 condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster1 condition met
 </code></pre></div>
 </details>
 </li>
@@ -8050,7 +8050,7 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 <ol>
 <li>
 <p>Change the repository path. Use a path that no other cluster uses:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec":{"backups":{"pgbackrest":{"global":{"repo1-path":"/percona/cluster1/repo1"}}}}}'</span>
@@ -8058,7 +8058,7 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 </li>
 <li>
 <p>Wait until the <code>pgBackRest</code> configuration on the primary Pod shows the new path:</p>
-<div class="highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>grep<span class="w"> </span>-qE<span class="w"> </span><span class="s1">'repo1-path *= */percona/cluster1/repo1$'</span><span class="w"> </span>/etc/pgbackrest/conf.d/pgbackrest_instance.conf<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Waiting for the new repository path..."</span>
 <span class="w">  </span>sleep<span class="w"> </span><span class="m">5</span>
@@ -8067,14 +8067,14 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 </li>
 <li>
 <p>Create the <code>pgBackRest</code> stanza in the new path. The Operator doesn’t do it when only the path changes:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>db<span class="w"> </span>stanza-create
 </code></pre></div>
 <p>Until the stanza exists, WAL archiving to the new path fails. In Operator versions 3.0.0 and 3.1.0, <code>pg_stat_archiver</code> doesn’t show these failures, so don’t use it to check archiving.</p>
 </li>
 <li>
 <p>Wait until the repository host Pod also has the new path. Backups run from this Pod, and it gets the new configuration up to a minute later than the primary:</p>
-<div class="highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-repo-host-0<span class="w"> </span>-c<span class="w"> </span>pgbackrest<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cluster1-repo-host-0<span class="w"> </span>-c<span class="w"> </span>pgbackrest<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>grep<span class="w"> </span>-qE<span class="w"> </span><span class="s1">'repo1-path *= */percona/cluster1/repo1$'</span><span class="w"> </span>/etc/pgbackrest/conf.d/pgbackrest_repo.conf<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Waiting for the repository host..."</span>
 <span class="w">  </span>sleep<span class="w"> </span><span class="m">5</span>
@@ -8086,7 +8086,7 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 <ol>
 <li>
 <p>Create the <code>post-migration-backup.yaml</code> configuration file. Set <code>--type=full</code> in <code>options</code>: without it, <code>pgBackRest</code> makes an incremental backup on top of the last full backup in the repository.</p>
-<div class="highlight"><span class="filename">post-migration-backup.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><span class="filename">post-migration-backup.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGBackup</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">post-migration-backup</span>
@@ -8099,25 +8099,25 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 </li>
 <li>
 <p>Apply the configuration to start the backup:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>post-migration-backup.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>post-migration-backup.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 <li>
 <p>Wait for the backup job to complete:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgbackup/post-migration-backup<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgbackup/post-migration-backup<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>Succeeded<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgbackup.pgv2.percona.com/post-migration-backup condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>perconapgbackup.pgv2.percona.com/post-migration-backup condition met
 </code></pre></div>
 </details>
 </li>
 <li>
 <p>Check that the backup is a full backup:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>perconapgbackup<span class="w"> </span>post-migration-backup<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>perconapgbackup<span class="w"> </span>post-migration-backup<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.backupType}{"\n"}'</span>
 </code></pre></div>
@@ -8130,7 +8130,7 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 <ol>
 <li>
 <p>Remove the references to the Crunchy certificates from the cluster configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="o">=</span><span class="s1">'[</span>
@@ -8142,19 +8142,19 @@ The Percona standby will keep replaying existing WAL files from S3 object storag
 </li>
 <li>
 <p>Watch the PostgreSQL Pods:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>-w<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>-w<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/data<span class="o">=</span>postgres
 </code></pre></div>
 <p>The restart can stop after the first replica: the restarted replica trusts only the new certificate authority, so it can’t connect to the primary that still uses the Crunchy certificate. The replica stays not ready, and its <code>database</code> container log shows <code>certificate verify failed</code>. If this happens, finish the switch manually:</p>
 <ol>
 <li>
 <p>Delete the other replica Pod that still runs with the old certificates, so that it restarts with the new ones:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;old-replica-pod&gt;<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;old-replica-pod&gt;<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 <li>
 <p>The replicas with the new certificates can’t stream from the primary, so they replay WAL only from the backup repository and lag behind. Patroni refuses a switchover to a lagging replica. Make the primary archive its current WAL file, then check that the lag of the replica you switch to is <code>0</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_switch_wal();"</span>
 kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>patronictl<span class="w"> </span>list
@@ -8163,7 +8163,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Make the replica that runs with the new certificates the primary. Writes stop for about 10 seconds during the switchover:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>patronictl<span class="w"> </span>switchover<span class="w"> </span>--candidate<span class="w"> </span>&lt;new-replica-pod&gt;<span class="w"> </span>--force
 </code></pre></div>
 <p>Check the output for <code>Successfully switched over</code>. The command exits with code <code>0</code> even when the switchover fails, for example with <code>Switchover failed, details: 503</code>. In this case, repeat the previous step and try again.</p>
@@ -8173,12 +8173,12 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>After all PostgreSQL Pods are restarted and ready, check that the cluster reports the <code>ready</code> state:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 <li>
 <p>Check that clients can connect with full certificate verification. Save the certificate authority of the cluster to a file:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-cluster-cert<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-cluster-cert<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.ca\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span>&gt;<span class="w"> </span>cluster1-ca.crt
 </code></pre></div>
 <p>Use this file as <code>sslrootcert</code> with <code>sslmode=verify-full</code> when you connect to <code>cluster1-primary</code> or <code>cluster1-pgbouncer</code>. Applications that trusted the Crunchy certificate authority must use this one instead.</p>
@@ -8189,7 +8189,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 <ol>
 <li>
 <p>Get the <code>pgBouncer</code> service exposed by the Percona Operator:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>cluster1-pgbouncer
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>cluster1-pgbouncer
 </code></pre></div>
 </li>
 </ol>
@@ -8198,7 +8198,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 <ol>
 <li>
 <p>Update your application’s connection string to use the <code>pgBouncer</code> service name (from the previous step) as the PostgreSQL host. For example:</p>
-<div class="highlight"><pre><span></span><code>Host:   cluster1-pgbouncer.$NAMESPACE.svc.cluster.local
+<div class="language-text highlight"><pre><span></span><code>Host:   cluster1-pgbouncer.$NAMESPACE.svc.cluster.local
 Port:   5432
 </code></pre></div>
 </li>
@@ -8220,7 +8220,7 @@ Port:   5432
 </li>
 <li>
 <p>Record the position of the last write on <code>cluster1</code> and the WAL file that contains it, and make <code>cluster1</code> archive this file. You need these values to check that Crunchy gets every write. Run this and the following steps in the same terminal session, so that the <code>FINAL_LSN</code> and <code>FINAL_WAL</code> variables are kept, or note the values from the output:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PERCONA_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PERCONA_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 <span class="nv">FINAL_LSN</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
@@ -8234,7 +8234,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Put <code>cluster1</code> back into standby so it stops acting as the primary (Patroni will follow the Custom Resource). The <code>standby.host</code>, <code>standby.port</code>, and <code>standby.repoName</code> you configured earlier should still be present; merge only toggles standby on:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec": {"standby": {"enabled": true, "repoName": "repo1"}}}'</span>
@@ -8242,7 +8242,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Wait until every <code>cluster1</code> Pod is in recovery. A single check right after the patch isn’t enough: the primary keeps returning <code>f</code>, and then a connection error, for a few seconds while Patroni demotes it.</p>
-<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>pod<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>pod<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/data<span class="o">=</span>postgres<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">pod</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>psql<span class="w"> </span>-tAc<span class="w"> </span><span class="s1">'SELECT pg_is_in_recovery();'</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"t"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -8259,7 +8259,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Check that the WAL file with the last write is in the shared repository. The following command tries to fetch the file from the repository for about 6 minutes:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">ARCHIVED</span><span class="o">=</span>no
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">ARCHIVED</span><span class="o">=</span>no
 <span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">60</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>pgbackrest<span class="w"> </span>--stanza<span class="o">=</span>db<span class="w"> </span>archive-get<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FINAL_WAL</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>/tmp/rollback-wal-check<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
@@ -8273,7 +8273,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </code></pre></div>
 <p>Continue only if the output ends with <code>is in the repository</code>. If it ends with the error, WAL archiving on <code>cluster1</code> failed, and the writes in this file and the files before it would be lost after the rollback. Don’t rely on <code>pg_stat_archiver</code> to check this: in Operator versions 3.0.0 and 3.1.0 it reports WAL files as archived even when the upload failed.</p>
 <p>Fixing the cause, for example wrong storage credentials, isn’t enough: PostgreSQL doesn’t retry WAL files that the failed archive command reported as archived. After you fix the cause, push the missing WAL files from <code>cluster1</code> to the repository manually. The files are still in the <code>pg_wal</code> directory of the Pod. Replace <code>pg18</code> with your PostgreSQL major version:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
 <span class="s1">  cd /pgdata/pg18/pg_wal</span>
 <span class="s1">  for f in $(ls | grep -E "^'</span><span class="s2">"</span><span class="si">${</span><span class="nv">FINAL_WAL</span><span class="p">:</span><span class="nv">0</span><span class="p">:</span><span class="nv">8</span><span class="si">}</span><span class="s2">"</span><span class="s1">'[0-9A-F]{16}$" | sort); do</span>
 <span class="s1">    [[ "$f" &gt; "'</span><span class="s2">"</span><span class="si">${</span><span class="nv">FINAL_WAL</span><span class="si">}</span><span class="s2">"</span><span class="s1">'" ]] &amp;&amp; break</span>
@@ -8284,7 +8284,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>If you applied <a href="#optional-shut-down-the-crunchy-cluster">(Optional) Shut down the Crunchy cluster</a>, clear shutdown:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec": {"shutdown": false}}'</span>
@@ -8293,13 +8293,13 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 <li>
 <p>Wait until every Crunchy Pod has replayed WAL up to the last write on <code>cluster1</code>. Crunchy is still a standby and replays this WAL from the shared repository. If you promote it before it reaches this position, the remaining writes are lost.</p>
 <p>If you shut down Crunchy, it starts the former primary first and the other instances later. Wait until all instances are ready. Set the number to the <code>replicas</code> value of the <code>instance1</code> instance set (<code>3</code> in this example):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>postgrescluster.postgres-operator.crunchydata.com/crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.instances[?(@.name=="instance1")].readyReplicas}'</span><span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
 </code></pre></div>
 <p>Then check the replay position on every Crunchy Pod:</p>
-<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>pod<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span>pod<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>crunchy-source,postgres-operator.crunchydata.com/data<span class="o">=</span>postgres<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="k">until</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">pod</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>psql<span class="w"> </span>-tAc<span class="w"> </span><span class="s2">"SELECT pg_last_wal_replay_lsn() &gt;= '</span><span class="si">${</span><span class="nv">FINAL_LSN</span><span class="si">}</span><span class="s2">'::pg_lsn;"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"t"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -8312,7 +8312,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Take Crunchy out of standby so Patroni can promote it back to primary:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="o">=</span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec": {"standby": {"enabled": false}}}'</span>
@@ -8320,7 +8320,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Confirm roles: Crunchy should accept writes and <code>cluster1</code> should be in recovery until replication catches up. The <code>role=master</code> label appears on the promoted Pod only after the promotion, so wait for it:</p>
-<div class="highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span><span class="nv">CRUNCHY_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="k">until</span><span class="w"> </span><span class="nv">CRUNCHY_PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>crunchy-source,postgres-operator.crunchydata.com/role<span class="o">=</span>master<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -8336,14 +8336,14 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2"> accepts writes"</span>
 </code></pre></div>
 <p>Check that <code>cluster1</code> follows Crunchy:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-t<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT pg_is_in_recovery();"</span>
 </code></pre></div>
 <p>You should see <code>t</code> on Percona while it follows Crunchy.</p>
 </li>
 <li>
 <p>Restore the password of the Crunchy pgBouncer user. After the promotion, the Percona Operator set a new password for the <code>_crunchypgbouncer</code> role, and the rollback carried this password back to Crunchy. Until you restore it, the Crunchy pgBouncer fails to authenticate. Set the role password back to the value from the Crunchy pgBouncer Secret:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">VERIFIER</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-pgbouncer<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">VERIFIER</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-pgbouncer<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.pgbouncer-verifier}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="k">)</span>
 kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER ROLE \"_crunchypgbouncer\" PASSWORD '</span><span class="si">${</span><span class="nv">VERIFIER</span><span class="si">}</span><span class="s2">';"</span>
@@ -8352,7 +8352,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 </li>
 <li>
 <p>Point applications back at the Crunchy <code>pgBouncer</code> Service:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>crunchy-source,postgres-operator.crunchydata.com/role<span class="o">=</span>pgbouncer
 </code></pre></div>
 </li>
@@ -8360,7 +8360,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</spa
 <div class="admonition note">
 <p class="admonition-title">If you migrate to Percona again after a rollback</p>
 <p>Step 10 sets the Crunchy password for <code>_crunchypgbouncer</code>, and <code>cluster1</code> replicates it. After you promote <code>cluster1</code> again, the Operator doesn’t reset this password, so <code>cluster1-pgbouncer</code> fails to authenticate. After the promotion, set the password from the Percona pgBouncer Secret on the <code>cluster1</code> primary:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">VERIFIER</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbouncer<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">VERIFIER</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbouncer<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.pgbouncer-verifier}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="k">)</span>
 kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"ALTER ROLE \"_crunchypgbouncer\" PASSWORD '</span><span class="si">${</span><span class="nv">VERIFIER</span><span class="si">}</span><span class="s2">';"</span>
@@ -8372,7 +8372,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMES
 <h2 id="troubleshooting">Troubleshooting<a data-markdown-ignore class="headerlink" href="#troubleshooting" title="Permanent link">¶</a></h2>
 <h3 id="percona-standby-cannot-resolve-or-reach-the-crunchy-primary">Percona standby cannot resolve or reach the Crunchy primary<a data-markdown-ignore class="headerlink" href="#percona-standby-cannot-resolve-or-reach-the-crunchy-primary" title="Permanent link">¶</a></h3>
 <p>Confirm the PostgreSQL HA Service for <code>crunchy-source</code> resolves from the Percona database Pod. Replace <code>crunchy-source-ha</code> if your Service name differs.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STANDBY_POD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">STANDBY_POD</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"getent hosts crunchy-source-ha.</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">.svc.cluster.local"</span>
 </code></pre></div>
 <p>If DNS fails, check Service names and namespaces. If DNS succeeds but TCP fails, check NetworkPolicies, service mesh rules, and firewalls between namespaces.</p>
@@ -8380,7 +8380,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMES
 <p>The standby leader is in <code>CrashLoopBackOff</code>, and its log shows <code>unable to create path '/tablespaces': [30] Read-only file system</code> or <code>pg_basebackup: error: could not create directory "/tablespaces": Read-only file system</code>, followed by <code>Failed to bootstrap cluster</code>. The Crunchy cluster uses tablespace volumes, and the Percona instance has no <code>tablespaceVolumes</code> entry with the same name. Add the entries to the cluster configuration.</p>
 <h3 id="replication-authentication-errors">Replication authentication errors<a data-markdown-ignore class="headerlink" href="#replication-authentication-errors" title="Permanent link">¶</a></h3>
 <p>The Percona standby connects to Crunchy as the PostgreSQL role <code>_crunchyrepl</code> using the replication TLS material. Ensure <code>crunchy-source-replication-cert</code> exists in <code>$NAMESPACE</code> and matches what Crunchy generated (re-export from <code>"${CRUNCHY_NS}"</code> if you rotated certificates).</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-replication-cert<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>crunchy-source-replication-cert<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
 <p>Verify the <code>PerconaPGCluster</code> still references it under <code>secrets.customReplicationTLSSecret</code> and <code>secrets.customTLSSecret</code> as in <a href="#deploy-percona-operator-for-postgresql-and-postgresql-cluster-in-standby-mode">Deploy Percona Operator for PostgreSQL and PostgreSQL cluster in standby mode</a>.</p>
 <h3 id="pgbackrest-restore-or-wal-archive-problems"><code>pgBackRest</code> restore or WAL archive problems<a data-markdown-ignore class="headerlink" href="#pgbackrest-restore-or-wal-archive-problems" title="Permanent link">¶</a></h3>
@@ -8388,7 +8388,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMES
 <ol>
 <li>
 <p>Confirm <code>repo1-path</code> is <strong>identical</strong> on Crunchy and on <code>cluster1</code> (for example <code>/crunchy-to-percona/repo1</code> in this guide). This applies until you <a href="#take-a-post-migration-backup">move <code>cluster1</code> to its own repository path</a>. After the move, the paths differ on purpose.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>postgrescluster<span class="w"> </span>crunchy-source<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CRUNCHY_NS</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.backups.pgbackrest.global.repo1-path}{"\n"}'</span>
 
 kubectl<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
@@ -8400,7 +8400,7 @@ kubectl<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span 
 </li>
 <li>
 <p>From a throwaway Pod in <code>$NAMESPACE</code>, verify object storage reachability with your endpoint, bucket, and keys (adapt for your provider):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>s3-check<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>s3-check<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--image<span class="o">=</span>perconalab/awscli<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
@@ -8414,7 +8414,7 @@ kubectl<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span 
 <span class="s2">  "</span>
 </code></pre></div>
 <p>The command finishes quickly, so read its output from the Pod logs, and then delete the Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pod/s3-check<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pod/s3-check<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.phase}'</span><span class="o">=</span>Succeeded<span class="w"> </span>--timeout<span class="o">=</span>120s
 kubectl<span class="w"> </span>logs<span class="w"> </span>s3-check<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>s3-check<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
@@ -8423,7 +8423,7 @@ kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w">
 </ol>
 <h3 id="timeline-history-file-missing-after-promotion-crunchy-archive">Timeline history file missing after promotion (Crunchy archive)<a data-markdown-ignore class="headerlink" href="#timeline-history-file-missing-after-promotion-crunchy-archive" title="Permanent link">¶</a></h3>
 <p>Some Crunchy PGO configurations using async archive mode can hit a missing timeline history file on the archive after promotion (see <a href="https://github.com/CrunchyData/postgres-operator/issues/4472">Crunchy PGO issue #4472 <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a>). If <code>pgBackRest</code> or replicas complain about <code>*.history</code> on the archive, push the file once from the <strong>new</strong> primary:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">NAMESPACE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PERCONA_PRIMARY</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
 <span class="s2">    pgbackrest --stanza=db --no-archive-async \</span>
 <span class="s2">      archive-push \"\${PGDATA}/pg_wal/00000002.history\" || true</span>

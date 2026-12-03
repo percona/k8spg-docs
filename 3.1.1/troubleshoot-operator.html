@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/troubleshoot-operator.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/troubleshoot-operator.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/troubleshoot-operator.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6928,12 +6928,12 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h2 id="check-connection-to-kubernetes-cluster">Check connection to Kubernetes cluster<a data-markdown-ignore class="headerlink" href="#check-connection-to-kubernetes-cluster" title="Permanent link">¶</a></h2>
 <p>It may happen that <code>kubectl</code> you installed locally is not connected to your Kubernetes cluster. </p>
 <p>To check connectivity to your Kubernetes API, run the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>cluster-info
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>cluster-info
 </code></pre></div>
 <p>If you see the output similar to the following, it means that <code>kubectl</code> is connected to your Kubernetes cluster:    </p>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Kubernetes control plane is running at https://&lt;control-plane-ip&gt;:49475
+<div class="language-text no-copy highlight"><pre><span></span><code>Kubernetes control plane is running at https://&lt;control-plane-ip&gt;:49475
 CoreDNS is running at https://&lt;control-plane-ip&gt;:49475/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy 
 </code></pre></div>
 </details>
@@ -6941,12 +6941,12 @@ CoreDNS is running at https://&lt;control-plane-ip&gt;:49475/api/v1/namespaces/k
 <ol>
 <li>
 <p>Check the current context:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>config<span class="w"> </span>current-context<span class="w"> </span><span class="c1"># Get the current Context</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>config<span class="w"> </span>current-context<span class="w"> </span><span class="c1"># Get the current Context</span>
 </code></pre></div>
 </li>
 <li>
 <p>Switch the context :</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>config<span class="w"> </span>use-context<span class="w"> </span>&lt;Context-To-Be-Used&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>config<span class="w"> </span>use-context<span class="w"> </span>&lt;Context-To-Be-Used&gt;
 </code></pre></div>
 </li>
 <li>
@@ -6958,17 +6958,17 @@ CoreDNS is running at https://&lt;control-plane-ip&gt;:49475/api/v1/namespaces/k
 <ol>
 <li>
 <p>Check the Operator logs</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>deploy/&lt;operator-deployment-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>deploy/&lt;operator-deployment-name&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Installing the Operator requires specific privileges, such as the ability to create custom resource definitions and other Kubernetes objects.</p>
 <p>To verify that you have the necessary privileges, run the following script:</p>
-<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>&lt;<span class="o">(</span>curl<span class="w"> </span>-s<span class="w"> </span>https://gist.githubusercontent.com/cshiv/6048bdd0174275b48f633549c69d0844/raw/fd547b783a30b827362ee9f9ec03436f9bc79524/check_priviliges.sh<span class="o">)</span>
+<div class="language-bash highlight"><pre><span></span><code>bash<span class="w"> </span>&lt;<span class="o">(</span>curl<span class="w"> </span>-s<span class="w"> </span>https://gist.githubusercontent.com/cshiv/6048bdd0174275b48f633549c69d0844/raw/fd547b783a30b827362ee9f9ec03436f9bc79524/check_priviliges.sh<span class="o">)</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Checking privileges to install Percona Operators in kubernetes cluster...
+<div class="language-text no-copy highlight"><pre><span></span><code>Checking privileges to install Percona Operators in kubernetes cluster...
 Warning: Unable to check the privileges for resource 'issuers', check if the resource 'issuers' is present in the cluster
 Warning: Unable to check the privileges for resource 'certificates', check if the resource 'certificates' is present in the cluster    
 
@@ -6988,7 +6988,7 @@ https://docs.percona.com/percona-operator-for-mongodb/index.html
 </li>
 <li>
 <p>If you have the necessary privileges but the installation is still failing, review the Kubernetes Events for more details. Keep in mind that Kubernetes Events are retained for only 60 minutes.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span><span class="s2">".lastTimestamp"</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span><span class="s2">".lastTimestamp"</span>
 </code></pre></div>
 <p>Events provide good information about affinity issues, resource issues etc.</p>
 </li>
@@ -6997,60 +6997,60 @@ https://docs.percona.com/percona-operator-for-mongodb/index.html
 <ol>
 <li>
 <p>The Operator deployment must be in the <code>Running</code> state for the database cluster to function properly. Check the Operator Pod for restarts to identify potential issues.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;operator-pod-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>&lt;operator-pod-name&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Check the status of the database cluster</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;database-cluster-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;database-cluster-name&gt;
 </code></pre></div>
 <p>The cluster should typically be in the <code>ready</code> state. It may briefly enter the <code>initializing</code> state while reconciling changes. If the cluster remains in the <code>initializing</code> state for an extended period, investigate further to identify any underlying issues.</p>
 <p>Additionally, you can describe the database cluster and check the <code>State</code> field and the <code>Conditions</code> list in the <code>Status</code> section. Each condition has a reason and a message that explain what isn’t ready. See <a href="cr-statuses.html">Custom resource statuses</a> for details:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>pg<span class="w"> </span>&lt;database-cluster-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>pg<span class="w"> </span>&lt;database-cluster-name&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Check the Operator logs</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>deploy/&lt;operator-deployment-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>deploy/&lt;operator-deployment-name&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Check the events</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span><span class="s2">".lastTimestamp"</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span><span class="s2">".lastTimestamp"</span>
 </code></pre></div>
 <p>Events can provide information like storage class issues, PVC binding issues etc</p>
 </li>
 <li>
 <p>Check for the PVC, PV. Both of them should be in <code>Bound</code> status</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv
 </code></pre></div>
 </li>
 <li>
 <p>Check for logs of database pods / Proxy pods</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;database-pod-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;database-pod-name&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;proxy-pod-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;proxy-pod-name&gt;
 </code></pre></div>
 <p>To check logs of <code>init</code> containers or other sidecar containers, use the option <code>-c</code> with the container name:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;proxy-pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>postgres-startup
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>&lt;proxy-pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>postgres-startup
 </code></pre></div>
 </li>
 <li>
 <p>Check for error details. Run the <code>kubectl describe</code> command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>&lt;database-pod-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>&lt;database-pod-name&gt;
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>&lt;proxy-pod-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>&lt;proxy-pod-name&gt;
 </code></pre></div>
 <p>Check the information in the <code>Status</code> section. The <code>State</code> and <code>State Description</code> fields explain why the Pod reports errors.</p>
 </li>
 <li>
 <p>To run commands inside a container, use the <code>kubectl exec</code> command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>--<span class="w"> </span>&lt;command&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>--<span class="w"> </span>&lt;command&gt;
 </code></pre></div>
 <p>If you need an interactive shell to run multiple commands, use the <code>-it</code> flag for an interactive terminal:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>--<span class="w"> </span>sh
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>--<span class="w"> </span>sh
 </code></pre></div>
 </li>
 <li>
@@ -7069,19 +7069,19 @@ https://docs.percona.com/percona-operator-for-mongodb/index.html
 </li>
 <li>
 <p>Set up a port-forward to the Operator Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>port-forward<span class="w"> </span>deploy/percona-postgresql-operator<span class="w"> </span><span class="m">6060</span>:6060<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>port-forward<span class="w"> </span>deploy/percona-postgresql-operator<span class="w"> </span><span class="m">6060</span>:6060<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p>In another terminal, collect profiles using <code>go tool pprof</code>:</p>
 <p><strong>CPU profile</strong> (30 seconds):</p>
-<div class="highlight"><pre><span></span><code>go<span class="w"> </span>tool<span class="w"> </span>pprof<span class="w"> </span>http://localhost:6060/debug/pprof/profile?seconds<span class="o">=</span><span class="m">30</span>
+<div class="language-bash highlight"><pre><span></span><code>go<span class="w"> </span>tool<span class="w"> </span>pprof<span class="w"> </span>http://localhost:6060/debug/pprof/profile?seconds<span class="o">=</span><span class="m">30</span>
 </code></pre></div>
 <p><strong>Heap (memory) profile</strong>:</p>
-<div class="highlight"><pre><span></span><code>go<span class="w"> </span>tool<span class="w"> </span>pprof<span class="w"> </span>http://localhost:6060/debug/pprof/heap
+<div class="language-bash highlight"><pre><span></span><code>go<span class="w"> </span>tool<span class="w"> </span>pprof<span class="w"> </span>http://localhost:6060/debug/pprof/heap
 </code></pre></div>
 <p><strong>Goroutine profile</strong> (useful for deadlock investigation):</p>
-<div class="highlight"><pre><span></span><code>go<span class="w"> </span>tool<span class="w"> </span>pprof<span class="w"> </span>http://localhost:6060/debug/pprof/goroutine
+<div class="language-bash highlight"><pre><span></span><code>go<span class="w"> </span>tool<span class="w"> </span>pprof<span class="w"> </span>http://localhost:6060/debug/pprof/goroutine
 </code></pre></div>
 </li>
 <li>

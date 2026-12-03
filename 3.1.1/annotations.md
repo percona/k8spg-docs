@@ -109,7 +109,7 @@ Use **Annotations** when:
 | `postgres-operator.crunchydata.com/authorizeBackupRemoval`           | Custom Resource                      | Allows removal of PVC-based backups when changing from a cluster with backups to a cluster without backups. Backups stored on the cloud storage are intact                                                                                                                                                                                                                                                                                               | `true`                 |
 | `postgres-operator.crunchydata.com/override-config`                  | ConfigMaps                           | Used to override default configuration from a ConfigMap.                                                                                                                                                                                                                                                                                                                                                                                                 | `custom-config`        |
 | `pgv2.percona.com/monitor-user-secret-hash`                          | Custom Resource                      | Hash of the monitor user secret, used to detect changes and trigger updates.                                                                                                                                                                                                                                                                                                                                                                             | `b6e1a2c3...`          |
-| `pgv2.percona.com/logcollector-config-hash`                          | Pods, StatefulSets (instance sets)   | Hash of the Fluent Bit and logrotate configuration. Used to detect config changes and roll instance Pods when [persistent logging](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.html) settings change.                                                                                                                                                                                                              | `a1b2c3d4...`          |
+| `pgv2.percona.com/logcollector-config-hash`                          | Pods, StatefulSets (instance sets)   | Hash of the Fluent Bit and logrotate configuration. Used to detect config changes and roll instance Pods when [persistent logging](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.md) settings change.                                                                                                                                                                                                                | `a1b2c3d4...`          |
 | `pgv2.percona.com/backup-in-progress`                                | Custom Resource                      | Indicates a backup that is currently running for the cluster.                                                                                                                                                                                                                                                                                                                                                                                            | `true`                 |
 | `pgv2.percona.com/cluster-bootstrap-restore`                         | Custom Resource                      | Marks that the cluster was bootstrapped from a restore.                                                                                                                                                                                                                                                                                                                                                                                                  | `2024-07-01T12:34:56Z` |
 | `pgv2.percona.com/patroni-version`                                   | Pods, StatefulSets                   | The Patroni version running in the Pod or StatefulSet.                                                                                                                                                                                                                                                                                                                                                                                                   | `4.1.5`                |
@@ -124,7 +124,7 @@ You can define both Labels and Annotations as `key-value` pairs in the metadata 
 
 For PostgreSQL, pgBouncer and pgBackRest Pods, use `instances.metadata.annotations`/`instances.metadata.labels`, `proxy.pgbouncer.metadata.annotations`/`proxy.pgbouncer.metadata.labels`, or `backups.pgbackrest.metadata.annotations`/`backups.pgbackrest.metadata.labels` keys as follows:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 ...
@@ -145,7 +145,7 @@ spec:
 
 For PostgreSQL and pgBouncer Services, use `expose.annotations`/`expose.labels` or `proxy.pgbouncer.expose.annotations`/`proxy.pgbouncer.expose.labels` keys as follows:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 ...
@@ -163,7 +163,7 @@ spec:
 
 You can also use the top-level spec `metadata.annotations` and `metadata.labels` options to set annotations and labels at a global level, for all resources created by the Operator:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 ...
@@ -179,9 +179,9 @@ spec:
 
 ## Settings labels and annotations for the Operator Pod
 
-You can assign labels and/or annotations to the Operator itself by editing the [deploy/operator.yaml configuration file](https://github.com/percona/percona-server-mongodb-operator/blob/main/deploy/operator.yaml) before [applying it during the installation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubernetes.html). This way you add labels and annotations to the Pod where the Operator is running
+You can assign labels and/or annotations to the Operator itself by editing the [deploy/operator.yaml configuration file](https://github.com/percona/percona-server-mongodb-operator/blob/main/deploy/operator.yaml) before [applying it during the installation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubernetes.md). This way you add labels and annotations to the Pod where the Operator is running
 
-```
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 ...
@@ -204,7 +204,7 @@ To check which **labels** are attached to a specific object, use the additional 
 
 For example, to see the Operator version associated with a Custom Resource Definition, use the following command:
 
-```
+```bash
 kubectl get crd perconapgclusters.pgv2.percona.com --show-labels
 ```
 
@@ -218,19 +218,19 @@ perconapgclusters.pgv2.percona.com 2025-07-01T13:13:36Z pgv2.percona.com/version
 
 To check **annotations** associated with an object, use the following command:
 
-```
+```bash
 kubectl get <resource> <resource-name> -o jsonpath='{.metadata.annotations}'
 ```
 
 For example, this command lists annotations assigned to a `cluster1-pgbouncer` Service:
 
-```
+```bash
 kubectl get service cluster1-instance1-xvbt-0 -o jsonpath='{.metadata.annotations}'
 ```
 
 Sample output
 
-```
+```json
 {
   "cloud.google.com/neg": "{\"ingress\":true}"
 }
@@ -248,7 +248,7 @@ This behavior is deprecated and the annotation is ignored starting with version 
 
 Starting from the Operator 2.6.0, Percona distribution for PostgreSQL comes with Patroni 4.x, which introduces breaking changes compared to previously used 3.x versions. To maintain backward compatibility, the Operator needs to detect the Patroni version used in the image. For this, it runs a temporary Pod named `cluster_name-patroni-version-check` with the following default resources:
 
-```
+```yaml
 Resources:
    Requests:
      memory: 32Mi
@@ -260,7 +260,7 @@ Resources:
 
 You can disable this auto-detection feature by manually setting the Patroni version via the following annotation in the metadata part of the Custom Resource (it should contain “4” for Patroni 4.x or “3” for Patroni 3.x):
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 metadata:

@@ -15,11 +15,13 @@ The following example configuration uses the `repo3` repository name.
 
 1. Download the key from the Google Cloud console (*IAM & Admin* → *Service Accounts* → your account → *KEYS* → *ADD KEY* → *Create new key* → *JSON*). The downloaded file is typically named `gcs-key.json`.
 
+   *Image: Service account key in Google Cloud console*
+
 1. Prepare the Secret data:
 
    - Create `gcs.conf` for repository `repo3`:
 
-     ```
+     ```text
      [global]
      repo3-gcs-key=/etc/pgbackrest/conf.d/gcs-key.json
      ```
@@ -28,19 +30,19 @@ The following example configuration uses the `repo3` repository name.
 
      **Linux**
 
-     ```
+     ```bash
      base64 --wrap=0 <filename>
      ```
 
      **macOS**
 
-     ```
+     ```bash
      base64 -i <filename>
      ```
 
    - Create the Secret manifest. For example, `cluster1-pgbackrest-secrets.yaml`:
 
-     ```
+     ```yaml
      apiVersion: v1
      kind: Secret
      metadata:
@@ -55,17 +57,17 @@ The following example configuration uses the `repo3` repository name.
 
 1. Apply the Secret. Replace `<namespace>` with your namespace:
 
-   ```
+   ```bash
    kubectl apply -f cluster1-pgbackrest-secrets.yaml -n <namespace>
    ```
 
 1. Update `deploy/cr.yaml` Custom Resource manifest:
 
    - Reference the Secret in `backups.pgbackrest.configuration`
-   - Provide the backup path in [backups.pgbackrest.global](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestglobal) with the pgBackRest `path` option. The repository name must match the name in `gcs.conf` (`repo3-path` in this example)
+   - Provide the backup path in [backups.pgbackrest.global](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestglobal) with the pgBackRest `path` option. The repository name must match the name in `gcs.conf` (`repo3-path` in this example)
    - Define the GCS bucket under `repos`.
 
-   ```
+   ```yaml
    ...
    backups:
      pgbackrest:
@@ -85,10 +87,10 @@ The following example configuration uses the `repo3` repository name.
 
 1. Apply the cluster Custom Resource. Replace the `<namespace>` placeholder with your value:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
 ## Next steps
 
-[Make an on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.html) [Make a scheduled backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.html)
+[Make an on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.md) [Make a scheduled backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.md)

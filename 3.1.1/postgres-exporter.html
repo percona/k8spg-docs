@@ -131,7 +131,7 @@ Prometheus-compatible scraper then collects those metrics from the /metrics endp
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgres-exporter.md"></head>
   
   
     
@@ -141,7 +141,7 @@ Prometheus-compatible scraper then collects those metrics from the /metrics endp
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgres-exporter.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/postgres-exporter.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7024,11 +7024,11 @@ of load-balancing to a single Pod.</p>
   there after the exporter is running.</li>
 </ul>
 <p>Clone the Operator repository if you do not have the manifests locally:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>v3.1.1<span class="w"> </span>https://github.com/percona/percona-postgresql-operator
 <span class="nb">cd</span><span class="w"> </span>percona-postgresql-operator
 </code></pre></div>
 <p>Export the namespace where your PostgreSQL cluster is running as an environment variable. Replace <code>&lt;namespace&gt;</code> with your value:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 <p>This example setup uses <code>postgres_exporter</code> version 0.20.1. Replace it with your required version.</p>
 <h2 id="create-a-monitoring-user">Create a monitoring user<a data-markdown-ignore class="headerlink" href="#create-a-monitoring-user" title="Permanent link">¶</a></h2>
@@ -7039,7 +7039,7 @@ superuser for this purpose.</p>
 <p>Add the user to the <code>spec.users</code> subsection in the <code>deploy/cr.yaml</code>
    configuration file. If you already have users in this list, keep those
    entries and add <code>pgexporter</code> next to them:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">users</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgexporter</span>
 <span class="w">      </span><span class="nt">databases</span><span class="p">:</span>
@@ -7048,7 +7048,7 @@ superuser for this purpose.</p>
 </li>
 <li>
 <p>Apply the Custom Resource:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>The Operator creates the Secret <code>cluster1-pguser-pgexporter</code> with the <code>user</code>
 and <code>password</code> keys. For more information about custom users, see
@@ -7064,14 +7064,14 @@ that <code>postgres_exporter</code> needs.</p>
 <ol>
 <li>
 <p>Find the primary Pod:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--selector<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 </code></pre></div>
 </li>
 <li>
 <p>Grant <code>CONNECT</code> on the <code>postgres</code> database and the <code>pg_monitor</code> role:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>psql<span class="w"> </span>-c<span class="w"> </span><span class="s2">"GRANT CONNECT ON DATABASE postgres TO pgexporter;"</span>
 
 kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
@@ -7092,7 +7092,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <p>Edit the <code>instances</code> subsection in <code>deploy/cr.yaml</code>. Specify the sidecar
    image, the metrics port, and the connection settings. Read the user name and
    password from the Secret that the Operator created for <code>pgexporter</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
 <span class="w">    </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
@@ -7143,7 +7143,7 @@ and the
 </li>
 <li>
 <p>Apply the Custom Resource and wait until the instance Pods roll out:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1
 </code></pre></div>
@@ -7162,16 +7162,16 @@ for details.</p>
 <ol>
 <li>
 <p>Find a Pod name and port-forward the metrics port to your machine:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>port-forward<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span><span class="m">9187</span>:9187
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>port-forward<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span><span class="m">9187</span>:9187
 </code></pre></div>
 </li>
 <li>
 <p>In another terminal, request the metrics endpoint:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:9187/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^pg_up'</span>
+<div class="language-bash highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:9187/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^pg_up'</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code># HELP pg_up Whether the last scrape of metrics from PostgreSQL was able to connect to the server (1 for yes, 0 for no).
+<div class="language-text no-copy highlight"><pre><span></span><code># HELP pg_up Whether the last scrape of metrics from PostgreSQL was able to connect to the server (1 for yes, 0 for no).
 # TYPE pg_up gauge
 pg_up 1
 </code></pre></div>
@@ -7181,11 +7181,11 @@ that the scrape ran but the database connection failed.</p>
 </li>
 <li>
 <p>Check that database metrics are present:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:9187/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^pg_stat_database_numbackends'</span>
+<div class="language-bash highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:9187/metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^pg_stat_database_numbackends'</span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>pg_stat_database_numbackends{datid="1",datname="template1"} 0
+<div class="language-text no-copy highlight"><pre><span></span><code>pg_stat_database_numbackends{datid="1",datname="template1"} 0
 pg_stat_database_numbackends{datid="16410",datname="cluster1"} 0
 pg_stat_database_numbackends{datid="16447",datname="mydata"} 0
 pg_stat_database_numbackends{datid="4",datname="template0"} 0
@@ -7198,7 +7198,7 @@ Counters at <code>0</code> are normal on an idle cluster.</p>
 </li>
 </ol>
 <p>If <code>pg_up</code> is <code>0</code>, check the sidecar logs:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span>-c<span class="w"> </span>postgres-exporter
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span>-c<span class="w"> </span>postgres-exporter
 </code></pre></div>
 <p>A common cause is TLS. If the log says that SSL is not allowed, change
 <code>DATA_SOURCE_URI</code> to <code>localhost:5432/postgres?sslmode=disable</code>. If certificate
@@ -7214,7 +7214,7 @@ an Endpoint for every matching Pod, and Prometheus scrapes each Pod IP.</p>
 <ol>
 <li>
 <p>Create the Service manifest. If you use a different cluster name, replace <code>cluster1</code> with your value:</p>
-<div class="highlight"><span class="filename">postgres-exporter-service.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml highlight"><span class="filename">postgres-exporter-service.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Service</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1-postgres-exporter</span>
@@ -7234,7 +7234,7 @@ an Endpoint for every matching Pod, and Prometheus scrapes each Pod IP.</p>
 </li>
 <li>
 <p>Apply it in the same namespace as the cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>postgres-exporter-service.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>postgres-exporter-service.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 </ol>

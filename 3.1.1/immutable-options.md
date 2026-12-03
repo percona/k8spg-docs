@@ -34,11 +34,11 @@ The Operator sets and enforces the following PostgreSQL parameters. You cannot o
 
 ### WAL archiving and recovery (pgBackRest parameters)
 
-| Parameter                | Value                                   | Purpose                                                                                                                                                                                                                                                        |
-| ------------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `archive_mode`           | `on`                                    | Must be `on` for pgBackRest to archive WAL files. The Operator sets this to enable backups.                                                                                                                                                                    |
-| `archive_command`        | pgbackrest –stanza=db archive-push “%p” | Command that archives WAL segments to pgBackRest. The Operator configures this for the backup repository.                                                                                                                                                      |
-| `track_commit_timestamp` | `true`                                  | Enables commit timestamps for point-in-time recovery when [backups.trackLatestRestorableTime](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupstracklatestrestorabletime) is enabled and the `crVersion` is 2.8.0 or higher |
+| Parameter                | Value                                   | Purpose                                                                                                                                                                                                                                                      |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `archive_mode`           | `on`                                    | Must be `on` for pgBackRest to archive WAL files. The Operator sets this to enable backups.                                                                                                                                                                  |
+| `archive_command`        | pgbackrest –stanza=db archive-push “%p” | Command that archives WAL segments to pgBackRest. The Operator configures this for the backup repository.                                                                                                                                                    |
+| `track_commit_timestamp` | `true`                                  | Enables commit timestamps for point-in-time recovery when [backups.trackLatestRestorableTime](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupstracklatestrestorabletime) is enabled and the `crVersion` is 2.8.0 or higher |
 
 ### Extension parameters
 
@@ -88,7 +88,7 @@ Starting with version 3.1.0, `pg_cron` and `set_user` are built-in extensions.
 
 Note
 
-To view the full list of parameters the Operator sets, run `patronictl show-config` inside a PostgreSQL Pod. See [Manage a database manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.html#override-postgresql-parameters) for details. Any changes you make via `patronictl edit-config` will be reverted when the Operator reconciles, unless the cluster is in [unmanaged mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.html#stop-reconciliation-by-putting-a-cluster-into-an-unmanaged-mode).
+To view the full list of parameters the Operator sets, run `patronictl show-config` inside a PostgreSQL Pod. See [Manage a database manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md#override-postgresql-parameters) for details. Any changes you make via `patronictl edit-config` will be reverted when the Operator reconciles, unless the cluster is in [unmanaged mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md#stop-reconciliation-by-putting-a-cluster-into-an-unmanaged-mode).
 
 ## PostgreSQL parameters that can be overridden
 
@@ -127,11 +127,11 @@ The `dataSource` subsection configures restore-from-backup for a *new* cluster. 
 
 ### `tls.certManagementPolicy`
 
-You can set the TLS certificate management policy only when you create the cluster. You cannot change it on a running cluster. To use a different policy, create a new cluster. See [TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.html).
+You can set the TLS certificate management policy only when you create the cluster. You cannot change it on a running cluster. To use a different policy, create a new cluster. See [TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md).
 
 ### `logicalReplicas.bootstrapMethod`
 
-The Operator reads this only during bootstrap. Changing it later has no effect. To use a different method, [reseed the replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html#reseed-a-logical-replica).
+The Operator reads this only during bootstrap. Changing it later has no effect. To use a different method, [reseed the replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md#reseed-a-logical-replica).
 
 ### `logicalReplicas.databases`
 
@@ -141,12 +141,12 @@ The Operator records the database list at bootstrap. Changing it later does not 
 
 ### Backup encryption
 
-You cannot change encryption settings after backups are established. To enable encryption or change the encryption key, create a new repository. See [Backup encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.html).
+You cannot change encryption settings after backups are established. To enable encryption or change the encryption key, create a new repository. See [Backup encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.md).
 
 ### Storage size
 
-You cannot shrink the size of an existing Persistent Volume Claim (PVC). Kubernetes allows only volume expansion. See [Scale storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#scale-storage).
+You cannot shrink the size of an existing Persistent Volume Claim (PVC). Kubernetes allows only volume expansion. See [Scale storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#scale-storage).
 
 ## Patroni dynamic configuration
 
-Only the `parameters` and `pg_hba` subsections under `patroni.dynamicConfiguration.postgresql` are applied. All other Patroni dynamic configuration options (such as `use_slots`, `use_pg_rewind`, or `loop_wait`) are ignored. See [Changing PostgreSQL options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/options.html).
+Only the `parameters` and `pg_hba` subsections under `patroni.dynamicConfiguration.postgresql` are applied. All other Patroni dynamic configuration options (such as `use_slots`, `use_pg_rewind`, or `loop_wait`) are ignored. See [Changing PostgreSQL options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/options.md).

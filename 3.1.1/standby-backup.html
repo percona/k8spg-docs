@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-backup.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-backup.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-backup.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6990,7 +6990,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Configure the <code>backups.pgbackrest.repos</code> section by adding the necessary configuration. The below example is for Google Cloud Storage (GCS):</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">configuration</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">secret</span><span class="p">:</span>
@@ -7005,11 +7005,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Once configured, apply the custom resource:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
+<div class="language-bash no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
 </code></pre></div>
 </details>
 <p>The backups should appear in the object storage. By default pgBackrest puts them into the pgbackrest folder.</p>
@@ -7018,7 +7018,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h3 id="configure-dr-site">Configure DR site<a data-markdown-ignore class="headerlink" href="#configure-dr-site" title="Permanent link">¶</a></h3>
 <p>The configuration of the disaster recovery site is similar <a href="#configure-main-site">to that of the Main site</a>, with the  difference in standby settings.</p>
 <p>The following manifest has <code>standby.enabled</code> set to <code>true</code> and points to the <code>repoName</code> where backups are (GCS in our case). Optionally, add <code>standby.maxAcceptableLag</code> to enable <a href="standby.html#detect-replication-lag-for-standby-cluster">replication lag detection</a>. Check the <a href="standby.html#known-limitation-for-a-repo-based-standby-cluster">known limitation for this standby type</a> and <a href="standby.html#choose-the-lag-threshold">choose the threshold</a> accordingly.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">metadata</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">standby</span>
 <span class="nt">spec</span><span class="p">:</span><span class="w"> </span>
 <span class="nn">...</span>
@@ -7037,11 +7037,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <span class="w">    </span><span class="c1"># maxAcceptableLag: 64Mi  # optional: enables replication lag detection</span>
 </code></pre></div>
 <p>Deploy the standby cluster by applying the manifest:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
+<div class="language-bash no-copy highlight"><pre><span></span><code>perconapgcluster.pg.percona.com/standby<span class="w"> </span>created
 </code></pre></div>
 </details>
 <h3 id="copy-the-user-and-pgbouncer-passwords">Copy the user and pgBouncer passwords<a data-markdown-ignore class="headerlink" href="#copy-the-user-and-pgbouncer-passwords" title="Permanent link">¶</a></h3>

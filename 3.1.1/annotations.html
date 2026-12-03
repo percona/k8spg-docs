@@ -130,7 +130,7 @@ are used to attach additional metadata information to Kubernetes resources.">
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/annotations.md"></head>
   
   
     
@@ -140,7 +140,7 @@ are used to attach additional metadata information to Kubernetes resources.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/annotations.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/annotations.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7507,7 +7507,7 @@ use <code>instances.metadata.annotations</code>/<code>instances.metadata.labels<
 <code>proxy.pgbouncer.metadata.annotations</code>/<code>proxy.pgbouncer.metadata.labels</code>, or
 <code>backups.pgbackrest.metadata.annotations</code>/<code>backups.pgbackrest.metadata.labels</code>
 keys as follows:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nn">...</span>
 <span class="nt">spec</span><span class="p">:</span>
@@ -7526,7 +7526,7 @@ keys as follows:</p>
 <p>For PostgreSQL and pgBouncer Services, use <code>expose.annotations</code>/<code>expose.labels</code> or
 <code>proxy.pgbouncer.expose.annotations</code>/<code>proxy.pgbouncer.expose.labels</code> keys as
 follows:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nn">...</span>
 <span class="nt">spec</span><span class="p">:</span>
@@ -7542,7 +7542,7 @@ follows:</p>
 <p>You can also use the top-level spec <code>metadata.annotations</code> and <code>metadata.labels</code>
 options to set annotations and labels at a global level, for all resources
 created by the Operator:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nn">...</span>
 <span class="nt">spec</span><span class="p">:</span>
@@ -7558,7 +7558,7 @@ created by the Operator:</p>
 <p>You can assign labels and/or annotations to the Operator itself by
 editing the <a href="https://github.com/percona/percona-server-mongodb-operator/blob/main/deploy/operator.yaml">deploy/operator.yaml configuration file <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a>
 before <a href="kubernetes.html">applying it during the installation</a>. This way you add labels and annotations to the Pod where the Operator is running</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
 <span class="nn">...</span>
 <span class="nt">spec</span><span class="p">:</span>
@@ -7576,7 +7576,7 @@ before <a href="kubernetes.html">applying it during the installation</a>. This w
 <h2 id="querying-labels-and-annotations">Querying labels and annotations<a data-markdown-ignore class="headerlink" href="#querying-labels-and-annotations" title="Permanent link">¶</a></h2>
 <p>To check which <strong>labels</strong> are attached to a specific object, use the additional <code>--show-labels</code> option of the <code>kubectl get</code> command.</p>
 <p>For example, to see the Operator version associated with a Custom Resource Definition, use the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>crd<span class="w"> </span>perconapgclusters.pgv2.percona.com<span class="w"> </span>--show-labels
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>crd<span class="w"> </span>perconapgclusters.pgv2.percona.com<span class="w"> </span>--show-labels
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
@@ -7586,14 +7586,14 @@ NAME                                 CREATED AT             LABELS</p>
 <p>perconapgclusters.pgv2.percona.com   2025-07-01T13:13:36Z   pgv2.percona.com/version=v3.1.1
     ```</p>
 <p>To check <strong>annotations</strong> associated with an object, use the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>&lt;resource&gt;<span class="w"> </span>&lt;resource-name&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations}'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>&lt;resource&gt;<span class="w"> </span>&lt;resource-name&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations}'</span>
 </code></pre></div>
 <p>For example, this command lists annotations assigned to a <code>cluster1-pgbouncer</code> Service:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>cluster1-instance1-xvbt-0<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations}'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>cluster1-instance1-xvbt-0<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.metadata.annotations}'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code><span class="p">{</span>
+<div class="language-json no-copy highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"cloud.google.com/neg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"ingress\":true}"</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -7606,7 +7606,7 @@ NAME                                 CREATED AT             LABELS</p>
 <p>This behavior is deprecated and the annotation is ignored starting with version 2.8.0.</p>
 </div>
 <p>Starting from the Operator 2.6.0, Percona distribution for PostgreSQL comes with Patroni 4.x, which introduces breaking changes compared to previously used 3.x versions. To maintain backward compatibility, the Operator needs to detect the Patroni version used in the image. For this, it runs a temporary Pod named <code>cluster_name-patroni-version-check</code> with the following default resources:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">Resources</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">Resources</span><span class="p">:</span>
 <span class="w">   </span><span class="nt">Requests</span><span class="p">:</span>
 <span class="w">     </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32Mi</span>
 <span class="w">     </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
@@ -7615,7 +7615,7 @@ NAME                                 CREATED AT             LABELS</p>
 <span class="w">     </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span>
 </code></pre></div>
 <p>You can disable this auto-detection feature by manually setting the Patroni version via the following annotation in the metadata part of the Custom Resource (it should contain “4” for Patroni 4.x or “3” for Patroni 3.x):</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>

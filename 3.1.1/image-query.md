@@ -2,7 +2,7 @@
 
 # Retrieve Percona certified images
 
-When preparing for the upgrade, you must have the list of compatible images for a specific Operator version and the database version you wish to update to. You can either manually find the images in the [list of certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html) or you can get this list by querying the **Version Service** server.
+When preparing for the upgrade, you must have the list of compatible images for a specific Operator version and the database version you wish to update to. You can either manually find the images in the [list of certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md) or you can get this list by querying the **Version Service** server.
 
 ### What is the Version Service?
 
@@ -12,7 +12,7 @@ The **Version Service** is a centralized repository that the Percona Operator fo
 
 You can manually query the Version Service using the `curl` command. The basic syntax is:
 
-```
+```bash
 curl https://check.percona.com/versions/v1/pg-operator/<operator-version>/<pg-version> | jq -r '.versions[].matrix'
 ```
 
@@ -23,13 +23,13 @@ where:
 
 For example, to retrieve the list of images for Operator version `2.4.0` for PostgreSQL version `16.3`, use the following command:
 
-```
+```bash
 curl https://check.percona.com/versions/v1/pg-operator/2.4.0/16.3 | jq -r '.versions[].matrix'
 ```
 
 Sample output
 
-```
+```text
 {
 "pmm": {
     "2.42.0": {
@@ -92,19 +92,19 @@ Sample output
 
 To narrow down the results to the recommended version of PostgreSQL 16, you can use:
 
-```
+```bash
 curl https://check.percona.com/versions/v1/pg-operator/2.4.0/16-recommended | jq -r '.versions[].matrix'
 ```
 
 This command helps you retrieve the PostgreSQL images available for a specific Operator version (`2.4.0` in the following example):
 
-```
+```bash
 curl -s https://check.percona.com/versions/v1/pg-operator/2.4.0 | jq -r '.versions[0].matrix.postgresql | to_entries[] | "\(.key)\t\(.value.imagePath)\t\(.value.status)"'
 ```
 
 Sample output
 
-```
+```text
 12.19   percona/percona-postgresql-operator:2.4.0-ppg12.19-postgres recommended
 13.15   percona/percona-postgresql-operator:2.4.0-ppg13.15-postgres recommended
 14.12   percona/percona-postgresql-operator:2.4.0-ppg14.12-postgres recommended

@@ -2,11 +2,11 @@
 
 # Log rotation
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 `logrotate` controls the growth of log files on PostgreSQL instance Pods. Without rotation, PostgreSQL and `pgBackRest` logs can grow until they consume the Persistent Volume and affect database stability. `logrotate` keeps retention and disk usage predictable.
 
-In Percona Operator for PostgreSQL, `logrotate` runs in a dedicated `logrotate` sidecar container on every instance Pod when [persistent logging](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.html) is enabled. It reads the log files at the specified path and rotates them according to the set of rules.
+In Percona Operator for PostgreSQL, `logrotate` runs in a dedicated `logrotate` sidecar container on every instance Pod when [persistent logging](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/persistent-logging.md) is enabled. It reads the log files at the specified path and rotates them according to the set of rules.
 
 By default, `logrotate` rotates logs as follows:
 
@@ -44,7 +44,7 @@ You must provide the full `logrotate` configuration because the Operator replace
 
 Here’s an example configuration that rotates PostgreSQL logs hourly and keeps three copies:
 
-```
+```yaml
 spec:
   logcollector:
     enabled: true
@@ -65,7 +65,7 @@ spec:
 
 Apply the configuration:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n <namespace>
 ```
 
@@ -83,7 +83,7 @@ For example, you want to record that a log rotation ran. To do that, add a postr
 
    custom-logrotate.yaml
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: ConfigMap
    metadata:
@@ -106,13 +106,13 @@ For example, you want to record that a log rotation ran. To do that, add a postr
 
 1. Create the ConfigMap:
 
-   ```
+   ```bash
    kubectl apply -f custom-logrotate.yaml -n <namespace>
    ```
 
 1. Reference it in the Custom Resource:
 
-   ```
+   ```yaml
    spec:
      logcollector:
        enabled: true
@@ -124,7 +124,7 @@ For example, you want to record that a log rotation ran. To do that, add a postr
 
 1. Apply the Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -134,7 +134,7 @@ Use `spec.logcollector.logRotate.schedule` to set the rotation schedule as a [cr
 
 This example runs log rotation every 6 hours:
 
-```
+```yaml
 spec:
   logcollector:
     enabled: true
@@ -145,6 +145,6 @@ spec:
 
 Apply the Custom Resource:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n <namespace>
 ```

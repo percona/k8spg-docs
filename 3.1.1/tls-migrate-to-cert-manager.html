@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6899,13 +6899,13 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Export the cluster name and the namespace where the cluster is running as an environment variable:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER</span><span class="o">=</span>&lt;cluster1&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER</span><span class="o">=</span>&lt;cluster1&gt;
 <span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p><a href="pause.html">Pause the cluster</a> to stop reconciliation before you change TLS resources. Run the following command to patch your running cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>pg<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>pg<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">"spec": {</span>
 <span class="s1">  "pause": true}</span>
 <span class="s1">  }'</span>
@@ -6913,19 +6913,19 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Verify the cluster status:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>Wait until the cluster status is <code>Paused</code>. You can verify with <code>kubectl get pods -n $NAMESPACE</code>.</p>
 </li>
 <li>
 <p>Deploy cert-manager. In this guide we install cert-manager with <code>kubectl</code>. Refer to <a href="tls-cert-manager.html#install-cert-manager">Configure TLS security with the Operator using cert-manager</a> for Helm installation instructions.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://github.com/cert-manager/cert-manager/releases/download/v1.21.1/cert-manager.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://github.com/cert-manager/cert-manager/releases/download/v1.21.1/cert-manager.yaml
 </code></pre></div>
 <p>This command installs cert-manager in the default <code>cert-manager</code> namespace.</p>
 </li>
 <li>
 <p>Verify that cert-manager is running:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>cert-manager
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>cert-manager
 </code></pre></div>
 </li>
 <li>
@@ -6936,10 +6936,10 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Delete the Secrets:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span><span class="nv">$CLUSTER</span>-cluster-ca-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-cluster-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-replication-cert<span class="w"> </span>-n<span class="w">  </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span><span class="nv">$CLUSTER</span>-cluster-ca-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-cluster-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-replication-cert<span class="w"> </span>-n<span class="w">  </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <p>Example for a cluster named <code>cluster1</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span>cluster1-cluster-ca-cert<span class="w"> </span>cluster1-cluster-cert<span class="w"> </span>cluster1-replication-cert<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span>cluster1-cluster-ca-cert<span class="w"> </span>cluster1-cluster-cert<span class="w"> </span>cluster1-replication-cert<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 </ol>
@@ -6948,7 +6948,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Update the Custom Resource and remove all references to Secrets that contain your custom certificates:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">  "spec": {</span>
 <span class="s1">    "secrets": {</span>
 <span class="s1">      "customRootCATLSSecret": null,</span>
@@ -6962,7 +6962,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 </li>
 <li>
 <p>Delete the Secrets. This includes your custom Secrets and the one generated by the Operator:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span>&lt;customRootCATLSSecret-value&gt;<span class="w"> </span>&lt;customTLSSecret-value&gt;<span class="w"> </span>&lt;customReplicationTLSSecret-value&gt;<span class="w"> </span>&lt;pgbouncer.customTLSSecret&gt;<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span>&lt;customRootCATLSSecret-value&gt;<span class="w"> </span>&lt;customTLSSecret-value&gt;<span class="w"> </span>&lt;customReplicationTLSSecret-value&gt;<span class="w"> </span>&lt;pgbouncer.customTLSSecret&gt;<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="w"> </span><span class="nv">$CLUSTER</span>-cluster-ca-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-cluster-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-replication-cert<span class="w"> </span><span class="nv">$CLUSTER</span>-pgbouncer-frontend-tls<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
@@ -6973,7 +6973,7 @@ kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="
 </li>
 <li>
 <p>Resume the cluster. Set <code>spec.pause</code> back to <code>false</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">"spec": {</span>
 <span class="s1">  "pause": false}</span>
 <span class="s1">  }'</span>
@@ -6983,7 +6983,7 @@ kubectl<span class="w"> </span>delete<span class="w"> </span>secret<span class="
 <p>The Operator detects the missing Secrets, sees cert-manager installed, requests new certificates from cert-manager, creates the Secrets, and resumes the cluster.</p>
 <h3 id="verify-the-migration">Verify the migration<a data-markdown-ignore class="headerlink" href="#verify-the-migration" title="Permanent link">¶</a></h3>
 <p>After the cluster is running, verify that cert-manager resources were created:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>issuers<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>issuers<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 kubectl<span class="w"> </span>get<span class="w"> </span>certificates<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>&lt;cluster-name&gt;-cluster-ca-cert<span class="w"> </span>&lt;cluster-name&gt;-cluster-cert<span class="w"> </span>&lt;cluster-name&gt;-replication-cert<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>

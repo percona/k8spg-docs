@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 2.6.0 (2025-03-17)
 
-[Installation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines)
+[Installation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines)
 
 ## **Release Highlights**
 
@@ -12,13 +12,13 @@ This release provides the following features and improvements:
 
 This release implemented several improvements to the backup/restore process:
 
-- A new [delete-backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#finalizers-delete-backups) finalizer was implemented to automatically remove all backups when deleting the cluster. This finalizer is off by default. It’s experimental and, therefore, is not recommended for production environments.
-- Backup logic was improved and now allows retrying a failed backup in the same backup Pod for a specified number of times before deleting this Pod and creating a new one. This should be beneficial in case of short connectivity issues or timeouts. This behavior is controlled by the new [backups.pgbackrest.jobs.backoffLimit](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestjobsbackofflimit) and [backups.pgbackrest.jobs.restartPolicy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestjobsrestartpolicy) Custom Resource options.
-- You can now [overwrite](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.html#provide-pgbackrest-with-a-custom-restore-command) the default restore command for `pgBackRest` via the [patroni.dynamicConfiguration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#patronidynamicconfiguration) Custom Resource option. Particularly, this allows to control and filter files restored to `pg_wal` directory without editing these files in the backup repository storage.
+- A new [delete-backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#finalizers-delete-backups) finalizer was implemented to automatically remove all backups when deleting the cluster. This finalizer is off by default. It’s experimental and, therefore, is not recommended for production environments.
+- Backup logic was improved and now allows retrying a failed backup in the same backup Pod for a specified number of times before deleting this Pod and creating a new one. This should be beneficial in case of short connectivity issues or timeouts. This behavior is controlled by the new [backups.pgbackrest.jobs.backoffLimit](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestjobsbackofflimit) and [backups.pgbackrest.jobs.restartPolicy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestjobsrestartpolicy) Custom Resource options.
+- You can now [overwrite](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.md#provide-pgbackrest-with-a-custom-restore-command) the default restore command for `pgBackRest` via the [patroni.dynamicConfiguration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#patronidynamicconfiguration) Custom Resource option. Particularly, this allows to control and filter files restored to `pg_wal` directory without editing these files in the backup repository storage.
 
 ### PostgreSQL 17 support
 
-PostgreSQL 17 is now supported by the Operator in addition to versions 13 - 16. The appropriate images are now included in the [list of Percona-certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html). See these blogposts for details about the latest PostgreSQL 17 features with the added security and functionality improvements:
+PostgreSQL 17 is now supported by the Operator in addition to versions 13 - 16. The appropriate images are now included in the [list of Percona-certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md). See these blogposts for details about the latest PostgreSQL 17 features with the added security and functionality improvements:
 
 - [Encrypt PostgreSQL Data at Rest on Kubernetes](https://www.percona.com/blog/encrypt-postgresql-data-at-rest-on-kubernetes/) by Ege Gunes
 - [The Powerful Features Released in PostgreSQL 17 Beta 2](https://www.percona.com/blog/the-powerful-features-released-in-postgresql-17-beta-2/) by Shivam Dhapatkar
@@ -26,15 +26,15 @@ PostgreSQL 17 is now supported by the Operator in addition to versions 13 - 16. 
 
 PostgreSQL 17 is currently not recommended for production environments due to the [known limitation](#known-limitations).
 
-*Update from April 1, 2025*: We have added PostgreSQL 17.4 image and database cluster components based on this image. It is now production ready and we recommend updating the database cluster from PostgreSQL 17.2 to 17.4. Check the [upgrade instructions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html) for steps
+*Update from April 1, 2025*: We have added PostgreSQL 17.4 image and database cluster components based on this image. It is now production ready and we recommend updating the database cluster from PostgreSQL 17.2 to 17.4. Check the [upgrade instructions](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md) for steps
 
 ### `pgvector` is added to the PostgreSQL image
 
-To support you with your AI journey, we’ve added the `pgvector` extension to the PostgreSQL images shipped with our Operator. Now, you can easily use Percona Distribution for PostgreSQL as a vector database by simply enabling it in your [Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#extensionsbuiltinpgvector). No more [custom extension installations](https://www.percona.com/blog/create-an-ai-expert-with-open-source-tools-and-pgvector/) needed.
+To support you with your AI journey, we’ve added the `pgvector` extension to the PostgreSQL images shipped with our Operator. Now, you can easily use Percona Distribution for PostgreSQL as a vector database by simply enabling it in your [Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#extensionsbuiltinpgvector). No more [custom extension installations](https://www.percona.com/blog/create-an-ai-expert-with-open-source-tools-and-pgvector/) needed.
 
 ## New features
 
-- [K8SPG-628](https://jira.percona.com/browse/K8SPG-628): The custom `restore_command` [can be now passed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.html#provide-pgbackrest-with-a-custom-restore-command) to pgBackRest via the [patroni.dynamicConfiguration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#patronidynamicconfiguration) Custom Resource option
+- [K8SPG-628](https://jira.percona.com/browse/K8SPG-628): The custom `restore_command` [can be now passed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.md#provide-pgbackrest-with-a-custom-restore-command) to pgBackRest via the [patroni.dynamicConfiguration](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#patronidynamicconfiguration) Custom Resource option
 - [K8SPG-619](https://jira.percona.com/browse/K8SPG-619): New `backups.pgbackrest.jobs.backoffLimit` and `backups.pgbackrest.jobs.restartPolicy` Custom Resource options allow to retry backup in the backup Pod for a specified number of times before abandoning the Pod and creating the new one
 - [K8SPG-648](https://jira.percona.com/browse/K8SPG-648): PostgreSQL 17 is now supported by the Operator
 
@@ -66,7 +66,7 @@ To support you with your AI journey, we’ve added the `pgvector` extension to t
 
   To maintain backward compatibility, the Operator detects the Patroni version used in the image. It is also possible to disable this auto-detection feature by manually setting the Patroni version via the \[following annotation set in the metadata part\](../annotations.md#customizing-patroni-version-for-the-operator-version-260—270 of the Custom Resource:
 
-  ```
+  ```text
   pgv2.percona.com/custom-patroni-version: "4"
   ```
 

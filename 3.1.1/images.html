@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6962,13 +6962,13 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>To run the Operator against upstream-built PostgreSQL images instead of Percona Distribution images, see <a href="install-community.html">Deploy a cluster with community PostgreSQL images</a> (tech preview).</p>
 <h2 id="image-path">Image path<a data-markdown-ignore class="headerlink" href="#image-path" title="Permanent link">¶</a></h2>
 <p>Each certified image uses this path:</p>
-<div class="highlight"><pre><span></span><code>&lt;registry&gt;/&lt;namespace&gt;/&lt;image-name&gt;:&lt;tag&gt;
+<div class="language-text highlight"><pre><span></span><code>&lt;registry&gt;/&lt;namespace&gt;/&lt;image-name&gt;:&lt;tag&gt;
 </code></pre></div>
 <p>For example, <code>docker.io</code> is the registry, <code>percona</code> is the publisher, <code>percona-distribution-postgresql</code> is the component, and <code>18.7.1-2</code> is the tag:</p>
-<div class="highlight"><pre><span></span><code>docker.io/percona/percona-distribution-postgresql:18.7.1-2
+<div class="language-text highlight"><pre><span></span><code>docker.io/percona/percona-distribution-postgresql:18.7.1-2
 </code></pre></div>
 <p>The same pattern applies to other components, for example:</p>
-<div class="highlight"><pre><span></span><code>docker.io/percona/percona-pgbouncer:1.26.1-2
+<div class="language-text highlight"><pre><span></span><code>docker.io/percona/percona-pgbouncer:1.26.1-2
 docker.io/percona/percona-pgbackrest:2.60.1-2
 </code></pre></div>
 <h2 id="ubi-version-tags">UBI version tags<a data-markdown-ignore class="headerlink" href="#ubi-version-tags" title="Permanent link">¶</a></h2>
@@ -6977,7 +6977,7 @@ available on UBI 8, UBI 9, and UBI 10.</p>
 <p>UBI 9 is the default. Those tags have no OS version, for example
 <code>18.7.1-2</code>. For UBI 8 and UBI 10, the <code>-ubi8</code> or
 <code>-ubi10</code> suffix is added to the tag:</p>
-<div class="highlight"><pre><span></span><code>docker.io/percona/percona-distribution-postgresql:18.7.1-2
+<div class="language-text highlight"><pre><span></span><code>docker.io/percona/percona-distribution-postgresql:18.7.1-2
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi10
 </code></pre></div>

@@ -34,7 +34,7 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
 
    Specify the service account token as the `PMM_SERVER_TOKEN` value in the secrets file:
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Secret
    metadata:
@@ -46,13 +46,13 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
 
 1. Create the Secrets object using the `deploy/secrets.yaml` file.
 
-   ```
+   ```bash
    kubectl apply -f deploy/secrets.yaml -n postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    secret/cluster1-pmm-secret created
    ```
 
@@ -64,7 +64,7 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
    - Specify your PMM Server hostname / an IP address for the `pmm.serverHost` option. The PMM Server IP address should be resolvable and reachable from within your cluster.
    - Specify the name of the Secret object that you created earlier
 
-   ```
+   ```yaml
      pmm:
        enabled: true
        image: percona/pmm-client:3.11.0
@@ -75,13 +75,13 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
 
 1. Update the cluster
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n postgres-operator
    ```
 
 1. Check that corresponding Pods are not in a cycle of stopping and restarting. This cycle occurs if there are errors on the previous steps:
 
-   ```
+   ```bash
    kubectl get pods -n postgres-operator
    kubectl logs <pod_name> -c pmm-client
    ```
@@ -96,11 +96,11 @@ Let’s see how the collected data is visualized in PMM.
 
 ## Run the PMM Client with a read-only root filesystem
 
-Starting with version 3.1.0, set `readOnlyRootFilesystem` to `true` under [`pmm.containerSecurityContext`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#pmmcontainersecuritycontext) to run the PMM Client container with a read-only root filesystem. The Operator writes the PMM agent configuration to `/tmp/pmm-agent.yaml` on the Pod’s `/tmp` volume. That volume stays writable when the root filesystem is read-only. Use this setting on platforms that require a read-only root filesystem, such as the OpenShift `restricted-v2` security context constraint.
+Starting with version 3.1.0, set `readOnlyRootFilesystem` to `true` under [`pmm.containerSecurityContext`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#pmmcontainersecuritycontext) to run the PMM Client container with a read-only root filesystem. The Operator writes the PMM agent configuration to `/tmp/pmm-agent.yaml` on the Pod’s `/tmp` volume. That volume stays writable when the root filesystem is read-only. Use this setting on platforms that require a read-only root filesystem, such as the OpenShift `restricted-v2` security context constraint.
 
 If you leave `containerSecurityContext` unset, the container root filesystem stays writable.
 
-```
+```yaml
 pmm:
   enabled: true
   image: percona/pmm-client:3.11.0
@@ -112,7 +112,7 @@ pmm:
 
 Apply the manifest:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n postgres-operator
 ```
 
@@ -124,13 +124,13 @@ To encode a password or any other parameter, run the following command:
 
 **Linux**
 
-```
+```bash
 echo -n "password" | base64 --wrap=0
 ```
 
 **macOS**
 
-```
+```bash
 echo -n "password" | base64
 ```
 
@@ -138,12 +138,12 @@ For example, to set the new service account token in the `my-cluster-name-secret
 
 **Linux**
 
-```
+```bash
 kubectl -n <namespace> patch secret/cluster1-pmm-secret -p '{"data":{"PMM_SERVER_TOKEN": '$(echo -n <new-token> | base64 --wrap=0)'}}'
 ```
 
 **macOS**
 
-```
+```bash
 kubectl -n <namespace> patch secret/cluster1-pmm-secret -p '{"data":{"PMM_SERVER_TOKEN": '$(echo -n <new-token> | base64)'}}'
 ```

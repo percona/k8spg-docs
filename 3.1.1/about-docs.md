@@ -12,7 +12,7 @@ Starting with **Percona Operator for PostgreSQL 2.7.0**, the documentation site 
 
 The version switcher displays the **three most recent minor versions** of the documentation (for example, 2.7.0, 2.8.0, and 2.9.0). Patch releases (such as 2.8.1 or 2.8.2), if present, are also listed in the switcher because they belong to their respective minor version. When a new minor version is released (for example, 2.10.0), the oldest minor version and all its associated patch versions (like 2.8.0, 2.8.1, and 2.8.2) are removed from the switcher.
 
-Where a feature was added or behavior changed, the text often notes the Operator version. See the [Release notes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/index.html) for detailed changes in each release.
+Where a feature was added or behavior changed, the text often notes the Operator version. See the [Release notes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/index.md) for detailed changes in each release.
 
 ## Older documentation
 

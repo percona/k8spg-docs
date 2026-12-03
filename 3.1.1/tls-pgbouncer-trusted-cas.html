@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6898,7 +6898,7 @@ to present a certificate that your external CA signed.</p>
 <li>
 <p>Create a Secret that holds the CA certificate that signed your client
 certificates. Replace <code>client-ca.crt</code> with the path to your CA file:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>client-ca<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>client-ca<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>client-ca.crt<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
@@ -6908,7 +6908,7 @@ certificates. Replace <code>client-ca.crt</code> with the path to your CA file:<
 <ul>
 <li>Add the Secret name under <code>proxy.pgBouncer.additionalTrustedCAs</code>.</li>
 <li>Set <code>proxy.pgBouncer.config.global.client_tls_sslmode</code> to <code>verify-ca</code> or <code>verify-full</code>:
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">proxy</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgBouncer</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">additionalTrustedCAs</span><span class="p">:</span>
@@ -6930,7 +6930,7 @@ An invalid PgBouncer configuration can make the pooler unavailable.</p>
 </li>
 <li>
 <p>Apply the configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
@@ -6938,7 +6938,7 @@ An invalid PgBouncer configuration can make the pooler unavailable.</p>
 <p>Check that the <code>&lt;cluster-name&gt;-pgbouncer</code> Secret contains more than one
 certificate in <code>pgbouncer-frontend.ca-roots</code>. For a cluster named
 <code>cluster1</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbouncer<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbouncer<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.pgbouncer-frontend\.ca-roots}'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'BEGIN CERTIFICATE'</span>
@@ -6953,7 +6953,7 @@ configuration reload can take a few minutes.</p>
 <p>Connect through the PgBouncer Service and present the client certificate
 and key. The client also verifies the PgBouncer server certificate with
 the cluster CA (from <code>&lt;cluster-name&gt;-cluster-cert</code> by default):</p>
-<div class="highlight"><pre><span></span><code>psql<span class="w"> </span><span class="s2">"host=&lt;cluster-name&gt;-pgbouncer.&lt;namespace&gt;.svc \</span>
+<div class="language-bash highlight"><pre><span></span><code>psql<span class="w"> </span><span class="s2">"host=&lt;cluster-name&gt;-pgbouncer.&lt;namespace&gt;.svc \</span>
 <span class="s2">  port=5432 \</span>
 <span class="s2">  dbname=&lt;database&gt; \</span>
 <span class="s2">  user=&lt;user&gt; \</span>

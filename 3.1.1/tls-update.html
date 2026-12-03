@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6914,17 +6914,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>First, check the necessary Secrets names (<code>cluster1-cluster-cert</code> and <code>cluster1-replication-cert</code> by default):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secrets<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>You will have the following response:</p>
-<div class="no-copy highlight"><pre><span></span><code>NAME                            TYPE     DATA   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                            TYPE     DATA   AGE
 cluster1-cluster-cert           Opaque   3      11m
 ...
 cluster1-replication-cert       Opaque   3      11m
 ...
 </code></pre></div>
 <p>If cert-manager is installed, you can also list <code>Certificate</code> resources:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>certificate<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>certificate<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
@@ -6932,10 +6932,10 @@ cluster1-replication-cert       Opaque   3      11m
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">Namespace-scoped Issuer (default)</label><label for="__tabbed_1_2">ClusterIssuer</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>issuer<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>issuer<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>The response should be as follows:</p>
-<div class="no-copy highlight"><pre><span></span><code>NAME                     READY   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                     READY   AGE
 cluster1-ca-issuer       True    61m
 cluster1-tls-issuer      True    61m
 </code></pre></div>
@@ -6951,7 +6951,7 @@ signed by that CA certificate.</p>
 <div class="tabbed-block">
 <p>If you configured <a href="tls-cert-manager.html#use-an-existing-clusterissuer"><code>tls.issuerConf.kind: ClusterIssuer</code></a>,
 check cluster-scoped issuers:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>clusterissuer
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>clusterissuer
 </code></pre></div>
 <p>When the Operator manages the CA chain with <code>ClusterIssuer</code>, you see issuers
 such as <code>&lt;issuer-name&gt;-ca-issuer</code> and <code>&lt;issuer-name&gt;</code>. The CA
@@ -6967,13 +6967,13 @@ reference it.</p>
 <li>
 <p>Now use the following command to find out the certificates validity dates,
     substituting Secrets names if necessary:</p>
-<div class="highlight"><pre><span></span><code><span class="o">{</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="o">{</span>
 <span class="w">  </span>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>secret/cluster1-replication-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.tls\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
 <span class="w">  </span>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>secret/cluster1-cluster-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.ca\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-dates
 <span class="w">  </span><span class="o">}</span>
 </code></pre></div>
 <p>The resulting output will be self-explanatory:</p>
-<div class="no-copy highlight"><pre><span></span><code>notBefore=Jun 28 10:20:19 2023 GMT
+<div class="language-text no-copy highlight"><pre><span></span><code>notBefore=Jun 28 10:20:19 2023 GMT
 notAfter=Jun 27 11:20:19 2024 GMT
 notBefore=Jun 28 10:20:18 2023 GMT
 notAfter=Jun 25 11:20:18 2033 GMT
@@ -6993,12 +6993,12 @@ notAfter=Jun 25 11:20:18 2033 GMT
 <ol>
 <li>
 <p>Set the context for the cluster:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>postgres-operator
 </code></pre></div>
 </li>
 <li>
 <p>Create a YAML manifest for the <code>cluster1-cert</code> Secret. Run the following command to generate a YAML manifest (adjust file paths if needed):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster1-cert<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster1-cert<span class="w"> </span><span class="se">\</span>
 <span class="w">   </span>--from-file<span class="o">=</span>tls.crt<span class="o">=</span>server.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">   </span>--from-file<span class="o">=</span>tls.key<span class="o">=</span>server-key.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">   </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>ca.pem<span class="w"> </span><span class="se">\</span>
@@ -7008,7 +7008,7 @@ notAfter=Jun 25 11:20:18 2033 GMT
 </li>
 <li>
 <p>Create a YAML manifest for the <code>cluster1-replication-cert</code> Secret. Run the following command to generate a YAML manifest (adjust file paths if needed):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster1-replication-cert<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster1-replication-cert<span class="w"> </span><span class="se">\</span>
 <span class="w">   </span>--from-file<span class="o">=</span>tls.crt<span class="o">=</span>replica.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">   </span>--from-file<span class="o">=</span>tls.key<span class="o">=</span>replica-key.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">   </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>ca.pem<span class="w"> </span><span class="se">\</span>
@@ -7018,7 +7018,7 @@ notAfter=Jun 25 11:20:18 2033 GMT
 </li>
 <li>
 <p>Apply the manifests to update the Secrets:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>cluster1-cert.yaml<span class="w"> </span>-f<span class="w"> </span>cluster1-replication-cert.yaml<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$NAMESPACE</span><span class="s2">"</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>cluster1-cert.yaml<span class="w"> </span>-f<span class="w"> </span>cluster1-replication-cert.yaml<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$NAMESPACE</span><span class="s2">"</span>
 </code></pre></div>
 </li>
 </ol>
@@ -7042,19 +7042,19 @@ notAfter=Jun 25 11:20:18 2033 GMT
 </li>
 <li>
 <p>Create a new Secret object for the new root CA certificate and define the new CA certificate and key within. Let’s name it <code>cluster1-ca-cert-new</code>.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-ca-cert-new<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-ca-cert-new<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>new-ca.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>ca.key<span class="o">=</span>new-ca-key.pem
 </code></pre></div>
 </li>
 <li>
 <p>Create new Secrets for external and internal communications, named <code>cluster1-tls</code> and <code>cluster1-replication-tls</code> respectively</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-tls<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-tls<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>ca.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.key<span class="o">=</span>server-key.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.crt<span class="o">=</span>server.pem
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-replication-tls<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-replication-tls<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>ca.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.key<span class="o">=</span>replication-key.pem<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.crt<span class="o">=</span>replication.pem
@@ -7062,7 +7062,7 @@ notAfter=Jun 25 11:20:18 2033 GMT
 </li>
 <li>
 <p>Pause the cluster to prevent the Operator to restart the Pods mid-update.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="w"> </span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--patch<span class="w"> </span><span class="s1">'{"spec": {"pause": true}}'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--namespace<span class="w"> </span>postgres-operator
@@ -7070,7 +7070,7 @@ notAfter=Jun 25 11:20:18 2033 GMT
 </li>
 <li>
 <p>Specify details about new custom certificates in the <code>deploy/cr.yaml</code>. Since this is a provisioned cluster, apply the patch as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--type<span class="w"> </span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">        "spec": {</span>
@@ -7102,7 +7102,7 @@ notAfter=Jun 25 11:20:18 2033 GMT
 </li>
 <li>
 <p>Unpause the cluster to resume the Operator control:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="w"> </span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--patch<span class="w"> </span><span class="s1">'{"spec": {"pause": false}}'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--namespace<span class="w"> </span>postgres-operator

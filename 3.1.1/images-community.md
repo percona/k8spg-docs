@@ -2,9 +2,9 @@
 
 # PostgreSQL Community images
 
-Community images are built from official PostgreSQL packages. Use Operator 3.1.0 or later. See [Deploy a cluster with community PostgreSQL images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.html).
+Community images are built from official PostgreSQL packages. Use Operator 3.1.0 or later. See [Deploy a cluster with community PostgreSQL images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/install-community.md).
 
-Evaluation images live under `percona/percona-postgresql-operator`. You still deploy the certified Operator image from [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html).
+Evaluation images live under `percona/percona-postgresql-operator`. You still deploy the certified Operator image from [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md).
 
 ## Shared images
 

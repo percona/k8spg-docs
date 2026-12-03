@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6937,20 +6937,20 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>This document provides the steps how to do it both ways.</p>
 <h2 id="reinitialize-by-deleting-replica-pod-and-its-persistentvolumeclaim">Reinitialize by deleting replica Pod and its PersistentVolumeClaim<a data-markdown-ignore class="headerlink" href="#reinitialize-by-deleting-replica-pod-and-its-persistentvolumeclaim" title="Permanent link">¶</a></h2>
 <p>You can force reinitialization by deleting the Pod and its PersistentVolumeClaim:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pvc/cluster1-instance1-24b8-pgdata<span class="w"> </span>pod/cluster1-instance1-24b8-0
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pvc/cluster1-instance1-24b8-pgdata<span class="w"> </span>pod/cluster1-instance1-24b8-0
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>persistentvolumeclaim "cluster1-instance1-24b8-pgdata" deleted
+<div class="language-text highlight"><pre><span></span><code>persistentvolumeclaim "cluster1-instance1-24b8-pgdata" deleted
 pod "cluster1-instance1-24b8-0" deleted
 </code></pre></div>
 </details>
 <p>The Operator will reinitialize a replica using the method configured in this instance’s Patroni configuration. This configuration is stored within the ConfigMap for the instance. Use the following command to find it: </p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>cm<span class="w"> </span>cluster1-instance1-24b8-config
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>cm<span class="w"> </span>cluster1-instance1-24b8-config
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>NAME                             DATA   AGE
+<div class="language-text highlight"><pre><span></span><code>NAME                             DATA   AGE
 cluster1-instance1-24b8-config   1      95m
 </code></pre></div>
 </details>
@@ -6960,16 +6960,16 @@ cluster1-instance1-24b8-config   1      95m
 <ol>
 <li>
 <p>List and verify Patroni configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_instance.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_instance.yaml
 </code></pre></div>
 </li>
 <li>
 <p>Find the cluster name:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>list
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>list
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Cluster: cluster1-ha (7523193408153182293) -------------------------+---------+-----------+----+-----------+
+<div class="language-text no-copy highlight"><pre><span></span><code>Cluster: cluster1-ha (7523193408153182293) -------------------------+---------+-----------+----+-----------+
 | Member                    | Host                                    | Role    | State     | TL | Lag in MB |
 +---------------------------+-----------------------------------------+---------+-----------+----+-----------+
 | cluster1-instance1-24b8-0 | cluster1-instance1-bw58-0.cluster1-pods | Replica | streaming |  3 |         0 |
@@ -6981,11 +6981,11 @@ cluster1-instance1-24b8-config   1      95m
 </li>
 <li>
 <p>Reload the configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>reload<span class="w"> </span>cluster1-ha<span class="w"> </span>cluster1-instance1-24b8-0
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>reload<span class="w"> </span>cluster1-ha<span class="w"> </span>cluster1-instance1-24b8-0
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>+ Cluster: cluster1-ha (7487948770079264836) -------------------------+---------+-----------+----+-----------+
+<div class="language-text highlight"><pre><span></span><code>+ Cluster: cluster1-ha (7487948770079264836) -------------------------+---------+-----------+----+-----------+
 | Member                    | Host                                    | Role    | State     | TL | Lag in MB |
 +---------------------------+-----------------------------------------+---------+-----------+----+-----------+
 | cluster1-instance1-24b8-0 | cluster1-instance1-24b8-0.cluster1-pods | Replica | streaming |  1 |         0 |
@@ -6999,12 +6999,12 @@ Reload request received for member cluster1-instance1-24b8-0 and will be process
 </li>
 <li>
 <p>Reinitialize the replica:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>reinit<span class="w"> </span>cluster1-ha<span class="w"> </span>cluster1-instance1-24b8-0
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>patronictl<span class="w"> </span>reinit<span class="w"> </span>cluster1-ha<span class="w"> </span>cluster1-instance1-24b8-0
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
 </details>
-<div class="highlight"><pre><span></span><code>+ Cluster: cluster1-ha (7487948770079264836) -------------------------+---------+-----------+----+-----------+
+<div class="language-text highlight"><pre><span></span><code>+ Cluster: cluster1-ha (7487948770079264836) -------------------------+---------+-----------+----+-----------+
 | Member                    | Host                                    | Role    | State     | TL | Lag in MB |
 +---------------------------+-----------------------------------------+---------+-----------+----+-----------+
 | cluster1-instance1-24b8-0 | cluster1-instance1-24b8-0.cluster1-pods | Replica | streaming |  1 |         0 |
@@ -7019,7 +7019,7 @@ Success: reinitialize for member cluster1-instance1-24b8-0
 <h2 id="configure-create_replica_methods">Configure <code>create_replica_methods</code><a data-markdown-ignore class="headerlink" href="#configure-create_replica_methods" title="Permanent link">¶</a></h2>
 <p>The Operator uses <code>basebackup</code> and <code>pgBackRest</code> methods to create replicas by default. These methods are defined within the <code>create_replica_methods</code> configuration block of a Patroni instance.</p>
 <p>If you want to change <code>create_replica_methods</code> list for any reason, you can use the <code>spec.patroni.create_replica_methods</code> option in the <code>deploy/cr.yaml</code> Custom Resource manifest:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
@@ -7031,14 +7031,14 @@ Success: reinitialize for member cluster1-instance1-24b8-0
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 </code></pre></div>
 <p>Apply this configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
 </code></pre></div>
 <p>The Operator updates Patroni instances’ ConfigMaps. You can check their configuration with this command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>configmap<span class="w"> </span>cluster1-instance1-24b8-config<span class="w"> </span>-o<span class="w"> </span>yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>configmap<span class="w"> </span>cluster1-instance1-24b8-config<span class="w"> </span>-o<span class="w"> </span>yaml
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ConfigMap</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1-instance1-24b8-config</span>
@@ -7067,11 +7067,11 @@ Success: reinitialize for member cluster1-instance1-24b8-0
 </code></pre></div>
 </details>
 <p>After the ConfigMap is updated, it takes some time for changes to appear in mounted files in containers. You can verify the updates by manually checking the file:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_instance.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-24b8-0<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/patroni/~postgres-operator_instance.yaml
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code><span class="c1"># Generated by postgres-operator. DO NOT EDIT UNLESS YOU KNOW WHAT YOU'RE DOING.</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="c1"># Generated by postgres-operator. DO NOT EDIT UNLESS YOU KNOW WHAT YOU'RE DOING.</span>
 <span class="c1"># If you want to override the config, annotate this ConfigMap with pgv2.percona.com/override-config=true</span>
 <span class="nt">kubernetes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
 <span class="nt">postgresql</span><span class="p">:</span>
@@ -7096,12 +7096,12 @@ Success: reinitialize for member cluster1-instance1-24b8-0
 <p>Though the Operator updates the ConfigMaps, it doesn’t automatically apply the new configuration for Patroni. To make Patroni aware of the changes, reload its configuration on every instance with the <code>patronictl reload &lt;cluster_name&gt; &lt;pod-name&gt;</code> command. </p>
 <h2 id="automate-replica-reinitialization-with-patroni">Automate replica reinitialization with Patroni<a data-markdown-ignore class="headerlink" href="#automate-replica-reinitialization-with-patroni" title="Permanent link">¶</a></h2>
 <p>You can instruct Patroni to reinitialize the replica when it detects that the replica’s timeline diverges from the primary one. Update the Custom Resource and set the <code>.spec.patroni.removeDataDirectoryOnDivergedTimelines</code> option:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">removeDataDirectoryOnDivergedTimelines</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>Apply the configuration for the changes to come into force:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>

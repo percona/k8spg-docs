@@ -10,19 +10,19 @@ Follow these steps:
 
 1. Export the namespace as the environment variable to simplify further configuration:
 
-   ```
+   ```bash
    export NAMESPACE=<postgres-operator>
    ```
 
 1. List the Secret objects:
 
-   ```
+   ```bash
    kubectl get secrets -n $NAMESPACE
    ```
 
    Expected output
 
-   ```
+   ```text
    cluster1-cluster-ca-cert        Opaque   2      37m
    cluster1-cluster-cert           Opaque   3      37m
    cluster1-instance1-5nlp-certs   Opaque   6      37m
@@ -42,7 +42,7 @@ Follow these steps:
    - Specify the Secret object with the TLS certificate from step 2
    - Specify the CA certificate file for the `volumeMounts.name` and `volumes.name` options. This file is used to mount the root CA certificate into the container so that client tools like `psql` can verify the server’s certificate. To view the file name, run `kubectl get secret <cluster-name>-cluster-ca-cert -o yaml -n $NAMESPACE` command.
 
-   ```
+   ```bash
    cat <<EOF | kubectl apply -n $NAMESPACE -f -
    apiVersion: apps/v1
    kind: Deployment
@@ -82,7 +82,7 @@ Follow these steps:
 
 1. Retrieve the `pgBouncer` URI to connect to PostgreSQL. It is stored in the Secret object with user credentials: `<cluster-name>-pguser-<db-name>`. The default value is `cluster1-pguser-cluster1`. Run the following command and replace the `cluster1-pguser-cluster1` Secret name with your value:
 
-   ```
+   ```bash
    kubectl get secret cluster1-pguser-cluster1 -o jsonpath='{.data.pgbouncer-uri}' -n $NAMESPACE | base64 --decode
    ```
 
@@ -94,25 +94,25 @@ Follow these steps:
 
 1. Now get shell access to the newly created container:
 
-   ```
+   ```bash
    kubectl exec -it deployment/pg-client -- bash -il
    ```
 
    Expected output
 
-   ```
+   ```text
    [postgres@pg-client-54b449898f-ztlrh /]$
    ```
 
 1. Launch the `psql` interactive terminal to check connectivity over the encrypted channel. Make sure to use your cluster name, the pgBouncer URL you retrieved at the previous step, and the CA certificate you provided when you created the `pg-client` deployment:
 
-   ```
+   ```bash
    PGSSLMODE=verify-ca PGSSLROOTCERT=/tmp/tls/root.crt psql 'postgresql://cluster1:<password>@cluster1-pgbouncer.default.svc:5432/cluster1'
    ```
 
    Now you should see the prompt of PostgreSQL interactive terminal:
 
-   ```
+   ```bash
    psql (18.7.1-2)
    Type "help" for help.
    cluster1=>

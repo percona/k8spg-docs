@@ -2,7 +2,7 @@
 
 # Configure LDAP authentication
 
-This document walks you through setting up LDAP authentication in your PostgreSQL cluster managed by the Operator. For more information about LDAP authentication, how it works and why you need it, see [LDAP authentication overview](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.html).
+This document walks you through setting up LDAP authentication in your PostgreSQL cluster managed by the Operator. For more information about LDAP authentication, how it works and why you need it, see [LDAP authentication overview](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.md).
 
 ## Assumptions
 
@@ -12,9 +12,9 @@ The installation and initial setup of the LDAP server are outside the scope of t
 
 1. This guide assumes you are familiar with your LDAP server’s schema.
 1. The examples in this document use [OpenLDAP :octicons-external-link-16:](https://www.openldap.org/) as the LDAP server. If you are using Active Directory, please refer to their [official documentation](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ldap/distinguished-names) for user and group configuration.
-1. This example setup uses [Simple bind](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.html#bind-modes) mode and the bind user DN `cn=admin,dc=ldap,dc=local`. Make sure to add your own bind user and use it in the commands shown later in this document.
+1. This example setup uses [Simple bind](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.md#bind-modes) mode and the bind user DN `cn=admin,dc=ldap,dc=local`. Make sure to add your own bind user and use it in the commands shown later in this document.
 
-To use search+bind mode, specify the required options in your configuration. See the [PostgreSQL documentation](https://www.postgresql.org/docs/current/auth-ldap.html) for usage examples, and refer to the [Custom Resource reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#authenticationrulesoptions) for a description of available options.
+To use search+bind mode, specify the required options in your configuration. See the [PostgreSQL documentation](https://www.postgresql.org/docs/current/auth-ldap.html) for usage examples, and refer to the [Custom Resource reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#authenticationrulesoptions) for a description of available options.
 
 ## Prerequisites
 
@@ -30,7 +30,7 @@ For LDAPS, the LDAP server certificate must match the hostname that you will spe
 
 Clone the repository, because you will need to modify the default configuration in the cluster Custom Resource:
 
-```
+```bash
 git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
 ```
 
@@ -46,7 +46,7 @@ Add the following LDIF portions to your OpenLDAP server. This creates:
 
 Use the `ldapadd` command to add this structure. Use your LDAP server hostname and your bind user DN and password in the following command:
 
-```
+```bash
 ldapadd -x -H ldap://<ldap-server-hostname>:389 -D "cn=admin,dc=ldap,dc=local" -w adminpassword <<EOF
 dn: ou=perconadba,dc=ldap,dc=local
 objectClass: organizationalUnit
@@ -68,7 +68,7 @@ EOF
 
 Verify that the user was added successfully:
 
-```
+```bash
 ldapsearch -x \
   -H ldap://<ldap-server-hostname>:389 \
   -D "cn=admin,dc=ldap,dc=local" \
@@ -79,7 +79,7 @@ ldapsearch -x \
 
 Expected output
 
-```
+```text
 # LDAPv3
 # base <ou=perconadba,dc=ldap,dc=local> with scope subtree
 # filter: (uid=percona)
@@ -110,11 +110,11 @@ Use plain LDAP only in trusted networks. In this connection mode, PostgreSQL con
 
 1. Export the namespace where your cluster will be running as an environment variable:
 
-   ```
+   ```bash
    export NAMESPACE=<namespace>
    ```
 
-1. Install the Operator deployment, following the steps from the [Quick install guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.html)
+1. Install the Operator deployment, following the steps from the [Quick install guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.md)
 
 1. Edit the Custom Resource manifest and specify the following configuration:
 
@@ -130,7 +130,7 @@ Use plain LDAP only in trusted networks. In this connection mode, PostgreSQL con
 
    The example configuration looks like this:
 
-   ```
+   ```yaml
    spec:
      users:
        - name: percona
@@ -153,7 +153,7 @@ Use plain LDAP only in trusted networks. In this connection mode, PostgreSQL con
 
 1. Apply the configuration to create the cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -165,18 +165,18 @@ For LDAPS connection, you must provide the LDAP server’s certificate to Postgr
 
 1. Export the namespace where your cluster will be running as an environment variable:
 
-   ```
+   ```bash
    export NAMESPACE=<namespace>
    ```
 
 1. Create a Secret with the LDAP server’s CA certificate. Specify the path to the CA certificate:
 
-   ```
+   ```bash
    kubectl -n $NAMESPACE create secret generic ldap-ca \
    --from-file=ca.crt=/path/to/ca.crt
    ```
 
-1. Install the Operator deployment, following the steps from the [Quick install guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.html)
+1. Install the Operator deployment, following the steps from the [Quick install guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.md)
 
 1. Edit the Custom Resource manifest and specify the following configuration:
 
@@ -193,7 +193,7 @@ For LDAPS connection, you must provide the LDAP server’s certificate to Postgr
 
    This is the example configuration:
 
-   ```
+   ```yaml
    spec:
      users:
        - name: percona
@@ -224,7 +224,7 @@ For LDAPS connection, you must provide the LDAP server’s certificate to Postgr
 
 1. Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
@@ -239,7 +239,7 @@ Here are the steps:
 
 1. List the services:
 
-   ```
+   ```bash
    kubectl get svc -n $NAMESPACE
    ```
 
@@ -247,19 +247,19 @@ Here are the steps:
 
 1. Create a Pod where you start a container with Percona Distribution for PostgreSQL and establish a shell session inside:
 
-   ```
+   ```bash
    kubectl run -i --rm --tty pg-client --image=perconalab/percona-distribution-postgresql:18 --restart=Never  -- bash
    ```
 
 1. Inside the Pod, connect to PostgreSQL:
 
-   ```
+   ```bash
    psql "postgres://percona@<cluster-name>-pgbouncer.<namespace>.svc:5432/percona"
    ```
 
    Expected output
 
-   ```
+   ```text
    Password for user percona:
    ```
 
@@ -267,7 +267,7 @@ Here are the steps:
 
    Expected output
 
-   ```
+   ```text
    psql (18.3 - Percona Server for PostgreSQL 18.3.1)
    SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off, ALPN: postgresql)
    Type "help" for help.

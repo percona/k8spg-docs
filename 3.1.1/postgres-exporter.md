@@ -4,9 +4,9 @@
 
 You can expose PostgreSQL metrics in Prometheus format by running [postgres_exporter](https://github.com/prometheus-community/postgres_exporter) as a sidecar container in each PostgreSQL instance Pod. Prometheus or another Prometheus-compatible scraper then collects those metrics from the `/metrics` endpoint on port `9187`.
 
-This setup is an alternative to [Percona Monitoring and Management (PMM)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.html). Use it when you already scrape targets with Prometheus and want PostgreSQL metrics in the same pipeline.
+This setup is an alternative to [Percona Monitoring and Management (PMM)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.md). Use it when you already scrape targets with Prometheus and want PostgreSQL metrics in the same pipeline.
 
-The Operator does not deploy `postgres_exporter` for you. You add it as a [custom sidecar](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html), then create a Service so Prometheus can discover the endpoints. You configure the scrape job in your Prometheus stack, not in the Operator Custom Resource.
+The Operator does not deploy `postgres_exporter` for you. You add it as a [custom sidecar](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md), then create a Service so Prometheus can discover the endpoints. You configure the scrape job in your Prometheus stack, not in the Operator Custom Resource.
 
 ## How the setup works
 
@@ -25,14 +25,14 @@ Before you start, check that you have the following:
 
 Clone the Operator repository if you do not have the manifests locally:
 
-```
+```bash
 git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
 cd percona-postgresql-operator
 ```
 
 Export the namespace where your PostgreSQL cluster is running as an environment variable. Replace `<namespace>` with your value:
 
-```
+```bash
 export NAMESPACE=<namespace>
 ```
 
@@ -44,7 +44,7 @@ Create a dedicated PostgreSQL user for the exporter. Do not use the `postgres` s
 
 1. Add the user to the `spec.users` subsection in the `deploy/cr.yaml` configuration file. If you already have users in this list, keep those entries and add `pgexporter` next to them:
 
-   ```
+   ```yaml
    spec:
      users:
        - name: pgexporter
@@ -54,11 +54,11 @@ Create a dedicated PostgreSQL user for the exporter. Do not use the `postgres` s
 
 1. Apply the Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
-   The Operator creates the Secret `cluster1-pguser-pgexporter` with the `user` and `password` keys. For more information about custom users, see [Users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html).
+   The Operator creates the Secret `cluster1-pguser-pgexporter` with the `user` and `password` keys. For more information about custom users, see [Users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md).
 
 ## Grant monitoring privileges
 
@@ -68,7 +68,7 @@ Connect to the primary instance as the `postgres` user and grant the privileges 
 
 1. Find the primary Pod:
 
-   ```
+   ```bash
    PRIMARY=$(kubectl get pod -n $NAMESPACE \
      --selector postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -76,7 +76,7 @@ Connect to the primary instance as the `postgres` user and grant the privileges 
 
 1. Grant `CONNECT` on the `postgres` database and the `pg_monitor` role:
 
-   ```
+   ```bash
    kubectl exec -n $NAMESPACE $PRIMARY -c database -- \
      psql -c "GRANT CONNECT ON DATABASE postgres TO pgexporter;"
 
@@ -86,7 +86,7 @@ Connect to the primary instance as the `postgres` user and grant the privileges 
 
 Note
 
-For a new cluster, you can put these `GRANT` statements in [initialization SQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/initsql.html) instead of running them by hand.
+For a new cluster, you can put these `GRANT` statements in [initialization SQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/initsql.md) instead of running them by hand.
 
 ## Add the postgres_exporter sidecar
 
@@ -96,7 +96,7 @@ This example setup uses `prometheus_exporter` version 0.20.1. Replace it with yo
 
 1. Edit the `instances` subsection in `deploy/cr.yaml`. Specify the sidecar image, the metrics port, and the connection settings. Read the user name and password from the Secret that the Operator created for `pgexporter`:
 
-   ```
+   ```yaml
    spec:
      instances:
      - name: instance1
@@ -139,13 +139,13 @@ This example setup uses `prometheus_exporter` version 0.20.1. Replace it with yo
 
    `sslmode=require` matches the Operator default, which encrypts PostgreSQL connections with TLS.
 
-   Do not reuse the names of [predefined containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html#using-sidecar-containers) for the sidecar. If you also run PMM, do not name this sidecar `pmm-client`.
+   Do not reuse the names of [predefined containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md#using-sidecar-containers) for the sidecar. If you also run PMM, do not name this sidecar `pmm-client`.
 
-   Find additional sidecar options in the [Custom Resource options reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancessidecars-subsection) and the [Kubernetes Workload API reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.30/#container-v1-core) .
+   Find additional sidecar options in the [Custom Resource options reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancessidecars-subsection) and the [Kubernetes Workload API reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.30/#container-v1-core) .
 
 1. Apply the Custom Resource and wait until the instance Pods roll out:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    kubectl get pods -n $NAMESPACE \
      -l postgres-operator.crunchydata.com/cluster=cluster1
@@ -161,19 +161,19 @@ Confirm that the sidecar is up and that it can reach PostgreSQL.
 
 1. Find a Pod name and port-forward the metrics port to your machine:
 
-   ```
+   ```bash
    kubectl port-forward -n $NAMESPACE $PRIMARY 9187:9187
    ```
 
 1. In another terminal, request the metrics endpoint:
 
-   ```
+   ```bash
    curl -s http://127.0.0.1:9187/metrics | grep '^pg_up'
    ```
 
    Expected output
 
-   ```
+   ```text
    # HELP pg_up Whether the last scrape of metrics from PostgreSQL was able to connect to the server (1 for yes, 0 for no).
    # TYPE pg_up gauge
    pg_up 1
@@ -183,13 +183,13 @@ Confirm that the sidecar is up and that it can reach PostgreSQL.
 
 1. Check that database metrics are present:
 
-   ```
+   ```bash
    curl -s http://127.0.0.1:9187/metrics | grep '^pg_stat_database_numbackends'
    ```
 
    Expected output
 
-   ```
+   ```text
    pg_stat_database_numbackends{datid="1",datname="template1"} 0
    pg_stat_database_numbackends{datid="16410",datname="cluster1"} 0
    pg_stat_database_numbackends{datid="16447",datname="mydata"} 0
@@ -201,7 +201,7 @@ Confirm that the sidecar is up and that it can reach PostgreSQL.
 
 If `pg_up` is `0`, check the sidecar logs:
 
-```
+```bash
 kubectl logs -n $NAMESPACE $PRIMARY -c postgres-exporter
 ```
 
@@ -217,7 +217,7 @@ A `ClusterIP` Service has one virtual IP and load-balances to a single Pod. That
 
    postgres-exporter-service.yaml
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Service
    metadata:
@@ -238,7 +238,7 @@ A `ClusterIP` Service has one virtual IP and load-balances to a single Pod. That
 
 1. Apply it in the same namespace as the cluster:
 
-   ```
+   ```bash
    kubectl apply -f postgres-exporter-service.yaml -n $NAMESPACE
    ```
 

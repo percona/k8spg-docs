@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 2.9.0 (2026-04-01)
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 ## What’s new at a glance
 
@@ -39,7 +39,7 @@ Starting with this release PostgreSQL 18 becomes the default and recommended ver
 
 With this release the major upgrade flow is generally available. This means it has undergone thorough testing and you can use it in production environments.
 
-See our [upgrade guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html) for the detailed step-by-step instructions.
+See our [upgrade guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md) for the detailed step-by-step instructions.
 
 ### Boost backup and restore performance with PVC snapshot support
 
@@ -54,11 +54,11 @@ Using PVC snapshots, you benefit from:
 
 The Operator currently supports cold (offline) backups, where one replica is briefly taken offline to create the snapshot. We plan to introduce hot backups in future releases, allowing you to run snapshot backups without downtime.
 
-You can find details about the workflow, requirements, and limitations in [the PVC snapshot support documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html).
+You can find details about the workflow, requirements, and limitations in [the PVC snapshot support documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md).
 
 PVC snapshot support is released as a tech preview. We don’t recommend using it in production yet, but we encourage you to try it out and share your feedback. To enable the feature, turn on the `BackupSnapshots` feature gate in your Operator Deployment.
 
-Refer to our tutorials for [setting up](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.html) and [using](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html) PVC snapshots.
+Refer to our tutorials for [setting up](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-setup.md) and [using](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md) PVC snapshots.
 
 ### Improve replication for standby clusters with WAL lag detection
 
@@ -66,13 +66,13 @@ If your primary cluster has a large volume of WAL files, the standby cluster may
 
 To improve the replication, you can now enable replication lag detection for your standby cluster. You set the maximum amount of WAL data the standby is allowed to lag behind. When the amount of WAL files exceeds this threshold, the primary Pod in the standby cluster is marked as `Unready`, the cluster enters the `Initializing` state and the `StandbyLagging` condition is recorded in the cluster status.
 
-This enhancement gives you a clear view of your replication health, speeds up troubleshooting, and helps prevent application downtime during disaster recovery scenarios. To learn more about it, read our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html#detect-replication-lag-for-standby-cluster).
+This enhancement gives you a clear view of your replication health, speeds up troubleshooting, and helps prevent application downtime during disaster recovery scenarios. To learn more about it, read our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md#detect-replication-lag-for-standby-cluster).
 
 ### Centralize user identity management with LDAP authentication support
 
 LDAP authentication is now available in Percona Operator for PostgreSQL, giving you a straightforward way to centralize database access around your existing corporate identity systems. Instead of verifying user passwords locally, PostgreSQL delegates it to an LDAP server.
 
-You have the flexibility to make a *simple LDAP bind* where the user Distinguished Name is constructed from the prefix and suffix you provide, or make a *bind and search* for a user using a specific attribute. See our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.html) to learn more.
+You have the flexibility to make a *simple LDAP bind* where the user Distinguished Name is constructed from the prefix and suffix you provide, or make a *bind and search* for a user using a specific attribute. See our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/LDAP.md) to learn more.
 
 This improvement lets users log in to the database with their existing organizational credentials and not have to remember multiple logins. You benefit from a deployment that is easier to secure, audit and operate at scale.
 
@@ -86,7 +86,7 @@ With this improvement, you benefit from the following:
 - **Configurable validity** – you can set certificate and CA validity durations via Custom Resource options
 - **Centralized management** – use cert-manager’s tooling and policies for all TLS certificates in the cluster
 
-Follow our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html) on how to install and use the cert-manager in your deployment.
+Follow our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md) on how to install and use the cert-manager in your deployment.
 
 ### Troubleshoot Operator with pprof profiling
 
@@ -104,7 +104,7 @@ You can either claim storage via Persistent Volume Claim or mount volume Secrets
 
 This improvement lets the main application container and sidecars share data without the need for complex API calls for information exchange. You can also update the configuration dynamically, without restarts, which provides additional flexibility in operating sidecars.
 
-For more details and examples, see the [sidecar documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html).
+For more details and examples, see the [sidecar documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md).
 
 ### Configurable leader election for Percona Operator for PostgreSQL
 
@@ -114,7 +114,7 @@ You can now tune leader election settings for the Operator Deployment via enviro
 - Use the `PGO_CONTROLLER_LEADER_ELECTION_ENABLED` environment variable to turn on or off leader election for single-replica deployments
 - Use the `PGO_CONTROLLER_LEASE_NAME` environment variable to use a custom Lease resource for a leader lock.
 
-Learn more about available environment variables in our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.html).
+Learn more about available environment variables in our [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/env-var-operator.md).
 
 ### Ability to configure wal_level
 
@@ -122,7 +122,7 @@ The `wal_level` setting defines how much information to write to Write Ahead Log
 
 You can now choose the right level for your use case. Set `wal_level` in the Custom Resource when you create a cluster or update it later.
 
-```
+```yaml
 spec:
   patroni:
     dynamicConfiguration:
@@ -141,7 +141,7 @@ The Operator now uses the official Percona Docker images for PostGIS, with the i
 
 Note that there is no official Docker image for PostGIS for PostgreSQL 13 as this major version [entered end-of-life](#postgresql-13-is-end-of-life).
 
-Pay attention to the image path when you [upgrade the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html).
+Pay attention to the image path when you [upgrade the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md).
 
 ## Deprecation, Change, Rename and Removal
 

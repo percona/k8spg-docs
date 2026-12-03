@@ -8,7 +8,7 @@
 
 - **Installation**
 
-  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines)
+  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines)
 
 ## Release Highlights
 
@@ -16,20 +16,20 @@
 
 Starting from this release, the Operator is able to detect if the storage usage on the PVC reaches a certain threshold, and trigger the PVC resize. Such autoscaling needs the upstream [auto-growable disk](https://access.crunchydata.com/documentation/postgres-operator/latest/guides/autogrowable-disk) feature turned on when deploying the Operator. This is done via the `PGO_FEATURE_GATES` environment variable set in the `deploy/operator.yaml` manifest (or in the appropriate part of `deploy/bundle.yaml`):
 
-```
+```yaml
 - name: PGO_FEATURE_GATES
   value: "AutoGrowVolumes=true"
 ```
 
 When the support for auto-growable disks is turned on, the `spec.instances[].dataVolumeClaimSpec.resources.limits.storage` Custom Resource option sets the maximum value available for the Operator to scale up.
 
-See [official documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#scale-storage) for more details and limitations of the feature.
+See [official documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#scale-storage) for more details and limitations of the feature.
 
 ### Major versions upgrade improvements
 
 Major version upgrade, introduced in the Operator version 2.4.0 as a tech preview, had undergone some improvements. Now it is possible to upgrade from one PostgreSQL major version to another with custom images for the database cluster components (PostgreSQL, pgBouncer, and pgBackRest). The upgrade is still triggered by applying the YAML manifest with the information about the existing and desired major versions, which now includes image names. The resulting manifest may look as follows:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGUpgrade
 metadata:
@@ -46,21 +46,21 @@ spec:
 
 ### Azure Kubernetes Service and Azure Blob Storage support
 
-[Azure Kubernetes Service (AKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.html) is now an officially supported platform, so developers and vendors of the solutions based on the Azure platform can take advantage of the official support from Percona or just use officially certified Percona Operator for PostgreSQL images; also, [Azure Blob Storage can now be used for backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.html).
+[Azure Kubernetes Service (AKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.md) is now an officially supported platform, so developers and vendors of the solutions based on the Azure platform can take advantage of the official support from Percona or just use officially certified Percona Operator for PostgreSQL images; also, [Azure Blob Storage can now be used for backups](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.md).
 
 ## New features
 
-- [K8SPG-227](https://jira.percona.com/browse/K8SPG-227) and [K8SPG-157](https://jira.percona.com/browse/K8SPG-157): Add support for the [Azure Kubernetes Service (AKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.html) platform and allow [using Azure Blob Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.html) for backups
-- [K8SPG-244](https://jira.percona.com/browse/K8SPG-244): [Automated storage scaling](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#scale-storage) is now supported
+- [K8SPG-227](https://jira.percona.com/browse/K8SPG-227) and [K8SPG-157](https://jira.percona.com/browse/K8SPG-157): Add support for the [Azure Kubernetes Service (AKS)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.md) platform and allow [using Azure Blob Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.md) for backups
+- [K8SPG-244](https://jira.percona.com/browse/K8SPG-244): [Automated storage scaling](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#scale-storage) is now supported
 
 ## Improvements
 
 - [K8SPG-630](https://jira.percona.com/browse/K8SPG-630): A new `backups.trackLatestRestorableTime` Custom Resource option allows to disable latest restorable time tracking for users who need reducing S3 API calls usage
-- [K8SPG-605](https://jira.percona.com/browse/K8SPG-605) and [K8SPG-593](https://jira.percona.com/browse/K8SPG-593): Documentation now includes information about [upgrading the Operator via Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.html#upgrade-via-helm) and [using databaseInitSQL commands](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/initsql.html)
-- [K8SPG-598](https://jira.percona.com/browse/K8SPG-598): Database major version upgrade now [supports custom images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html)
-- [K8SPG-560](https://jira.percona.com/browse/K8SPG-560): A `pg-restore` Custom Resource is now automatically created at [bootstrapping a new cluster from an existing backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.html#make-a-full-data-clone)
+- [K8SPG-605](https://jira.percona.com/browse/K8SPG-605) and [K8SPG-593](https://jira.percona.com/browse/K8SPG-593): Documentation now includes information about [upgrading the Operator via Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.md#upgrade-via-helm) and [using databaseInitSQL commands](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/initsql.md)
+- [K8SPG-598](https://jira.percona.com/browse/K8SPG-598): Database major version upgrade now [supports custom images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md)
+- [K8SPG-560](https://jira.percona.com/browse/K8SPG-560): A `pg-restore` Custom Resource is now automatically created at [bootstrapping a new cluster from an existing backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md#make-a-full-data-clone)
 - [K8SPG-555](https://jira.percona.com/browse/K8SPG-555): The Operator now creates separate Secret with CA certificate for each cluster
-- [K8SPG-553](https://jira.percona.com/browse/K8SPG-553): Users can provide the Operator with their own [root CA certificate](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html#generate-custom-certificates-for-the-operator-yourself)
+- [K8SPG-553](https://jira.percona.com/browse/K8SPG-553): Users can provide the Operator with their own [root CA certificate](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md#generate-custom-certificates-for-the-operator-yourself)
 - [K8SPG-454](https://jira.percona.com/browse/K8SPG-454): Cluster status obtained with `kubectl get pg` command is now “ready” not only when all Pods are ready, but also takes into account if all StatefulSets are up to date
 - [K8SPG-577](https://jira.percona.com/browse/K8SPG-577): A new `pmm.querySource` Custom Resource option allows to set PMM query source
 
@@ -73,7 +73,7 @@ spec:
 
 ## Deprecation, Change, Rename and Removal
 
-With the Operator versions prior to 2.5.0, [autogenerated TLS certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html) for all database clusters were based on the same generated root CA. Starting from 2.5.0, the Operator creates root CA on a per-cluster basis.
+With the Operator versions prior to 2.5.0, [autogenerated TLS certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md) for all database clusters were based on the same generated root CA. Starting from 2.5.0, the Operator creates root CA on a per-cluster basis.
 
 ## Supported platforms
 

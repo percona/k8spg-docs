@@ -9,30 +9,30 @@ Percona Operator for PostgreSQL uses [Custom Resources](https://kubernetes.io/do
 
 The first thing you can check for the Custom Resource is to query it with `kubectl get` command:
 
-```
+```bash
 kubectl get pg
 ```
 
 Expected output
 
-```
+```text
 NAME       ENDPOINT                         STATUS   POSTGRES   PGBOUNCER   AGE
 cluster1   cluster1-pgbouncer.default.svc   ready    3          3           30m
 ```
 
-The Custom Resource should have the `ready` status. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.html) for other possible values.
+The Custom Resource should have the `ready` status. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.md) for other possible values.
 
 Note
 
 You can check which Percona’s Custom Resources are present and get some information about them as follows:
 
-```
+```bash
 kubectl api-resources | grep -i percona
 ```
 
 Expected output
 
-```
+```text
 perconapgbackups          pg-backup    pgv2.percona.com/v2            true         PerconaPGBackup
 perconapgclusters         pg           pgv2.percona.com/v2            true         PerconaPGCluster
 perconapgrestores         pg-restore   pgv2.percona.com/v2            true         PerconaPGRestore
@@ -42,13 +42,13 @@ perconapgrestores         pg-restore   pgv2.percona.com/v2            true      
 
 If Custom Resource is not getting `Ready` status, it makes sense to check individual Pods. You can do it as follows:
 
-```
+```bash
 kubectl get pods
 ```
 
 Expected output
 
-```
+```text
 NAME                                           READY   STATUS      RESTARTS   AGE
 cluster1-backup-4vwt-p5d9j                     0/1     Completed   0          97m
 cluster1-instance1-b5mr-0                      4/4     Running     0          99m
@@ -70,13 +70,13 @@ The above command provides the following insights:
 
 You can find more details about a specific Pod using the `kubectl describe pods <pod-name>` command.
 
-```
+```bash
 kubectl describe pods cluster1-instance1-b5mr-0
 ```
 
 Expected output
 
-```
+```text
 ...
 Name:         cluster1-instance1-b5mr-0
 Namespace:    default

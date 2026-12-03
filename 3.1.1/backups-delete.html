@@ -129,7 +129,7 @@ Older backups are automatically deleted.">
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-delete.md"></head>
   
   
     
@@ -139,7 +139,7 @@ Older backups are automatically deleted.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-delete.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-delete.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6865,10 +6865,10 @@ Older backups are automatically deleted. </p>
 <p>Manual deleting of a previously saved backup requires not more than the backup
 name. This name can be taken from the list of available backups returned
 by the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg-backup
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg-backup
 </code></pre></div>
 <p>When the name is known, backup can be deleted as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pg-backup/&lt;backup-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pg-backup/&lt;backup-name&gt;
 </code></pre></div>
 <h2 id="delete-backups-on-cluster-deletion">Delete backups on cluster deletion<a data-markdown-ignore class="headerlink" href="#delete-backups-on-cluster-deletion" title="Permanent link">¶</a></h2>
 <p>You can enable <a href="operator.html#finalizers-delete-backups"><code>percona.com/delete-backups</code> finalizer</a> in the Custom Resource (turned off by default) to ensure that all backups are removed when the cluster is deleted.

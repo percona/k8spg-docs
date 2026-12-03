@@ -6,7 +6,7 @@ When [cert-manager](https://cert-manager.io/) is installed in the cluster and yo
 
 If you prefer **not** to use cert-manager for this cluster, you can instead supply Kubernetes Secrets with your own TLS material and point the Custom Resource at them under `spec.secrets`. This guide describes how to move an **existing** cluster from cert-manager-managed certificates to **custom** certificates **without rotating the cluster CA**, so clients and replicas that already trust the current CA keep working.
 
-For background on cert-manager integration, see [Configure TLS security with the Operator using cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html). For certificate layout, Secret keys, and Common Name (CN) rules, see [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html).
+For background on cert-manager integration, see [Configure TLS security with the Operator using cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md). For certificate layout, Secret keys, and Common Name (CN) rules, see [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md).
 
 Do not rotate the cluster CA in this migration
 
@@ -22,14 +22,14 @@ Re-sign **only** the PostgreSQL server and replication certificates with the **s
 
 1. Set the cluster name and namespace (replace placeholders):
 
-   ```
+   ```bash
    export CLUSTER=<cluster-name>
    export NAMESPACE=<namespace>
    ```
 
 1. Record the CA certificate fingerprint so you can confirm it is unchanged after migration. Use `root.crt` for the Operator 2.9.0 split state, or `tls.crt` if cert-manager already manages the CA:
 
-   ```
+   ```bash
    kubectl get secret "${CLUSTER}-cluster-ca-cert" -n "${NAMESPACE}" \
      -o jsonpath='{.data.tls\.crt}' | base64 -d \
      | openssl x509 -fingerprint -sha256 -noout
@@ -39,7 +39,7 @@ Re-sign **only** the PostgreSQL server and replication certificates with the **s
 
    **cert-manager or post-recovery Secret ( tls.crt / tls.key )**
 
-   ```
+   ```bash
    kubectl get secret "${CLUSTER}-cluster-ca-cert" -n "${NAMESPACE}" \
      -o jsonpath='{.data.tls\.crt}' | base64 -d > cluster-ca.crt
    kubectl get secret "${CLUSTER}-cluster-ca-cert" -n "${NAMESPACE}" \
@@ -50,7 +50,7 @@ Re-sign **only** the PostgreSQL server and replication certificates with the **s
 
    If the root CA Secret still uses internal-PKI key names after the 2.9.0 upgrade, extract the CA with:
 
-   ```
+   ```bash
    kubectl get secret "${CLUSTER}-cluster-ca-cert" -n "${NAMESPACE}" \
      -o jsonpath='{.data.root\.crt}' | base64 -d > cluster-ca.crt
    kubectl get secret "${CLUSTER}-cluster-ca-cert" -n "${NAMESPACE}" \
@@ -65,14 +65,14 @@ Issue **new** TLS certificates for:
 
 - **External (client) traffic** — signed with the existing CA, with a CN (and Subject Alternative Names, if you use them) that match your primary Service. The usual form is `<cluster-name>-primary.<namespace>.svc.cluster.local`. Inspect the current certificate for reference:
 
-  ```
+  ```bash
   kubectl get secret "${CLUSTER}-cluster-cert" -n "${NAMESPACE}" \
     -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -text -noout
   ```
 
 - **Replication** — signed with the **same** CA, with CN matching the replication user (by default **`_crunchyrepl`**).
 
-Each resulting certificate must be paired with its private key. Follow the steps in [Generate certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html#generate-certificates) for concrete `openssl` or CFSSL examples.
+Each resulting certificate must be paired with its private key. Follow the steps in [Generate certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md#generate-certificates) for concrete `openssl` or CFSSL examples.
 
 ## 3. Create Kubernetes Secrets
 
@@ -80,7 +80,7 @@ Create generic Secrets that include `tls.crt`, `tls.key`, and `ca.crt` for each 
 
 Example (adjust paths and names):
 
-```
+```bash
 kubectl create secret generic "${CLUSTER}-custom-tls" -n "${NAMESPACE}" \
   --from-file=ca.crt=cluster-ca.crt \
   --from-file=tls.crt=server.crt \
@@ -92,15 +92,15 @@ kubectl create secret generic "${CLUSTER}-custom-replication-tls" -n "${NAMESPAC
   --from-file=tls.key=replication.key
 ```
 
-Optionally, if you use a dedicated root CA Secret in the Custom Resource, create it as described in [Provide a pre-existing custom root CA certificate to the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html#provide-a-pre-existing-custom-root-ca-certificate-to-the-operator). For many migrations it is enough that each leaf Secret includes the same `ca.crt`.
+Optionally, if you use a dedicated root CA Secret in the Custom Resource, create it as described in [Provide a pre-existing custom root CA certificate to the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md#provide-a-pre-existing-custom-root-ca-certificate-to-the-operator). For many migrations it is enough that each leaf Secret includes the same `ca.crt`.
 
 ## 4. Update the PostgreSQL Custom Resource
 
 At this stage, you need to update the cluster configuration to reference the new certificates. To do so, you must pause the cluster to prevent the Operator from automatically reconciling (making changes or reverting your edits) while you update the certificate references. Note that pausing the cluster will make it temporarily unavailable to users and applications, resulting in some planned downtime.
 
-1. [Pause the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause.html) so the Operator does not reconcile conflicting TLS state while you change references:
+1. [Pause the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause.md) so the Operator does not reconcile conflicting TLS state while you change references:
 
-   ```
+   ```bash
    kubectl patch -n "${NAMESPACE}" "pg/${CLUSTER}" --type merge --patch '{
      "spec": { "pause": true }
    }'
@@ -108,7 +108,7 @@ At this stage, you need to update the cluster configuration to reference the new
 
 1. Point `spec.secrets` at your new Secrets (names must match what you created):
 
-   ```
+   ```bash
    kubectl patch -n "${NAMESPACE}" "pg/${CLUSTER}" --type merge --patch "{
      \"spec\": {
        \"secrets\": {
@@ -119,11 +119,11 @@ At this stage, you need to update the cluster configuration to reference the new
    }"
    ```
 
-   If you also set `customRootCATLSSecret`, use the manifest shape from [tls-manual.md](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html#provide-a-pre-existing-custom-root-ca-certificate-to-the-operator).
+   If you also set `customRootCATLSSecret`, use the manifest shape from [tls-manual.md](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md#provide-a-pre-existing-custom-root-ca-certificate-to-the-operator).
 
 1. Resume reconciliation:
 
-   ```
+   ```bash
    kubectl patch -n "${NAMESPACE}" "pg/${CLUSTER}" --type merge --patch '{
      "spec": { "pause": false }
    }'
@@ -138,13 +138,13 @@ The Operator reconciles the cluster and may restart or reload database Pods so t
 - **Replication certificate** — Confirm `${CLUSTER}-custom-replication-tls` is present, signed by the same CA, and uses the correct replication CN (`_crunchyrepl` by default).
 - **Cluster status** — `kubectl get pg "${CLUSTER}" -n "${NAMESPACE}"` should return to **Ready** (and Pods healthy) after reconciliation.
 
-For connection checks, see [Check TLS communication to a cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-verify-communication.html).
+For connection checks, see [Check TLS communication to a cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-verify-communication.md).
 
 ## Optional: remove cert-manager objects for this cluster
 
 After the cluster runs on custom Secrets, you can delete cert-manager **namespaced** resources the Operator had created for it (for example `Certificate`, `CertificateRequest`, and `Issuer` in `${NAMESPACE}`). List them first:
 
-```
+```bash
 kubectl get certificates,certificaterequests,issuers -n "${NAMESPACE}"
 ```
 
@@ -160,6 +160,6 @@ If you delete cert-manager CustomResourceDefinitions from the cluster while the 
 
 ## Ongoing lifecycle with custom certificates
 
-With custom Secrets, **you** control rotation and expiry. The Operator does not renew those certificates for you. Plan updates using [Update TLS/SSL certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.html).
+With custom Secrets, **you** control rotation and expiry. The Operator does not renew those certificates for you. Plan updates using [Update TLS/SSL certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md).
 
 Options under `spec.tls` that tune cert-manager validity apply only when cert-manager manages the cluster; they do not apply once you fully rely on custom Secrets for TLS material.

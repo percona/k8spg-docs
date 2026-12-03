@@ -132,7 +132,7 @@ database objects.">
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.md"></head>
   
   
     
@@ -142,7 +142,7 @@ database objects.">
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6982,7 +6982,7 @@ for tablespaces.</p>
 <li>
 <p>Edit the <code>deploy/cr.yaml</code> configuration file. Specify the volume name, access mode and resource requests. Refer to <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">official Kubernetes documentation on Persistent Volumes</a> for details.</p>
 <p>This example configuration shows how to create tablespace storage 1Gi in size:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
 <span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">tablespaceVolumes</span><span class="p p-Indicator">:</span>
@@ -6997,7 +6997,7 @@ for tablespaces.</p>
 </li>
 <li>
 <p>Apply the configuration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7013,7 +7013,7 @@ for tablespaces.</p>
 </ul>
 <p>Refer to <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">official Kubernetes documentation on Persistent Volumes</a> for details. </p>
 <p>This example configuration shows how to create tablespace storage 1Gb in size:</p>
-<div class="highlight"><span class="filename">my-values.yaml</span><pre><span></span><code><span class="nt">instances</span><span class="p">:</span>
+<div class="language-yaml highlight"><span class="filename">my-values.yaml</span><pre><span></span><code><span class="nt">instances</span><span class="p">:</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
 <span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
 <span class="w">  </span><span class="nt">dataVolumeClaimSpec</span><span class="p">:</span>
@@ -7034,16 +7034,16 @@ for tablespaces.</p>
 </li>
 <li>
 <p>Update your release object for the database cluster:</p>
-<div class="highlight"><pre><span></span><code>helm<span class="w"> </span>upgrade<span class="w"> </span>-f<span class="w"> </span>my-values.yaml<span class="w"> </span>&lt;release-name&gt;<span class="w"> </span>percona/pg-db<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>helm<span class="w"> </span>upgrade<span class="w"> </span>-f<span class="w"> </span>my-values.yaml<span class="w"> </span>&lt;release-name&gt;<span class="w"> </span>percona/pg-db<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Check if your settings took effect:</p>
-<div class="highlight"><pre><span></span><code>helm<span class="w"> </span>get<span class="w"> </span>values<span class="w"> </span>&lt;release-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>helm<span class="w"> </span>get<span class="w"> </span>values<span class="w"> </span>&lt;release-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code><span class="nt">USER-SUPPLIED VALUES</span><span class="p">:</span>
+<div class="language-yaml no-copy highlight"><pre><span></span><code><span class="nt">USER-SUPPLIED VALUES</span><span class="p">:</span>
 <span class="nt">instances</span><span class="p">:</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">dataVolumeClaimSpec</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">accessModes</span><span class="p">:</span>
@@ -7076,14 +7076,14 @@ and get Persistent Volumes actually mounted.</p>
 <code>CREATE TABLESPACE &lt;tablespace name&gt; LOCATION &lt;mount point&gt;</code> command, and then
 create objects in it (of course, your user should have appropriate <code>CREATE</code>
 privileges to make it possible):</p>
-<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="n">TABLESPACE</span><span class="w"> </span><span class="n">user121</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="n">TABLESPACE</span><span class="w"> </span><span class="n">user121</span>
 <span class="k">LOCATION</span><span class="w"> </span><span class="s1">'/tablespaces/user/data'</span><span class="p">;</span>
 </code></pre></div>
 <p>Now when the tablespace is created you can append <code>TABLESPACE &lt;tablespace_name&gt;</code>
 to your <code>CREATE</code> SQL statements to implicitly create tables, indexes, or even
 entire databases in specific tablespace.</p>
 <p>Let’s create an example table in the already mentioned <code>user121</code> tablespace:</p>
-<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span>
 <span class="w">    </span><span class="n">product_sku</span><span class="w"> </span><span class="nb">character</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span>
 <span class="w">    </span><span class="n">quantity</span><span class="w"> </span><span class="nb">int</span><span class="p">,</span>
 <span class="w">    </span><span class="n">manufactured_date</span><span class="w"> </span><span class="n">timestamptz</span><span class="p">)</span>
@@ -7110,7 +7110,7 @@ tablespace empty (it is impossible to drop a tablespace until
 Tablespaces are listed in the <code>pg_tablespace</code> table, and you can use it to
 find out which objects are stored in a specific tablespace. The example command
 for the <code>lake</code> tablespace will look as follows:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">relname</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_class</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">reltablespace</span><span class="o">=</span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="n">oid</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_tablespace</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">spcname</span><span class="o">=</span><span class="s1">'user121'</span><span class="p">);</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">relname</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_class</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">reltablespace</span><span class="o">=</span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="n">oid</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_tablespace</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">spcname</span><span class="o">=</span><span class="s1">'user121'</span><span class="p">);</span>
 </code></pre></div>
 <p>When your tablespace is empty, you can log in to the
 <em>PostgreSQL Primary instance</em> as a <em>superuser</em>, and then execute the

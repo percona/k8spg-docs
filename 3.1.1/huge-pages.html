@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/huge-pages.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/huge-pages.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/huge-pages.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7477,11 +7477,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>List the huge pages each node can allocate:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span><span class="s1">'NODE:.metadata.name,HUGEPAGES_2MI:.status.allocatable.hugepages-2Mi,HUGEPAGES_1GI:.status.allocatable.hugepages-1Gi'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span><span class="s1">'NODE:.metadata.name,HUGEPAGES_2MI:.status.allocatable.hugepages-2Mi,HUGEPAGES_1GI:.status.allocatable.hugepages-1Gi'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NODE     HUGEPAGES_2MI   HUGEPAGES_1GI
+<div class="language-text no-copy highlight"><pre><span></span><code>NODE     HUGEPAGES_2MI   HUGEPAGES_1GI
 node-1   0               0
 node-2   8800Mi          0
 </code></pre></div>
@@ -7489,11 +7489,11 @@ node-2   8800Mi          0
 </li>
 <li>
 <p>Check how many huge pages on a node are still free. Pods that already run on the node may have taken some of them:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(Capacity|Allocatable):|^Allocated resources:|^  Resource +Requests|^  hugepages-'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^(Capacity|Allocatable):|^Allocated resources:|^  Resource +Requests|^  hugepages-'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Capacity:
+<div class="language-text no-copy highlight"><pre><span></span><code>Capacity:
   hugepages-1Gi:      0
   hugepages-2Mi:      8800Mi
 Allocatable:
@@ -7507,18 +7507,18 @@ Allocated resources:
 </details>
 <p><code>Capacity</code> is the pool the kubelet found on the node. <code>Allocatable</code> is the part that Pods can request. Under <code>Allocated resources</code>, the <code>Requests</code> column shows what Pods on the node already requested. The free huge pages are <code>Allocatable</code> minus that value. In the sample, 4206Mi is free, so a second PostgreSQL Pod that requests 4594Mi can’t run on this node.</p>
 <p>To read only the capacity and allocatable values of a node, for example in a script, run:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.capacity}{"\n"}{.status.allocatable}{"\n"}'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.capacity}{"\n"}{.status.allocatable}{"\n"}'</span>
 </code></pre></div>
 </li>
 <li>
 <p>Check the pool and the default huge page size on the node itself. Note <code>Hugepagesize</code>: both procedures need it. This command starts a temporary debug Pod on the node:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>huge<span class="w"> </span>/proc/meminfo
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>huge<span class="w"> </span>/proc/meminfo
 </code></pre></div>
 <p>The first line of the output names the debug Pod: <code>Creating debugging pod &lt;debug-pod-name&gt; with container debugger on node &lt;node-name&gt;</code>. Note the name. You need it to delete the Pod in step 5. Because the command finishes quickly, <code>kubectl</code> can also print a warning that it couldn’t attach to the Pod and falls back to its logs. The output still follows the warning.</p>
 <p><code>kubectl debug node</code> needs permission to create Pods, and some clusters don’t allow Pods that access the node. If the command fails with a permission or policy error, run <code>grep -i huge /proc/meminfo</code> directly on the node, for example over SSH, or ask your cluster administrator.</p>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>AnonHugePages:         0 kB
+<div class="language-text no-copy highlight"><pre><span></span><code>AnonHugePages:         0 kB
 ShmemHugePages:        0 kB
 FileHugePages:         0 kB
 HugePages_Total:    4400
@@ -7534,11 +7534,11 @@ Hugetlb:         9011200 kB
 </li>
 <li>
 <p>If you use 1 GiB pages, or the node has huge pages of more than one size, check each size. <code>/proc/meminfo</code> shows only the default size:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'for d in /sys/kernel/mm/hugepages/hugepages-*; do echo "$(basename $d): total $(cat $d/nr_hugepages), free $(cat $d/free_hugepages)"; done'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'for d in /sys/kernel/mm/hugepages/hugepages-*; do echo "$(basename $d): total $(cat $d/nr_hugepages), free $(cat $d/free_hugepages)"; done'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>hugepages-1048576kB: total 0, free 0
+<div class="language-text no-copy highlight"><pre><span></span><code>hugepages-1048576kB: total 0, free 0
 hugepages-2048kB: total 4400, free 4400
 </code></pre></div>
 </details>
@@ -7546,7 +7546,7 @@ hugepages-2048kB: total 4400, free 4400
 </li>
 <li>
 <p>Delete each debug Pod you created, using the name from its <code>Creating debugging pod</code> line. The Pods are in your current namespace:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;debug-pod-name&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;debug-pod-name&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7556,11 +7556,11 @@ hugepages-2048kB: total 4400, free 4400
 <ol>
 <li>
 <p>Check the current value on a node:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/sys/kernel/mm/transparent_hugepage/enabled<span class="w"> </span>/sys/kernel/mm/transparent_hugepage/defrag
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>debug<span class="w"> </span>node/&lt;node-name&gt;<span class="w"> </span>-it<span class="w"> </span>--profile<span class="o">=</span>general<span class="w"> </span>--image<span class="o">=</span>busybox<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/sys/kernel/mm/transparent_hugepage/enabled<span class="w"> </span>/sys/kernel/mm/transparent_hugepage/defrag
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>always [madvise] never
+<div class="language-text no-copy highlight"><pre><span></span><code>always [madvise] never
 always defer defer+madvise [madvise] never
 </code></pre></div>
 </details>
@@ -7605,12 +7605,12 @@ always defer defer+madvise [madvise] never
 <ol>
 <li>
 <p>Add a <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/">taint <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> to each node. The taint keeps off every new Pod that doesn’t have a matching toleration:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>postgres:NoSchedule
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>taint<span class="w"> </span>nodes<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>postgres:NoSchedule
 </code></pre></div>
 </li>
 <li>
 <p>Add a label to each node. PostgreSQL Pods use it to select these nodes:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>label<span class="w"> </span>nodes<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>postgres
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>label<span class="w"> </span>nodes<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="nv">dedicated</span><span class="o">=</span>postgres
 </code></pre></div>
 </li>
 <li>
@@ -7625,17 +7625,17 @@ always defer defer+madvise [madvise] never
 <ol>
 <li>
 <p>Find the primary Pod of your cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>&lt;cluster-name&gt;,postgres-operator.crunchydata.com/role<span class="o">=</span>primary
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>&lt;cluster-name&gt;,postgres-operator.crunchydata.com/role<span class="o">=</span>primary
 </code></pre></div>
 </li>
 <li>
 <p>Connect to PostgreSQL in the primary Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;primary-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;primary-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
 </code></pre></div>
 </li>
 <li>
 <p>Read what PostgreSQL needs:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_buffers</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_buffers</span><span class="p">;</span>
 <span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size</span><span class="p">;</span>
 <span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size_in_huge_pages</span><span class="p">;</span>
 <span class="k">SHOW</span><span class="w"> </span><span class="n">huge_page_size</span><span class="p">;</span>
@@ -7644,7 +7644,7 @@ always defer defer+madvise [madvise] never
 <p>On PostgreSQL 17 and later, also run <code>SHOW huge_pages_status;</code>. Then exit <code>psql</code> with <code>\q</code>.</p>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code> shared_buffers
+<div class="language-text no-copy highlight"><pre><span></span><code> shared_buffers
 ----------------
  735MB
 
@@ -7717,7 +7717,7 @@ always defer defer+madvise [madvise] never
 </li>
 <li>
 <p>Edit the <code>deploy/cr.yaml</code> Custom Resource of your cluster. In each instance set, set the new <code>memory</code> request and limit and add the huge pages limit:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instance1</span>
 <span class="w">      </span><span class="nt">resources</span><span class="p">:</span>
@@ -7737,7 +7737,7 @@ always defer defer+madvise [madvise] never
 <li>For 1 GiB pages, use the <code>hugepages-1Gi</code> key. If that isn’t the node’s default size, see <a href="#what-else-affects-the-result">What else affects the result</a>.</li>
 </ul>
 <p>If you <a href="#optional-dedicate-the-nodes-to-postgresql">dedicated the nodes to PostgreSQL</a>, add the toleration and node affinity to the same instance set:</p>
-<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span>
 <span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dedicated</span>
 <span class="w">          </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Equal</span>
 <span class="w">          </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
@@ -7756,13 +7756,13 @@ always defer defer+madvise [madvise] never
 </li>
 <li>
 <p>Apply the Custom Resource:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>The Operator recreates the PostgreSQL Pods one by one, replicas first, and then switches the primary role to an updated replica. PostgreSQL restarts on every Pod. A cluster with a single instance is unavailable while its Pod restarts.</p>
 </li>
 <li>
 <p>Wait until the cluster is ready:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>&lt;cluster-name&gt;
 </code></pre></div>
 <p>Right after you apply the change, the status can still show <code>ready</code> for a few seconds. It then changes to <code>initializing</code> while the Operator recreates the Pods, and back to <code>ready</code> when all Pods run with the new resources. Check that every PostgreSQL Pod has a recent <code>AGE</code>. Ignore backup Job Pods in the <code>Error</code> state that started before the restart. If a Pod stays <code>Pending</code>, see <a href="#pods-stay-in-the-pending-state">Pods stay in the Pending state</a>.</p>
@@ -7778,7 +7778,7 @@ kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> <
 <ol>
 <li>
 <p>Create the manifest of the temporary cluster, for example <code>hp-sizing.yaml</code>. Use the same image and PostgreSQL version as your production cluster, and set the PostgreSQL parameters from the <a href="#parameters-that-affect-the-size">parameters table</a> and the extensions that you plan to use in production:</p>
-<div class="highlight"><span class="filename">hp-sizing.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><span class="filename">hp-sizing.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hp-sizing</span>
@@ -7819,17 +7819,17 @@ kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> <
 </li>
 <li>
 <p>Deploy the temporary cluster and wait until it’s ready:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>hp-sizing.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>hp-sizing.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pg/hp-sizing<span class="w"> </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span>--timeout<span class="o">=</span>10m<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>The <code>kubectl wait</code> command returns <code>perconapgcluster.pgv2.percona.com/hp-sizing condition met</code> when the cluster is ready. It usually takes about a minute.</p>
 </li>
 <li>
 <p>Connect to PostgreSQL Pod and read what it needs:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>
 kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size</span><span class="p">;</span>
 <span class="k">SHOW</span><span class="w"> </span><span class="n">huge_page_size</span><span class="p">;</span>
 </code></pre></div>
 <p><code>shared_memory_size</code> is the whole shared memory segment, in MB. <code>huge_page_size</code> <code>0</code> means PostgreSQL uses the node’s default huge page size. Exit <code>psql</code> with <code>\q</code>. For more about these values, see step 3 of <a href="#enable-huge-pages-on-a-running-cluster">Enable huge pages on a running cluster</a>.</p>
@@ -7846,16 +7846,16 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Delete the temporary cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pg<span class="w"> </span>hp-sizing<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pg<span class="w"> </span>hp-sizing<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>Check that nothing is left:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc,secret<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>hp-sizing
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc,secret<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>hp-sizing
 </code></pre></div>
 <p>The command must return <code>No resources found</code>. If it lists anything, delete it with <code>kubectl delete pvc,secret -n &lt;namespace&gt; -l postgres-operator.crunchydata.com/cluster=hp-sizing</code>.</p>
 </li>
 <li>
 <p>Configure the production cluster in the <code>deploy/cr.yaml</code> Custom Resource. Set the same image, PostgreSQL version, parameters and extensions as in <code>hp-sizing.yaml</code>, and add the huge pages request to each instance set. Size <code>memory</code> for everything except shared memory: connections, <code>work_mem</code>, maintenance operations and the other processes in the Pod.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/percona/percona-distribution-postgresql:18.7.1-2</span>
 <span class="w">  </span><span class="nt">postgresVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">18</span>
 <span class="w">  </span><span class="nt">instances</span><span class="p">:</span>
@@ -7887,7 +7887,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <li>For 1 GiB pages, use the <code>hugepages-1Gi</code> key. If that isn’t the node’s default size, see <a href="#what-else-affects-the-result">What else affects the result</a>.</li>
 </ul>
 <p>If you <a href="#optional-dedicate-the-nodes-to-postgresql">dedicated the nodes to PostgreSQL</a>, add the toleration and node affinity to the same instance set:</p>
-<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">      </span><span class="nt">tolerations</span><span class="p">:</span>
 <span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dedicated</span>
 <span class="w">          </span><span class="nt">operator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Equal</span>
 <span class="w">          </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres</span>
@@ -7906,7 +7906,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Deploy the production cluster and wait until it’s ready:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pg/&lt;cluster-name&gt;<span class="w"> </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span>--timeout<span class="o">=</span>15m<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>If the command times out and a Pod stays <code>Pending</code>, see <a href="#pods-stay-in-the-pending-state">Pods stay in the Pending state</a>.</p>
@@ -7920,30 +7920,30 @@ kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </sp
 <ol>
 <li>
 <p>Connect to PostgreSQL in a database Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
 </code></pre></div>
 </li>
 <li>
 <p>Check the parameter:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages</span><span class="p">;</span>
 </code></pre></div>
 <p>It shows <code>try</code>, or <code>on</code> if you set it.</p>
 </li>
 <li>
 <p>On PostgreSQL 17 and later, check the actual status:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages_status</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">huge_pages_status</span><span class="p">;</span>
 </code></pre></div>
 <p>It must show <code>on</code>. If it shows <code>off</code>, PostgreSQL runs without huge pages. See <a href="#postgresql-runs-without-huge-pages-and-the-pod-runs-out-of-memory">PostgreSQL runs without huge pages and the Pod runs out of memory</a>.</p>
 </li>
 <li>
 <p>On PostgreSQL 15 and later, compare the size PostgreSQL needs with what you requested:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size_in_huge_pages</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_memory_size_in_huge_pages</span><span class="p">;</span>
 </code></pre></div>
 <p>The result must not exceed the number of pages in the Pod’s huge pages limit.</p>
 </li>
 <li>
 <p>On PostgreSQL 14 to 16, which don’t have <code>huge_pages_status</code>, check the huge pages the Pod reserved. For 2 MiB pages on a node with cgroup v2, run:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/sys/fs/cgroup/hugetlb.2MB.rsvd.current
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/sys/fs/cgroup/hugetlb.2MB.rsvd.current
 </code></pre></div>
 <p>A value greater than <code>0</code> means PostgreSQL placed its shared memory in huge pages. For 1 GiB pages, read <code>hugetlb.1GB.rsvd.current</code>.</p>
 </li>
@@ -7973,7 +7973,7 @@ kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </sp
 </table>
 <p>For what each value does when the request is too small, see <a href="#how-huge-pages-work-with-percona-operator-for-postgresql">How huge pages work with Percona Operator for PostgreSQL</a>.</p>
 <p>To set <code>on</code>, override the Operator default in the Custom Resource:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">patroni</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">dynamicConfiguration</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">postgresql</span><span class="p">:</span>
@@ -8072,7 +8072,7 @@ kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </sp
 <ol>
 <li>
 <p>Count the process slots:</p>
-<div class="no-copy highlight"><pre><span></span><code>slots = max_connections + max_worker_processes + max_wal_senders
+<div class="language-text no-copy highlight"><pre><span></span><code>slots = max_connections + max_worker_processes + max_wal_senders
         + max_prepared_transactions + autovacuum slots
 </code></pre></div>
 <p>Autovacuum slots depend on the PostgreSQL version:</p>
@@ -8105,7 +8105,7 @@ kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </sp
 </li>
 <li>
 <p>Calculate the cost of one slot in bytes:</p>
-<div class="no-copy highlight"><pre><span></span><code>slot cost = 8192 + 420 × max_locks_per_transaction + 270 × max_pred_locks_per_transaction
+<div class="language-text no-copy highlight"><pre><span></span><code>slot cost = 8192 + 420 × max_locks_per_transaction + 270 × max_pred_locks_per_transaction
 </code></pre></div>
 <p>On PostgreSQL 18, add 34816 bytes for asynchronous I/O. With the default lock settings, one slot costs about 51 KiB on PostgreSQL 14 to 17 and about 85 KiB on PostgreSQL 18.</p>
 </li>
@@ -8243,7 +8243,7 @@ kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </sp
 <li>If other Pods use the huge pages on the nodes, <a href="#optional-dedicate-the-nodes-to-postgresql">dedicate the nodes to PostgreSQL</a> and move those workloads to other nodes. The <code>NoSchedule</code> taint doesn’t evict existing Pods or release their huge pages.</li>
 <li>
 <p>After you correct the request or the nodes, delete the <code>Pending</code> Pod:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>The Operator doesn’t replace a Pod that never started, so the Pod keeps the old request until you delete it.</p>
 </li>
@@ -8257,7 +8257,7 @@ kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </sp
 <li>Apply the Custom Resource.</li>
 <li>
 <p>If a Pod stays in the <code>Init</code> state after the change, delete it so that it’s recreated with the new resources:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>

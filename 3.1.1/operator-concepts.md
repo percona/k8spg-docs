@@ -4,7 +4,7 @@
 
 If you already run workloads on Kubernetes, you are used to declaring *desired state* in YAML and letting controllers create Pods, Services, and other objects. A **Kubernetes Operator** applies the same idea to a whole application stack—such as a database cluster—so you do not have to assemble every low-level object by hand.
 
-This page explains what Operators are in general and how **Percona Operator for PostgreSQL** fits in that model. For how reconciliation and Custom Resources work in practice, see [How the Operator works](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator-how-it-works.html). To learn more what the Operator manages, see [Architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.html).
+This page explains what Operators are in general and how **Percona Operator for PostgreSQL** fits in that model. For how reconciliation and Custom Resources work in practice, see [How the Operator works](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator-how-it-works.md). To learn more what the Operator manages, see [Architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.md).
 
 ## What is a Kubernetes Operator?
 
@@ -53,6 +53,8 @@ In short: the CRD extends the API with the new resources and defines the *shape*
 
 The following is the components workflow:
 
+*Image: image*
+
 1. **Install CRDs** — The new API kinds appear in the cluster.
 1. **Install Operator Deployment**: The Operator Pod is deployed, and it starts watching for resources.
 1. **Create Custom Resource**: You create and apply a Custom Resource YAML file that describes your desired cluster state
@@ -77,4 +79,4 @@ By trusting the Operator to manage your database infrastructure, your team can f
 
 ## Next steps
 
-[Features and capabilities](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/features.html)
+[Features and capabilities](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/features.md)

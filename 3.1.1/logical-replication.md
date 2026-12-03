@@ -8,7 +8,7 @@ A logical replica is an extra, read-only PostgreSQL instance in the **same** clu
 
 The Operator first copies the whole data directory (a physical seed), then keeps selected databases in sync with [logical replication](https://www.postgresql.org/docs/current/logical-replication.html) : the primary sends row changes, not a byte-for-byte copy of WAL. The replica uses the same PostgreSQL image as the cluster.
 
-It is **not** a high-availability replica. Patroni does not manage it, does not promote it, and does not use it for failover. For a copy you can promote, use a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html).
+It is **not** a high-availability replica. Patroni does not manage it, does not promote it, and does not use it for failover. For a copy you can promote, use a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md).
 
 ## How it works
 
@@ -41,7 +41,7 @@ Use a logical replica when you need:
 - **Ongoing changes for selected databases.** List them in `spec.logicalReplicas[].databases`. The Operator copies the whole data directory first. After it converts the physical replica into a logical one, later changes apply to every table in those listed databases. Omit `databases` to include changes for all databases except templates and `postgres`.
 - **Keep a copy that Patroni will not promote.** Patroni manages physical replicas and can promote them to primary. A logical replica never becomes the primary. That is useful when you want a stable read endpoint that must not take writes during failover.
 
-Do not use a logical replica to filter tables, run a different PostgreSQL major version, accept writes, or fail over. For a copy you can promote, use a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html).
+Do not use a logical replica to filter tables, run a different PostgreSQL major version, accept writes, or fail over. For a copy you can promote, use a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md).
 
 ## Availability and requirements
 
@@ -50,9 +50,9 @@ To use logical replicas, the following requirements must be met:
 - The Operator version **3.1.0** or later and
 - PostgreSQL **17 or later**.
 - `wal_level` must be set to `logical`.
-- Enough free replication slots and WAL senders on the primary. Raise `max_replication_slots` and `max_wal_senders` through [`patroni.dynamicConfiguration`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#patronidynamicconfiguration) if bootstrap reports that the primary is short of capacity.
-- A successful backup in the cluster repository if you use the default `pgbackrest` bootstrap method. After you create the databases the replica will follow, take a [new backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.html) before you add the replica. Otherwise bootstrap may restore an older backup that does not contain those databases and fail.
-- If [backups are disabled](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-disable.html), you **must** set `bootstrapMethod: pg_basebackup`
+- Enough free replication slots and WAL senders on the primary. Raise `max_replication_slots` and `max_wal_senders` through [`patroni.dynamicConfiguration`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#patronidynamicconfiguration) if bootstrap reports that the primary is short of capacity.
+- A successful backup in the cluster repository if you use the default `pgbackrest` bootstrap method. After you create the databases the replica will follow, take a [new backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.md) before you add the replica. Otherwise bootstrap may restore an older backup that does not contain those databases and fail.
+- If [backups are disabled](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-disable.md), you **must** set `bootstrapMethod: pg_basebackup`
 - The replica name must be unique and must not collide with an `spec.instances[].name`. The name length is maximum 20 characters.
 
 ## Add a logical replica
@@ -61,7 +61,7 @@ You can add logical replicas when you create the cluster, or add it later to an 
 
 1. Edit `deploy/cr.yaml` and add a `logicalReplicas` entry. This example creates a replica named `analytics` that keeps the `cluster1` database in sync after a full seed from pgBackRest:
 
-   ```
+   ```yaml
    spec:
      postgresVersion: 17
      logicalReplicas:
@@ -77,64 +77,64 @@ You can add logical replicas when you create the cluster, or add it later to an 
                storage: 1Gi
    ```
 
-   `dataVolumeClaimSpec` is required. `bootstrapMethod` defaults to `pgbackrest`. After you create the databases that the replica will follow, take a [new backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.html) before you add the replica. Use `pg_basebackup` if [backups are disabled](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-disable.html).
+   `dataVolumeClaimSpec` is required. `bootstrapMethod` defaults to `pgbackrest`. After you create the databases that the replica will follow, take a [new backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.md) before you add the replica. Use `pg_basebackup` if [backups are disabled](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-disable.md).
 
-   To expose the replica outside the cluster, set `expose.type`. See [Exposing the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.html) and [`logicalReplicas` options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#logicalreplicasname).
+   To expose the replica outside the cluster, set `expose.type`. See [Exposing the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md) and [`logicalReplicas` options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#logicalreplicasname).
 
 1. Apply the Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
 1. Wait until the replica is `ready`:
 
-   ```
+   ```bash
    kubectl get pg <cluster-name> -n <namespace> \
      -o jsonpath='{.status.logicalReplicas}' && echo
    ```
 
    Sample output
 
-   ```
+   ```text
    [{"name":"analytics","state":"ready","databases":["cluster1"],"seededAt":"2026-08-13T10:15:04Z","state":"ready"}]
    ```
 
    While bootstrap runs, `state` is `bootstrapping`. If it stays there, check the Job:
 
-   ```
+   ```bash
    kubectl get job <cluster-name>-lr-<replica-name>-bootstrap -n <namespace>
    kubectl logs job/<cluster-name>-lr-<replica-name>-bootstrap -n <namespace>
    ```
 
-   Status values and reasons are listed in [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.html#logical-replica-status).
+   Status values and reasons are listed in [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.md#logical-replica-status).
 
 ## Connect to the replica
 
 The replica is not behind pgBouncer. Connect to its Service, named `<cluster-name>-lr-<replica-name>`. For `cluster1` and replica `analytics`:
 
-```
+```bash
 kubectl get service cluster1-lr-analytics -n <namespace>
 ```
 
 From inside the cluster, use `cluster1-lr-analytics.<namespace>.svc.cluster.local`. Point the host at this Service, not at pgBouncer or the HA Service. Use an existing user Secret for credentials (for example `<cluster-name>-pguser-<user>`).
 
-Prefer `sslmode=verify-ca`. See [TLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html#logical-replica-connections) if you need hostname verification.
+Prefer `sslmode=verify-ca`. See [TLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md#logical-replica-connections) if you need hostname verification.
 
 ## Reseed a logical replica
 
-Reseed after a failed bootstrap, a missing slot, a disabled subscription, an [in-place restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.html), or a [major upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html). Changing fields on an existing replica does not rebuild it.
+Reseed after a failed bootstrap, a missing slot, a disabled subscription, an [in-place restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.md), or a [major upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md). Changing fields on an existing replica does not rebuild it.
 
 1. Remove the replica from `spec.logicalReplicas` and apply the Custom Resource.
 1. Wait until it disappears from `status.logicalReplicas`.
 1. Add it back and apply again.
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> \
   -o jsonpath='{.status.logicalReplicas}' && echo
 ```
 
-A Patroni failover often breaks replication (`SourceSlotMissing`). Reseed, or see [Logical replicas and failover](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#logical-replicas-and-failover).
+A Patroni failover often breaks replication (`SourceSlotMissing`). Reseed, or see [Logical replicas and failover](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#logical-replicas-and-failover).
 
 ## Remove a logical replica
 
@@ -149,12 +149,12 @@ If the primary is down during removal, status keeps the replica with reason `Awa
 - **Do not write to the replica.** A local write can stop replication. [Reseed](#reseed-a-logical-replica) the replica to recover.
 - **Schema changes are not replicated.** Apply `ALTER TABLE` on both the primary and the replica. Add columns on the replica first; drop them on the primary first. Do not change the schema during bootstrap.
 - **After seed, only row changes continue** (`INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`) for the databases you named. New tables and databases are ignored. Sequences and large objects drift after the seed. Updates and deletes need a primary key, a non-null unique key, or `REPLICA IDENTITY FULL`.
-- **Failover often breaks replication.** Slots stay on the old primary (`SourceSlotMissing`). [Reseed](#reseed-a-logical-replica) a logical replica or see [Logical replicas and failover](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#logical-replicas-and-failover).
-- **A major upgrade invalidates the replica.** Before the upgrade, ensure the replication is healthy. If it isn’t, you must [remove the replica](#remove-a-logical-replica). After a successful major upgrade, [reseed](#reseed-a-logical-replica). A minor upgrade can continue if you [configured replication slots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#persist-replication-slots-across-failover). See [Major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html) and [Minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html).
+- **Failover often breaks replication.** Slots stay on the old primary (`SourceSlotMissing`). [Reseed](#reseed-a-logical-replica) a logical replica or see [Logical replicas and failover](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#logical-replicas-and-failover).
+- **A major upgrade invalidates the replica.** Before the upgrade, ensure the replication is healthy. If it isn’t, you must [remove the replica](#remove-a-logical-replica). After a successful major upgrade, [reseed](#reseed-a-logical-replica). A minor upgrade can continue if you [configured replication slots](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#persist-replication-slots-across-failover). See [Major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md) and [Minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md).
 - **A failed bootstrap does not retry** on the same volume. Remove the replica from the spec, wait until it leaves status, then add it back.
 - **Connect to the replica Service.** It is not behind pgBouncer, not in PMM, and not in the HA Services (`*-ha`, `*-replicas`).
 - **Deleting a replica always deletes its PVC**, even if the cluster `delete-pvc` finalizer is off.
 - **Pausing the cluster stops the logical replica Pod.** Apply workers fail while the primary is down.
-- **`logicalrepl` is reserved.** Do not define it in `spec.users`. See [Users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#considerations).
+- **`logicalrepl` is reserved.** Do not define it in `spec.users`. See [Users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#considerations).
 - **`bootstrapMethod` is read only during bootstrap.** Changing it later has no effect.
-- Logical replication is not supported when [Transparent Data Encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html) is enabled in the cluster. This limitation is planned to be removed in future releases.
+- Logical replication is not supported when [Transparent Data Encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md) is enabled in the cluster. This limitation is planned to be removed in future releases.

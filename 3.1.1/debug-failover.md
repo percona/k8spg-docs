@@ -30,10 +30,10 @@ Most of the recovery times in this guide come down to one setting: `patroni.lead
 This workflow explains why every scenario in this guide behaves the way it does.
 
 - **Patroni, not the Operator, decides which instance is the primary.** Each database Pod runs Patroni. Patroni stores the leader lock in the annotations of the `<cluster-name>-ha` Kubernetes Endpoints object, which serves as is its distributed configuration store (DCS).
-- **The leader lock expires after `patroni.leaderLeaseDurationSeconds`** (Patroni `ttl`, default `30`). The primary renews the lock every `patroni.syncPeriodSeconds` (Patroni `loop_wait`, default `10`). When the primary disappears without releasing the lock, replicas wait for the lock to expire before one promotes itself. This is why every *unplanned* failover on this page takes about one lease duration plus up to 10 s before Kubernetes routes new connections to the new primary. See [`patroni.leaderLeaseDurationSeconds`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#patronileaderleasedurationseconds).
+- **The leader lock expires after `patroni.leaderLeaseDurationSeconds`** (Patroni `ttl`, default `30`). The primary renews the lock every `patroni.syncPeriodSeconds` (Patroni `loop_wait`, default `10`). When the primary disappears without releasing the lock, replicas wait for the lock to expire before one promotes itself. This is why every *unplanned* failover on this page takes about one lease duration plus up to 10 s before Kubernetes routes new connections to the new primary. See [`patroni.leaderLeaseDurationSeconds`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#patronileaderleasedurationseconds).
 - **A primary that can’t reach the Kubernetes API demotes itself.** If the primary can’t renew the lock, Patroni demotes it to read-only after its own retry timeout (about 10 seconds by default). This happens well before the lock actually expires and a replica takes over. It prevents two writable primaries at once.
 - **Clients reach the primary through the `<cluster-name>-ha` Service.** Patroni updates that Service’s Endpoints directly. A Pod’s Kubernetes readiness state does not route traffic to the primary. `<cluster-name>-primary` and pgBouncer both resolve to the same `<cluster-name>-ha` Service underneath.
-- **Replication is asynchronous by default.** The primary acknowledges a `COMMIT` before any replica has the data. Whatever it acknowledged but hadn’t yet streamed is lost when a replica takes over. To trade write latency for zero loss of acknowledged writes on failover, turn on [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#configure-synchronous-replication). Note that this affects performance because of higher write latency and lower write throughput.
+- **Replication is asynchronous by default.** The primary acknowledges a `COMMIT` before any replica has the data. Whatever it acknowledged but hadn’t yet streamed is lost when a replica takes over. To trade write latency for zero loss of acknowledged writes on failover, turn on [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#configure-synchronous-replication). Note that this affects performance because of higher write latency and lower write throughput.
 - **The Operator is not in the failover path.** If the Operator is down, Patroni still fails over on its own, and the StatefulSet controller still recreates deleted Pods.
 
 ## Check the cluster state during an incident
@@ -42,22 +42,22 @@ Run these first, whatever the scenario. Replace `<namespace>` and `cluster1` wit
 
 1. Check the cluster state:
 
-   ```
+   ```bash
    kubectl get pg cluster1 -n <namespace>
    ```
 
-   `ready` means all PostgreSQL Pods are ready. It does **not** mean no failover happened. The state stays `ready` through a fast failover. `initializing` with fewer ready Pods than the cluster size means at least one Pod isn’t ready. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.html).
+   `ready` means all PostgreSQL Pods are ready. It does **not** mean no failover happened. The state stays `ready` through a fast failover. `initializing` with fewer ready Pods than the cluster size means at least one Pod isn’t ready. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.md).
 
 1. Check which instance holds the leader lock. This is the source of truth for which Pod accepts writes:
 
-   ```
+   ```bash
    kubectl get endpoints cluster1-ha -n <namespace> \
      -o jsonpath='{.metadata.annotations.leader}{"\n"}{.subsets[*].addresses[*].ip}{"\n"}'
    ```
 
 1. Check the Patroni view of the cluster, from any running database Pod:
 
-   ```
+   ```bash
    kubectl exec -n <namespace> <pod-name> -c database -- patronictl list
    ```
 
@@ -83,13 +83,13 @@ Failover works the same way because Patroni and the StatefulSet controller do no
 
 ### Planned switchover
 
-You ask the Operator to move the primary role to a specific replica. See [Change the PostgreSQL primary instance](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.html) for the procedure. Direct clients recover in about 8 seconds. pgBouncer recovers more slowly, about 16 seconds, because it caches a failed server login for `server_login_retry` seconds (15 by default) and returns `server login has been failing` to new connections until that passes.
+You ask the Operator to move the primary role to a specific replica. See [Change the PostgreSQL primary instance](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md) for the procedure. Direct clients recover in about 8 seconds. pgBouncer recovers more slowly, about 16 seconds, because it caches a failed server login for `server_login_retry` seconds (15 by default) and returns `server login has been failing` to new connections until that passes.
 
 A pgBouncer Pod can stay on the demoted primary
 
 After a switchover under client traffic, a pgBouncer Pod can stay on the demoted primary. Find the pgBouncer Pods and delete the one that stays on the old primary. The Deployment creates a replacement:
 
-```
+```bash
 kubectl get pods -n <namespace> \
   -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=pgbouncer
 
@@ -110,7 +110,7 @@ If the `postgres` process dies but the Pod and Patroni stay up, Patroni restarts
 
 **Confirm:** run the [cluster state checks](#check-the-cluster-state-during-an-incident). `patronictl list` shows the same `Leader`, on the same timeline, as before.
 
-**Act:** nothing needed. If it keeps crashing, check the PostgreSQL logs. See [Check the logs](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.html).
+**Act:** nothing needed. If it keeps crashing, check the PostgreSQL logs. See [Check the logs](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.md).
 
 **What you can lose:** no acknowledged writes. Crash recovery replays the WAL, so every acknowledged commit survives.
 
@@ -128,7 +128,7 @@ Clients without a query timeout can hang for many minutes
 
 A client with an open connection through pgBouncer gets no error at all when the node loses power. pgBouncer keeps waiting on its dead server connection. Direct clients, and pgBouncer clients with their own query timeout, recover as soon as failover completes. Set a client-side statement or query timeout in your application or connection pool, so a request to a dead primary fails and retries instead of hanging indefinitely.
 
-**What you can lose:** under asynchronous replication, any transaction the primary acknowledged but hadn’t yet streamed to a replica when it lost power. Use [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#configure-synchronous-replication) to close this window.
+**What you can lose:** under asynchronous replication, any transaction the primary acknowledged but hadn’t yet streamed to a replica when it lost power. Use [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#configure-synchronous-replication) to close this window.
 
 ## Network partition
 
@@ -147,7 +147,7 @@ At no point do both the old and new primary accept writes. The old primary is al
 
 **Act:** nothing needed for failover. Fix the network. The old primary rejoins on its own once it heals. A pgBouncer client with no query timeout won’t get an error, and won’t recover, until the partition itself heals, however long that takes.
 
-**What you can lose:** any write the isolated primary acknowledged in the roughly 12-14 second window before it demotes itself. At a steady 5 commits a second, that window is enough to lose 55-65 acknowledged writes. Scale that to your own write rate to estimate your exposure. Writes from clients that couldn’t reach the isolated primary at all aren’t lost. They simply failed instead of being acknowledged. To prevent this loss entirely, use [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#configure-synchronous-replication).
+**What you can lose:** any write the isolated primary acknowledged in the roughly 12-14 second window before it demotes itself. At a steady 5 commits a second, that window is enough to lose 55-65 acknowledged writes. Scale that to your own write rate to estimate your exposure. Writes from clients that couldn’t reach the isolated primary at all aren’t lost. They simply failed instead of being acknowledged. To prevent this loss entirely, use [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#configure-synchronous-replication).
 
 ## Node loses the Kubernetes API server
 
@@ -172,7 +172,7 @@ Losing the lock works the same as any other power-off: a replica takes over the 
 
 **Confirm:** run the [cluster state checks](#check-the-cluster-state-during-an-incident), plus `pgbackrest info` (or the cluster’s backup status) once the repo host Pod is back, to confirm archiving has caught up.
 
-**Act:** configure more than one backup repository, so there’s somewhere for `restore_command` to fall back to, and keep the repo host off the primary’s node with [anti-affinity](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html) so a single node loss doesn’t cost you both at once. If the node is gone for good, the repo host rebuilds the same way a lost instance does. See [Recover from permanent node loss](#permanent-node-loss).
+**Act:** configure more than one backup repository, so there’s somewhere for `restore_command` to fall back to, and keep the repo host off the primary’s node with [anti-affinity](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md) so a single node loss doesn’t cost you both at once. If the node is gone for good, the repo host rebuilds the same way a lost instance does. See [Recover from permanent node loss](#permanent-node-loss).
 
 **What you can lose:** the stall itself doesn’t lose acknowledged writes. But if the repo host has to be rebuilt from scratch, its own backup history doesn’t survive. Keep at least one repository in object storage (S3, GCS, or Azure), not only local volumes, so a rebuilt repo host isn’t your only copy.
 
@@ -222,7 +222,7 @@ The same two steps work for the repo host Pod specifically. The Operator recreat
 
 Then check the backup. Run `pgbackrest info` from any database Pod:
 
-```
+```bash
 kubectl exec -n <namespace> <pod-name> -c database -- pgbackrest --stanza=db info
 ```
 
@@ -232,10 +232,10 @@ The stanza reports `status: ok`. It lists no backup until the new full backup co
 
 ## Reduce failover time and data loss
 
-| Goal                                                 | What to change                                                                                                                                                                                                                                                                                        | Trade-off                                                                                                                                                                                                                                                                       |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No loss of acknowledged writes on automatic failover | Turn on [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html#configure-synchronous-replication)                                                                                                                                                    | Higher write latency. Without strict mode, Patroni can accept asynchronous commits when no synchronous standby is available and prevent automatic promotion of an unsafe standby. Set `synchronous_mode_strict: true` to block writes when no synchronous standby is available. |
-| Faster unplanned failover                            | Lower [`patroni.leaderLeaseDurationSeconds`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#patronileaderleasedurationseconds) and [`patroni.syncPeriodSeconds`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#patronisyncperiodseconds) | More unnecessary failovers when the Kubernetes API server responds slowly                                                                                                                                                                                                       |
-| No hung clients                                      | Set a statement or query timeout in your application or connection pool                                                                                                                                                                                                                               | Long-running queries need a higher timeout                                                                                                                                                                                                                                      |
-| Survive the loss of a node or zone                   | Spread PostgreSQL Pods and the repo host across nodes and zones with [anti-affinity and topology spread constraints](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html)                                                                                                 | Needs enough nodes and zones                                                                                                                                                                                                                                                    |
-| Promotion doesn’t stall on a lost repo host          | Configure more than one backup repository                                                                                                                                                                                                                                                             | Extra storage cost and configuration                                                                                                                                                                                                                                            |
+| Goal                                                 | What to change                                                                                                                                                                                                                                                                                    | Trade-off                                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No loss of acknowledged writes on automatic failover | Turn on [synchronous replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md#configure-synchronous-replication)                                                                                                                                                  | Higher write latency. Without strict mode, Patroni can accept asynchronous commits when no synchronous standby is available and prevent automatic promotion of an unsafe standby. Set `synchronous_mode_strict: true` to block writes when no synchronous standby is available. |
+| Faster unplanned failover                            | Lower [`patroni.leaderLeaseDurationSeconds`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#patronileaderleasedurationseconds) and [`patroni.syncPeriodSeconds`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#patronisyncperiodseconds) | More unnecessary failovers when the Kubernetes API server responds slowly                                                                                                                                                                                                       |
+| No hung clients                                      | Set a statement or query timeout in your application or connection pool                                                                                                                                                                                                                           | Long-running queries need a higher timeout                                                                                                                                                                                                                                      |
+| Survive the loss of a node or zone                   | Spread PostgreSQL Pods and the repo host across nodes and zones with [anti-affinity and topology spread constraints](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md)                                                                                               | Needs enough nodes and zones                                                                                                                                                                                                                                                    |
+| Promotion doesn’t stall on a lost repo host          | Configure more than one backup repository                                                                                                                                                                                                                                                         | Extra storage cost and configuration                                                                                                                                                                                                                                            |

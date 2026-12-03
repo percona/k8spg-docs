@@ -37,7 +37,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
    **Linux**
 
-   ```
+   ```bash
    cat <<EOF | base64 --wrap=0
    [global]
    repo2-s3-key=<YOUR_AWS_S3_KEY>
@@ -47,7 +47,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
    **macOS**
 
-   ```
+   ```bash
    cat <<EOF | base64
    [global]
    repo2-s3-key=<YOUR_AWS_S3_KEY>
@@ -57,7 +57,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
 1. Create the Secret manifest and set `data.s3.conf` to the encoded string from the previous step. The following is the example of the `cluster1-pgbackrest-secrets.yaml` configuration file:
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Secret
    metadata:
@@ -71,7 +71,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
 1. Create the Secrets object from this YAML file. Replace `<namespace>` with your namespace:
 
-   ```
+   ```bash
    kubectl apply -f cluster1-pgbackrest-secrets.yaml -n <namespace>
    ```
 
@@ -79,7 +79,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
    - Reference the Secret in `backups.pgbackrest.configuration`
 
-   - Provide the backup path in [backups.pgbackrest.global](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestglobal) with the pgBackRest `path` option. Specify `repo2-path`.
+   - Provide the backup path in [backups.pgbackrest.global](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestglobal) with the pgBackRest `path` option. Specify `repo2-path`.
 
    - For S3-compatible storage:
 
@@ -91,7 +91,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
    **Amazon S3 storage**
 
-   ```
+   ```yaml
    ...
    backups:
      pgbackrest:
@@ -109,7 +109,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
    **S3-compatible storage**
 
-   ```
+   ```yaml
    ...
    backups:
      pgbackrest:
@@ -133,7 +133,7 @@ Follow these steps to authenticate using an AWS S3 access key and secret key. Th
 
 1. Apply the cluster Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -145,7 +145,7 @@ On [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-s
 
 1. Annotate the Custom Resource with the IAM role Amazon Resource Name (ARN) and set `repo2-s3-key-type` to `web-id` in `backups.pgbackrest.global`:
 
-   ```
+   ```yaml
    spec:
      crVersion: 3.1.1
      metadata:
@@ -162,7 +162,7 @@ On [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-s
 
 1. Apply the cluster Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -170,4 +170,4 @@ If you configure both IRSA and S3 keys in a Secret, the Secret credentials take 
 
 ## Next steps
 
-[Make an on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.html) [Make a scheduled backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.html)
+[Make an on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.md) [Make a scheduled backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.md)

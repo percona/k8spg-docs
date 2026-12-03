@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6973,7 +6973,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>Note that you cannot use only one custom set of certificates. If you provide a custom TLS Secret, you <strong>must</strong> also provide a custom replication TLS Secret, and both must contain the same <code>ca.crt</code>.</p>
 <h2 id="provide-existing-custom-certificates">Provide existing custom certificates<a data-markdown-ignore class="headerlink" href="#provide-existing-custom-certificates" title="Permanent link">¶</a></h2>
 <p>For example, you have files named <code>ca.crt</code>, <code>my_tls.key</code>, and <code>my_tls.crt</code>. Run the following command to create a custom TLS Secret named <code>cluster1-tls</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-tls<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-tls<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>ca.crt<span class="o">=</span>ca.crt<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.key<span class="o">=</span>my_tls.key<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.crt<span class="o">=</span>my_tls.crt
@@ -6986,7 +6986,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
  <code>secrets.customReplicationTLSSecret.name</code> field</li>
 </ul>
 <p>Here’s the sample configuration:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">secrets</span><span class="p p-Indicator">:</span>
 <span class="w">    </span><span class="nt">customTLSSecret</span><span class="p">:</span>
@@ -6996,19 +6996,19 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 </code></pre></div>
 <p>Now you can create a cluster with your custom certificates:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
 </code></pre></div>
 <h2 id="provide-a-pre-existing-custom-root-ca-certificate-to-the-operator">Provide a pre-existing custom root CA certificate to the Operator<a data-markdown-ignore class="headerlink" href="#provide-a-pre-existing-custom-root-ca-certificate-to-the-operator" title="Permanent link">¶</a></h2>
 <p>You can also provide a custom root CA certificate to the Operator. In this case the Operator will not generate one itself, but will use the user-provided CA certificate. This can be useful if you would like to have several database clusters with certificates generated by the Operator based on the same root CA.</p>
 <p>To make the Operator use a custom root certificate, create a separate secret with this certificate and specify this secret in the Custom Resource options <strong>before</strong> you deploy a cluster.</p>
 <p>For example, if you have files named <code>my_tls.key</code> and <code>my_tls.crt</code> stored on your local machine, you could run the following command to create a
 Secret named <code>cluster1-ca-cert</code> in the <code>postgres-operator</code> namespace:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-ca-cert<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>cluster1-ca-cert<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.crt<span class="o">=</span>my_tls.crt<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>tls.key<span class="o">=</span>my_tls.key
 </code></pre></div>
 <p>You also need to specify details about this secret in your <code>deploy/cr.yaml</code> manifest:</p>
-<div class="highlight"><pre><span></span><code><span class="nn">...</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nn">...</span>
 <span class="nt">secrets</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">customRootCATLSSecret</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1-ca-cert</span>
@@ -7030,11 +7030,11 @@ Secret named <code>cluster1-ca-cert</code> in the <code>postgres-operator</code>
 <ol>
 <li>
 <p>Check the secrets created by the Operator:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secrets
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secrets
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>cluster1-cluster-ca-cert        Opaque   2      143m
+<div class="language-text no-copy highlight"><pre><span></span><code>cluster1-cluster-ca-cert        Opaque   2      143m
 cluster1-cluster-cert           Opaque   3      143m
 cluster1-instance1-frdm-certs   Opaque   6      143m
 cluster1-instance1-qcqk-certs   Opaque   6      143m
@@ -7049,11 +7049,11 @@ cluster1-replication-cert       Opaque   3      143m
 </li>
 <li>
 <p>You can examine the auto-generated CA certificate (<code>ca.crt</code>) as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret/cluster1-cluster-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.ca\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-text<span class="w"> </span>-noout
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret/cluster1-cluster-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.ca\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-text<span class="w"> </span>-noout
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Certificate:
+<div class="language-text no-copy highlight"><pre><span></span><code>Certificate:
     Data:
         Version: 3 (0x2)
         Serial Number:
@@ -7075,11 +7075,11 @@ cluster1-replication-cert       Opaque   3      143m
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">External communication</label><label for="__tabbed_1_2">Internal communication</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret/cluster1-cluster-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.tls\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-text<span class="w"> </span>-noout
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret/cluster1-cluster-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.tls\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-text<span class="w"> </span>-noout
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Certificate:
+<div class="language-text no-copy highlight"><pre><span></span><code>Certificate:
     Data:
        Version: 3 (0x2)
        Serial Number:
@@ -7116,11 +7116,11 @@ cluster1-replication-cert       Opaque   3      143m
 </details>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret/cluster1-replication-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.tls\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-text<span class="w"> </span>-noout
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret/cluster1-replication-cert<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.tls\.crt}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode<span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-text<span class="w"> </span>-noout
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Certificate:
+<div class="language-text no-copy highlight"><pre><span></span><code>Certificate:
      Data:
           Version: 3 (0x2)
           Serial Number:
@@ -7170,13 +7170,13 @@ external communications, and another set is for internal ones!</strong></p>
 <ol>
 <li>
 <p>Set cluster context</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span>cluster1
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span>cluster1
 <span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>postgres-operator
 </code></pre></div>
 </li>
 <li>
 <p>Generate the root CA certificate:</p>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | cfssl gencert -initca - | cfssljson -bare ca</span>
+<div class="language-bash highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | cfssl gencert -initca - | cfssljson -bare ca</span>
 <span class="s">  {</span>
 <span class="s">    "CN": "*",</span>
 <span class="s">    "key": {</span>
@@ -7188,7 +7188,7 @@ external communications, and another set is for internal ones!</strong></p>
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>2025/07/22 18:44:00 [INFO] generating a new CA key and certificate from CSR
+<div class="language-text no-copy highlight"><pre><span></span><code>2025/07/22 18:44:00 [INFO] generating a new CA key and certificate from CSR
 2025/07/22 18:44:00 [INFO] generate received request
 2025/07/22 18:44:00 [INFO] received CSR
 2025/07/22 18:44:00 [INFO] generating key: ecdsa-384
@@ -7204,7 +7204,7 @@ external communications, and another set is for internal ones!</strong></p>
 </li>
 <li>
 <p>Define the CA signing policy for certificates signed by the CA.</p>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF &gt; ca-config.json</span>
+<div class="language-bash highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF &gt; ca-config.json</span>
 <span class="s">  {</span>
 <span class="s">     "signing": {</span>
 <span class="s">       "default": {</span>
@@ -7230,7 +7230,7 @@ external communications, and another set is for internal ones!</strong></p>
 </li>
 <li>
 <p>Generate the custom TLS certificates for external communication and sign them using the previously created CA certificate.  These certificates have the Common Name (CN) <code>cluster1-primary.postgres-operator.svc.cluster.local</code></p>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | cfssl gencert -ca=ca.pem  -ca-key=ca-key.pem -config=./ca-config.json - | cfssljson -bare server</span>
+<div class="language-bash highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | cfssl gencert -ca=ca.pem  -ca-key=ca-key.pem -config=./ca-config.json - | cfssljson -bare server</span>
 <span class="s">  {</span>
 <span class="s">     "hosts": [</span>
 <span class="s">       "localhost",</span>
@@ -7259,7 +7259,7 @@ external communications, and another set is for internal ones!</strong></p>
 </li>
 <li>
 <p>Generate the custom TLS certificates for internal communication and sign them using the previously created CA certificate. These certificates have the Common Name (CN) <code>_crunchyrepl</code>.</p>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=./ca-config.json - | cfssljson -bare replication</span>
+<div class="language-bash highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF | cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=./ca-config.json - | cfssljson -bare replication</span>
 <span class="s">  {</span>
 <span class="s">    "CN": "_crunchyrepl",</span>
 <span class="s">    "key": {</span>

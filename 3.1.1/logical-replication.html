@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7063,7 +7063,7 @@ a stable read endpoint that must not take writes during failover.</li>
 <ol>
 <li>
 <p>Edit <code>deploy/cr.yaml</code> and add a <code>logicalReplicas</code> entry. This example creates a replica named <code>analytics</code> that keeps the <code>cluster1</code> database in sync after a full seed from pgBackRest:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">postgresVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">17</span>
 <span class="w">  </span><span class="nt">logicalReplicas</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analytics</span>
@@ -7082,21 +7082,21 @@ a stable read endpoint that must not take writes during failover.</li>
 </li>
 <li>
 <p>Apply the Custom Resource:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Wait until the replica is <code>ready</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.logicalReplicas}'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[{"name":"analytics","state":"ready","databases":["cluster1"],"seededAt":"2026-08-13T10:15:04Z","state":"ready"}]
+<div class="language-text no-copy highlight"><pre><span></span><code>[{"name":"analytics","state":"ready","databases":["cluster1"],"seededAt":"2026-08-13T10:15:04Z","state":"ready"}]
 </code></pre></div>
 </details>
 <p>While bootstrap runs, <code>state</code> is <code>bootstrapping</code>. If it stays there, check the Job:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>job<span class="w"> </span>&lt;cluster-name&gt;-lr-&lt;replica-name&gt;-bootstrap<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>job<span class="w"> </span>&lt;cluster-name&gt;-lr-&lt;replica-name&gt;-bootstrap<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 kubectl<span class="w"> </span>logs<span class="w"> </span>job/&lt;cluster-name&gt;-lr-&lt;replica-name&gt;-bootstrap<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>Status values and reasons are listed in <a href="cr-statuses.html#logical-replica-status">Custom resource statuses</a>.</p>
@@ -7104,7 +7104,7 @@ kubectl<span class="w"> </span>logs<span class="w"> </span>job/&lt;cluster-name&
 </ol>
 <h2 id="connect-to-the-replica">Connect to the replica<a data-markdown-ignore class="headerlink" href="#connect-to-the-replica" title="Permanent link">¶</a></h2>
 <p>The replica is not behind pgBouncer. Connect to its Service, named <code>&lt;cluster-name&gt;-lr-&lt;replica-name&gt;</code>. For <code>cluster1</code> and replica <code>analytics</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>cluster1-lr-analytics<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service<span class="w"> </span>cluster1-lr-analytics<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>From inside the cluster, use <code>cluster1-lr-analytics.&lt;namespace&gt;.svc.cluster.local</code>. Point the host at this Service, not at pgBouncer or the HA Service. Use an existing user Secret for credentials (for example <code>&lt;cluster-name&gt;-pguser-&lt;user&gt;</code>).</p>
 <p>Prefer <code>sslmode=verify-ca</code>. See <a href="TLS.html#logical-replica-connections">TLS</a> if you need hostname verification.</p>
@@ -7115,7 +7115,7 @@ kubectl<span class="w"> </span>logs<span class="w"> </span>job/&lt;cluster-name&
 <li>Wait until it disappears from <code>status.logicalReplicas</code>.</li>
 <li>Add it back and apply again.</li>
 </ol>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.logicalReplicas}'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span>
 </code></pre></div>
 <p>A Patroni failover often breaks replication (<code>SourceSlotMissing</code>). Reseed, or see <a href="ha-deploy.html#logical-replicas-and-failover">Logical replicas and failover</a>.</p>

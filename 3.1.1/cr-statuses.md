@@ -14,7 +14,7 @@ To check the status of your Percona custom resources, use the `kubectl get <reso
 
 List your resources and check their high-level STATUS:
 
-```
+```bash
 kubectl get pg -n <namespace>
 kubectl get pg-backup -n <namespace>
 kubectl get pg-restore -n <namespace>
@@ -22,7 +22,7 @@ kubectl get pg-restore -n <namespace>
 
 Sample output for PerconaPGCluster
 
-```
+```text
 NAME       ENDPOINT                            STATUS   POSTGRES   PGBOUNCER   AGE
 cluster1   cluster1-pgbouncer.default.svc      ready    3          3           30m
 ```
@@ -31,7 +31,7 @@ cluster1   cluster1-pgbouncer.default.svc      ready    3          3           3
 
 See all status details as well as conditions and events:
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> -o yaml
 kubectl describe pg <cluster-name> -n <namespace>
 ```
@@ -44,57 +44,57 @@ You can extract specific status fields using `jsonpath`.
 
 **Example 1. Check whether the cluster is ready for backups:**
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> \
   -o jsonpath='{range .status.conditions[?(@.type=="ReadyForBackup")]}{.lastTransitionTime}{"\n"}{.reason}{"\n"}{.status}{"\n"}{.type}{"\n"}{end}'
 ```
 
 Sample output
 
-```
+```text
 2026-07-22T12:34:56Z
 AllConditionsAreTrue
 True
 ReadyForBackup
 ```
 
-**Example 2. Get the [latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html#latest-restorable-time):**
+**Example 2. Get the [latest restorable time](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md#latest-restorable-time):**
 
-```
+```bash
 kubectl get pg-backup <backup-name> -n <namespace> \
   -o jsonpath='{.status.latestRestorableTime}'
 ```
 
 Sample output
 
-```
+```text
 2026-07-22 12:22:17.000000+0000
 ```
 
 **Example 3. Check standby replication lag:**
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> \
   -o jsonpath='{.status.standby.lagBytes}{"\n"}{.status.standby.lagLastComputedAt}{"\n"}'
 ```
 
 Sample output
 
-```
+```text
 2343212
 2026-07-22T12:07:05Z
 ```
 
 **Example 4. Check data-at-rest encryption (`pg_tde`) status:**
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> \
   -o jsonpath='{range .status.conditions[?(@.type=="PGTDEEnabled")]}{.type}{"\n"}{.status}{"\n"}{.reason}{"\n"}{end}'
 ```
 
 Sample output
 
-```
+```text
 PGTDEEnabled
 True
 Enabled
@@ -116,7 +116,7 @@ Common fields:
 - `status.pgbackrest` – pgBackRest repository host, repos, and backup or restore job status
 - `status.patroni` – Patroni version and status (system identifier, switchover tracking)
 - `status.standby` – replication lag for standby clusters when lag detection is enabled
-- `status.logicalReplicas` – state of each [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html)
+- `status.logicalReplicas` – state of each [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md)
 - `status.conditions` – detailed condition list with reason and message. See [Conditions](#conditions) for details.
 - `status.observedGeneration` – the generation of the Custom Resource that the Operator last successfully wrote into status.
 - `status.installedCustomExtensions` – names of custom extensions installed from the Custom Resource
@@ -147,27 +147,27 @@ Common condition fields:
 
 `status.conditions[].type` values:
 
-| Value                              | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ReadyForBackup`                   | The cluster is ready for backup operations. Set to `True` when the pgBackRest repo host is ready and a replica-create backup is available.                                                                                                                                                                                                                                                                                          |
-| `PGBackRestRepoHostReady`          | The dedicated pgBackRest repository host is ready.                                                                                                                                                                                                                                                                                                                                                                                  |
-| `PGBackRestReplicaCreate`          | pgBackRest can be used for replica creation (a suitable backup exists).                                                                                                                                                                                                                                                                                                                                                             |
-| `PGBackRestReplicaRepoReady`       | The pgBackRest repository used for creating replicas is ready.                                                                                                                                                                                                                                                                                                                                                                      |
-| `PGBackRestManualBackupSuccessful` | Indicates whether or not the latest on-demand backup for the current backup ID completed successfully.                                                                                                                                                                                                                                                                                                                              |
-| `PGBackRestoreProgressing`         | An in-place pgBackRest restore is in progress.                                                                                                                                                                                                                                                                                                                                                                                      |
-| `PostgresDataInitialized`          | The PostgreSQL data directory has been initialized (for example, via a restore).                                                                                                                                                                                                                                                                                                                                                    |
-| `ProxyAvailable`                   | The PgBouncer Deployment is available.                                                                                                                                                                                                                                                                                                                                                                                              |
-| `PGBouncerPaused`                  | pgBouncer connections are paused. The Operator removes this condition when you resume. See [Pause and resume pgBouncer connections](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause-pgbouncer.html).                                                                                                                                                                                                           |
-| `Progressing`                      | The cluster is progressing through a reconciliation or change. Set to `False` with reason `Paused` when reconciliation is blocked. For example, while required TLS Secrets are missing and the TLS certificate management policy is set to `userProvidedOnly`.                                                                                                                                                                      |
-| `TLSSecretsReady`                  | Required TLS Secrets are present for the configured certificate management policy. Set to `False` with reason `TLSSecretsMissing` when `spec.tls.certManagementPolicy` is `userProvidedOnly` and one or more required Secrets are missing. The message lists the missing Secret names. See [The TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.html). |
-| `PersistentVolumeResizing`         | A Persistent Volume resize is in progress.                                                                                                                                                                                                                                                                                                                                                                                          |
-| `StandbyLagging`                   | The standby cluster WAL lag exceeds `spec.standby.maxAcceptableLag`. The status is `Unknown` with the reason `MainSiteNotFound` when a repo-based standby can’t find the Main site, and no lag limit is enforced. See [Detect replication lag for standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html#detect-replication-lag-for-standby-cluster).                                         |
-| `ReadyForLogicalReplication`       | The primary is ready for logical replica bootstrap. See [Logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html).                                                                                                                                                                                                                                                                |
-| `PGTDEEnabled`                     | The `pg_tde` extension is created in all databases and added to `shared_preload_libraries`. Also controls whether instance Pods mount the Vault volume. See [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html#status-and-conditions).                                                                                                                                        |
-| `PGTDEVaultProviderReady`          | The Vault key provider in PostgreSQL matches the Custom Resource configuration. Becomes `False` during credential changes or if the change stalls or fails. See [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html#status-and-conditions).                                                                                                                                    |
-| `APIGroupMigration`                | Migration of child object owner references to the new upstream API group is complete, in progress, or not needed. Relevant for upgrades to Operator 3.0.0 and later. See [Upgrade the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.html).                                                                                                                                               |
-| `RepoDeploymentNotFound`           | A pgBackRest repository deployment was not found during reconciliation.                                                                                                                                                                                                                                                                                                                                                             |
-| `RepoHostCreated`                  | A pgBackRest repository host was created.                                                                                                                                                                                                                                                                                                                                                                                           |
+| Value                              | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ReadyForBackup`                   | The cluster is ready for backup operations. Set to `True` when the pgBackRest repo host is ready and a replica-create backup is available.                                                                                                                                                                                                                                                                                        |
+| `PGBackRestRepoHostReady`          | The dedicated pgBackRest repository host is ready.                                                                                                                                                                                                                                                                                                                                                                                |
+| `PGBackRestReplicaCreate`          | pgBackRest can be used for replica creation (a suitable backup exists).                                                                                                                                                                                                                                                                                                                                                           |
+| `PGBackRestReplicaRepoReady`       | The pgBackRest repository used for creating replicas is ready.                                                                                                                                                                                                                                                                                                                                                                    |
+| `PGBackRestManualBackupSuccessful` | Indicates whether or not the latest on-demand backup for the current backup ID completed successfully.                                                                                                                                                                                                                                                                                                                            |
+| `PGBackRestoreProgressing`         | An in-place pgBackRest restore is in progress.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `PostgresDataInitialized`          | The PostgreSQL data directory has been initialized (for example, via a restore).                                                                                                                                                                                                                                                                                                                                                  |
+| `ProxyAvailable`                   | The PgBouncer Deployment is available.                                                                                                                                                                                                                                                                                                                                                                                            |
+| `PGBouncerPaused`                  | pgBouncer connections are paused. The Operator removes this condition when you resume. See [Pause and resume pgBouncer connections](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause-pgbouncer.md).                                                                                                                                                                                                           |
+| `Progressing`                      | The cluster is progressing through a reconciliation or change. Set to `False` with reason `Paused` when reconciliation is blocked. For example, while required TLS Secrets are missing and the TLS certificate management policy is set to `userProvidedOnly`.                                                                                                                                                                    |
+| `TLSSecretsReady`                  | Required TLS Secrets are present for the configured certificate management policy. Set to `False` with reason `TLSSecretsMissing` when `spec.tls.certManagementPolicy` is `userProvidedOnly` and one or more required Secrets are missing. The message lists the missing Secret names. See [The TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md). |
+| `PersistentVolumeResizing`         | A Persistent Volume resize is in progress.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `StandbyLagging`                   | The standby cluster WAL lag exceeds `spec.standby.maxAcceptableLag`. The status is `Unknown` with the reason `MainSiteNotFound` when a repo-based standby can’t find the Main site, and no lag limit is enforced. See [Detect replication lag for standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md#detect-replication-lag-for-standby-cluster).                                         |
+| `ReadyForLogicalReplication`       | The primary is ready for logical replica bootstrap. See [Logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md).                                                                                                                                                                                                                                                                |
+| `PGTDEEnabled`                     | The `pg_tde` extension is created in all databases and added to `shared_preload_libraries`. Also controls whether instance Pods mount the Vault volume. See [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md#status-and-conditions).                                                                                                                                        |
+| `PGTDEVaultProviderReady`          | The Vault key provider in PostgreSQL matches the Custom Resource configuration. Becomes `False` during credential changes or if the change stalls or fails. See [Data-at-rest encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md#status-and-conditions).                                                                                                                                    |
+| `APIGroupMigration`                | Migration of child object owner references to the new upstream API group is complete, in progress, or not needed. Relevant for upgrades to Operator 3.0.0 and later. See [Upgrade the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.md).                                                                                                                                               |
+| `RepoDeploymentNotFound`           | A pgBackRest repository deployment was not found during reconciliation.                                                                                                                                                                                                                                                                                                                                                           |
+| `RepoHostCreated`                  | A pgBackRest repository host was created.                                                                                                                                                                                                                                                                                                                                                                                         |
 
 `status.conditions[].status` values:
 
@@ -193,7 +193,7 @@ The Operator sets `reason` and `message` values as free-form strings. Common rea
 
 ### Standby status
 
-When you enable replication lag detection on a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html), the Operator also populates `status.standby`:
+When you enable replication lag detection on a [standby cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md), the Operator also populates `status.standby`:
 
 | Field                              | Meaning                         |
 | ---------------------------------- | ------------------------------- |
@@ -204,7 +204,7 @@ When lag exceeds your threshold, `status.state` becomes `initializing`, the stan
 
 ### Logical replica status
 
-When you define [logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html), the Operator populates `status.logicalReplicas[]`:
+When you define [logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md), the Operator populates `status.logicalReplicas[]`:
 
 | Field           | Meaning                                            |
 | --------------- | -------------------------------------------------- |
@@ -218,18 +218,18 @@ When you define [logical replicas](https://docs.percona.com/percona-operator-for
 
 `state` values:
 
-| Value           | Meaning                                                                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bootstrapping` | Waiting for the primary, databases, or volume, or the bootstrap Job is still running                                                                                                                               |
-| `ready`         | Slots exist on the primary and apply workers are running                                                                                                                                                           |
-| `broken`        | Replication cannot continue until you [reseed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html#reseed-a-logical-replica) a replica, or teardown is waiting for the primary |
-| `suspended`     | The Operator stopped the replica because the source cluster is being restored or paused                                                                                                                            |
+| Value           | Meaning                                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bootstrapping` | Waiting for the primary, databases, or volume, or the bootstrap Job is still running                                                                                                                             |
+| `ready`         | Slots exist on the primary and apply workers are running                                                                                                                                                         |
+| `broken`        | Replication cannot continue until you [reseed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md#reseed-a-logical-replica) a replica, or teardown is waiting for the primary |
+| `suspended`     | The Operator stopped the replica because the source cluster is being restored or paused                                                                                                                          |
 
 Common `reason` values: `PrimaryNotReady`, `WaitingForDatabases`, `WaitingForDataVolume`, `BootstrapFailed`, `SourceSlotMissing`, `SubscriptionDisabled`, `ApplyWorkerDown`, `SourceRestoring`, `SourceRestored`, `AwaitingCleanup`.
 
 **Example. Check logical replica state:**
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> \
   -o jsonpath='{.status.logicalReplicas}' && echo
 ```
@@ -249,7 +249,7 @@ Common fields are:
 - `status.image` - the Operator image
 - `status.error` – error details when the backup fails
 - `status.jobName` – Kubernetes Job that ran the backup
-- `status.latestRestorableTime` – timestamp of the latest committed transaction archived to the backup repository after this backup completed; use it as a safe upper bound for [point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.html#latest-restorable-time). Updated only while [backups.trackLatestRestorableTime](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupstracklatestrestorabletime) is enabled.
+- `status.latestRestorableTime` – timestamp of the latest committed transaction archived to the backup repository after this backup completed; use it as a safe upper bound for [point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr.md#latest-restorable-time). Updated only while [backups.trackLatestRestorableTime](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupstracklatestrestorabletime) is enabled.
 - `status.repo` – the details of the pgBackRest repository where the backup is stored
 - `status.size` - the size of the backup taken. Applies for full, incremental and differential backups.
 - `status.snapshot` – VolumeSnapshot references when the backup method is `volumeSnapshot`

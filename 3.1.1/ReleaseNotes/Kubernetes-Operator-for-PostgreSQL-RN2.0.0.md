@@ -8,7 +8,7 @@
 
 - **Installation**
 
-  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines)
+  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines)
 
 The Percona Operator is based on best practices for configuration and setup of a [Percona Distribution for PostgreSQL on Kubernetes](https://www.percona.com/doc/postgresql/LATEST/index.html) . The benefits of the Operator are many, but saving time and delivering a consistent and vetted environment is key.
 
@@ -34,21 +34,21 @@ One of the biggest challenges in version 1.x is backups and restores. There are 
 In this version both these issues are fixed. In addition to that:
 
 - Run up to 4 pgBackrest repositories
-- [Bootstrap the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html) from the existing backup through Custom Resource
-- [Azure Blob Storage support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.html)
+- [Bootstrap the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md) from the existing backup through Custom Resource
+- [Azure Blob Storage support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.md)
 
 ## Operations
 
-Deploying complex topologies in Kubernetes is not possible without affinity and anti-affinity rules. In version 1.x there were various limitations and issues, whereas this version comes with substantial [improvements](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html) that enables users to craft the topology of their choice.
+Deploying complex topologies in Kubernetes is not possible without affinity and anti-affinity rules. In version 1.x there were various limitations and issues, whereas this version comes with substantial [improvements](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md) that enables users to craft the topology of their choice.
 
-Within the same cluster users can deploy [multiple instances](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancesname). These instances are going to have the same data, but can have different configuration and resources. This can be useful if you plan to migrate to new hardware or need to test the new topology.
+Within the same cluster users can deploy [multiple instances](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancesname). These instances are going to have the same data, but can have different configuration and resources. This can be useful if you plan to migrate to new hardware or need to test the new topology.
 
-Each postgreSQL node can have [sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancessidecarsimage) now to provide integration with your existing tools or expand the capabilities of the cluster.
+Each postgreSQL node can have [sidecar containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancessidecarsimage) now to provide integration with your existing tools or expand the capabilities of the cluster.
 
 ## Try it out now
 
 Excited with what you read above?
 
-- We encourage you to install the Operator following [our documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html).
+- We encourage you to install the Operator following [our documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md).
 - Feel free to share feedback with us on the [forum](https://forums.percona.com/c/postgresql/percona-kubernetes-operator-for-postgresql/68) or raise a bug or feature request in [JIRA](https://jira.percona.com/projects/K8SPG/issues) .
 - See the source code in our [Github repository](https://github.com/percona/percona-postgresql-operator) .

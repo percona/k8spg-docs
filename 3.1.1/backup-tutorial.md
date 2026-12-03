@@ -2,11 +2,11 @@
 
 # 4 Make a backup
 
-Now your database [contains some data](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/data-insert.html), so it’s a good time to learn how to manually make a full backup of your data with the Operator.
+Now your database [contains some data](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/data-insert.md), so it’s a good time to learn how to manually make a full backup of your data with the Operator.
 
 Note
 
-If you are interested to learn more about backups, their types and retention policy, see the [Backups section](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html).
+If you are interested to learn more about backups, their types and retention policy, see the [Backups section](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md).
 
 ## Considerations and prerequisites
 
@@ -17,13 +17,13 @@ If you are interested to learn more about backups, their types and retention pol
   - The region - the location of the bucket
   - S3 credentials such as S3 key and secret to access the storage.
 
-  If you don’t have access to AWS, you can use any S3-compatible storage like [MinIO](https://min.io/docs/minio/linux/index.html) . Check the list of [supported storages](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html#backup-storage). Find the [storage configuration guides](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.html#storage-setup-guides) for each backend.
+  If you don’t have access to AWS, you can use any S3-compatible storage like [MinIO](https://min.io/docs/minio/linux/index.html) . Check the list of [supported storages](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md#backup-storage). Find the [storage configuration guides](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage.md#storage-setup-guides) for each backend.
 
 - The Operator uses the [`pgBackRest`](https://pgbackrest.org/) tool to make backups. `pgBackRest` stores the backups and archives WAL segments in repositories. The Operator has up to four `pgBackRest` repositories named `repo1`, `repo2`, `repo3` and `repo4`. In this tutorial we use `repo2` for backups.
 
 - Also, we will use some files from the Operator repository for setting up backups. So, clone the percona-postgresql-operator repository:
 
-  ```
+  ```bash
   git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
   cd percona-postgresql-operator
   ```
@@ -38,7 +38,7 @@ If you are interested to learn more about backups, their types and retention pol
 
    **Linux**
 
-   ```
+   ```bash
    cat <<EOF | base64 --wrap=0
    [global]
    repo2-s3-key=<YOUR_AWS_S3_KEY>
@@ -48,7 +48,7 @@ If you are interested to learn more about backups, their types and retention pol
 
    **macOS**
 
-   ```
+   ```bash
    cat <<EOF | base64
    [global]
    repo2-s3-key=<YOUR_AWS_S3_KEY>
@@ -58,7 +58,7 @@ If you are interested to learn more about backups, their types and retention pol
 
 1. Create the Secret configuration file and specify the base64-encoded string from the previous step. The following is the example of the `cluster1-pgbackrest-secrets.yaml` Secret file:
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Secret
    metadata:
@@ -70,7 +70,7 @@ If you are interested to learn more about backups, their types and retention pol
 
 1. Create the Secrets object from this yaml file. Specify your namespace instead of the `<namespace>` placeholder:
 
-   ```
+   ```bash
    kubectl apply -f cluster1-pgbackrest-secrets.yaml -n <namespace>
    ```
 
@@ -78,7 +78,7 @@ If you are interested to learn more about backups, their types and retention pol
 
    For example, the S3 storage for the `repo2` repository looks as follows:
 
-   ```
+   ```yaml
    ...
    backups:
      pgbackrest:
@@ -97,7 +97,7 @@ If you are interested to learn more about backups, their types and retention pol
 
 1. Create or update the cluster. Specify your namespace instead of the `<namespace>` placeholder:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml
    ```
 
@@ -107,7 +107,7 @@ For manual backups, you need a backup configuration file.
 
 1. Edit the example backup configuration file [deploy/backup.yaml ] (https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/backup.yaml). Specify your cluster name and the `repo` name.
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGBackup
    metadata:
@@ -121,25 +121,25 @@ For manual backups, you need a backup configuration file.
 
 1. Apply the configuration. This instructs the Operator to start a backup.
 
-   ```
+   ```bash
    kubectl apply -f deploy/backup.yaml -n <namespace>
    ```
 
 1. To make a backup takes a while. Track the backup progress:
 
-   ```
+   ```bash
    kubectl get pg-backup -n <namespace>
    ```
 
    Expected output
 
-   ```
+   ```text
    NAME      CLUSTER    REPO    DESTINATION   STATUS      TYPE   COMPLETED   AGE
    backup1                      cluster1   repo2   s3://pg-operator-testing   Succeeded   full   3m14s       4m46s
    ```
 
-Congratulations! You have made the first backup manually. Want to learn more about backups? See the [Backup and restore section](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.html) for details like types, retention and how to [automatically make backups according to the schedule](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.html). When you need to restore, see [Restore options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore.html) for in-place restore and cluster cloning.
+Congratulations! You have made the first backup manually. Want to learn more about backups? See the [Backup and restore section](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups.md) for details like types, retention and how to [automatically make backups according to the schedule](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.md). When you need to restore, see [Restore options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore.md) for in-place restore and cluster cloning.
 
 ## Next steps
 
-[Monitor the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.html)
+[Monitor the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.md)

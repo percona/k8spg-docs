@@ -2,7 +2,7 @@
 
 # Configure transparent data encryption (TDE) with HashiCorp Vault
 
-This document guides you through setting up transparent data encryption (TDE) with `pg_tde` and HashiCorp Vault as the key provider. To learn more about TDE and how it works, see [Transparent data encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html).
+This document guides you through setting up transparent data encryption (TDE) with `pg_tde` and HashiCorp Vault as the key provider. To learn more about TDE and how it works, see [Transparent data encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md).
 
 ## Assumptions
 
@@ -25,19 +25,19 @@ To configure TDE, you need the following:
 
    - For Vault server:
 
-   ```
+   ```bash
    kubectl create namespace vault
    ```
 
    - For Percona Distribution for PostgreSQL cluster:
 
-   ```
+   ```bash
    kubectl create namespace pg
    ```
 
 1. Export the namespaces and other variables as environment variables to simplify further configuration:
 
-   ```
+   ```bash
    export NAMESPACE="vault"
    export CLUSTER_NAMESPACE="pg"
    export VAULT_HELM_VERSION="0.30.0"
@@ -50,7 +50,7 @@ To configure TDE, you need the following:
 
 1. Create a working directory for configuration files:
 
-   ```
+   ```bash
    mkdir -p $WORKDIR
    ```
 
@@ -68,7 +68,7 @@ These files store sensitive information. Make sure to keep them in a secure loca
 
 Generate a private key for the Vault server:
 
-```
+```bash
 openssl genrsa -out ${WORKDIR}/vault.key 2048
 ```
 
@@ -84,7 +84,7 @@ A Certificate Signing Request (CSR) is a file that contains information about yo
    - **Certificate extensions** (`[v3_req]`): Defines how the certificate can be used. `serverAuth` allows the certificate for server authentication, while `keyUsage` specifies the cryptographic operations the certificate supports (non-repudiation, digital signature, and key encipherment).
    - **Subject Alternative Names** (`[alt_names]`): Lists all DNS names and IP addresses where your Vault service can be accessed. This includes the service name, fully qualified domain names (FQDNs) for different Kubernetes DNS contexts (namespace-scoped, cluster-scoped with `.svc`, and fully qualified with `.svc.cluster.local`), and the localhost IP address.
 
-   ```
+   ```bash
    cat > "${WORKDIR}/csr.conf" <<'EOF'
    [req]
    default_bits = 2048
@@ -116,7 +116,7 @@ A Certificate Signing Request (CSR) is a file that contains information about yo
 
    The `-subj` parameter specifies the distinguished name directly: the Common Name (CN) identifies your Vault service using the Kubernetes node naming convention (`system:node:${SERVICE}.${NAMESPACE}.svc`), and the Organization (O) field is set to `system:nodes`, which Kubernetes requires to recognize and sign the certificate. The command combines these subject fields with the certificate extensions defined in the configuration file to produce the complete CSR.
 
-   ```
+   ```bash
    openssl req -new -key $WORKDIR/vault.key \
      -subj "/CN=system:node:${SERVICE}.${NAMESPACE}.svc;/O=system:nodes" \
      -out $WORKDIR/server.csr -config $WORKDIR/csr.conf
@@ -134,7 +134,7 @@ To get your certificate signed by Kubernetes, you need to submit the CSR through
    - The groups field (`system:authenticated`) that identifies who can approve this CSR
    - The certificate usages that define how the certificate can be used (digital signature, key encipherment, and server authentication)
 
-   ```
+   ```bash
    cat > $WORKDIR/csr.yaml <<EOF
    apiVersion: certificates.k8s.io/v1
    kind: CertificateSigningRequest
@@ -154,25 +154,25 @@ To get your certificate signed by Kubernetes, you need to submit the CSR through
 
 1. Create the CertificateSigningRequest (CSR) object:
 
-   ```
+   ```bash
    kubectl create -f ${WORKDIR}/csr.yaml
    ```
 
 1. Approve the CSR in Kubernetes:
 
-   ```
+   ```bash
    kubectl certificate approve ${CSR_NAME}
    ```
 
 1. Confirm the certificate was issued:
 
-   ```
+   ```bash
    kubectl get csr ${CSR_NAME}
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME        AGE   SIGNERNAME                      REQUESTOR       REQUESTEDDURATION   CONDITION
    vault-csr   16s   kubernetes.io/kubelet-serving   minikube-user   <none>              Approved,Issued
    ```
@@ -183,7 +183,7 @@ After Kubernetes approves and signs your CSR, you need to retrieve the signed ce
 
 1. Retrieve the signed certificate from the CertificateSigningRequest object. The certificate is base64-encoded in Kubernetes, so you decode it and save it to a file.
 
-   ```
+   ```bash
    kubectl get csr ${CSR_NAME} -o jsonpath='{.status.certificate}' | base64 -d > $WORKDIR/vault.crt
    ```
 
@@ -191,7 +191,7 @@ After Kubernetes approves and signs your CSR, you need to retrieve the signed ce
 
    This command retrieves the Kubernetes cluster’s Certificate Authority (CA) certificate from your `kubeconfig` file. The CA certificate is needed to verify that the signed certificate is valid and was issued by the Kubernetes CA. The command uses `kubectl config view` with flags to get the raw, flattened configuration and extract the CA certificate data, which is also base64-encoded.
 
-   ```
+   ```bash
    kubectl config view \
      --raw \
      --minify \
@@ -204,7 +204,7 @@ After Kubernetes approves and signs your CSR, you need to retrieve the signed ce
 
 Create a TLS secret in Kubernetes to store the certificates and key:
 
-```
+```bash
 kubectl create secret generic ${SECRET_NAME_VAULT} \
   --namespace ${NAMESPACE} \
   --from-file=vault.key=$WORKDIR/vault.key \
@@ -218,14 +218,14 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
 1. Add and update the Vault Helm repository:
 
-   ```
+   ```bash
    helm repo add hashicorp https://helm.releases.hashicorp.com
    helm repo update
    ```
 
 1. Install Vault with TLS enabled:
 
-   ```
+   ```bash
    helm upgrade --install ${SERVICE} hashicorp/vault \
      --disable-openapi-validation \
      --version ${VAULT_HELM_VERSION} \
@@ -269,7 +269,7 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
    - Configures Vault pods to use certificates from a Kubernetes Secret via volume mounts for secure HTTPS communication between Vault and clients.
    - Sets up Raft as the backend storage with three replicas for fault tolerance, and configures the Vault TCP listener to enforce TLS with your specified certificate files. Sample output
 
-   ```
+   ```text
    NAME: vault
    LAST DEPLOYED: Wed Aug 20 12:55:38 2025
    NAMESPACE: vault
@@ -286,13 +286,13 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
 1. Retrieve the Pod name where Vault is running:
 
-   ```
+   ```bash
    kubectl -n $NAMESPACE get pod -l app.kubernetes.io/name=${SERVICE} -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
    ```
 
    Sample output
 
-   ```
+   ```text
    vault-0
    vault-1
    vault-2
@@ -302,7 +302,7 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
 1. After Vault is installed, you need to initialize it. Run the following command to initialize the first pod:
 
-   ```
+   ```bash
    kubectl exec -it pod/vault-0 -n $NAMESPACE -- vault operator init -key-shares=1 -key-threshold=1 -format=json > ${WORKDIR}/vault-init
    ```
 
@@ -317,19 +317,19 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
    Retrieve the unseal key from the file:
 
-   ```
+   ```bash
    unsealKey=$(jq -r ".unseal_keys_b64[]" < ${WORKDIR}/vault-init)
    ```
 
    Now, unseal Vault. Run the following command:
 
-   ```
+   ```bash
    kubectl exec -it pod/vault-0 -n $NAMESPACE -- vault operator unseal "$unsealKey"
    ```
 
    Sample output
 
-   ```
+   ```text
    Key                     Value
    ---                     -----
    Seal Type               shamir
@@ -353,7 +353,7 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
 1. Add the remaining Pods to the Vault cluster. If you have another secret name, replace the `vault-secret` with your value in the following for loop:
 
-   ```
+   ```bash
    for POD in vault-1 vault-2; do
      kubectl -n "$NAMESPACE" exec $POD -- sh -c '
        vault operator raft join -address=https://${HOSTNAME}.vault-internal:8200 \
@@ -369,7 +369,7 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
    Sample output
 
-   ```
+   ```text
    Key       Value
    ---       -----
    Joined    true
@@ -377,7 +377,7 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
 1. Unseal the remaining Pods. Use this for loop:
 
-   ```
+   ```bash
    for POD in vault-1 vault-2; do
        kubectl -n "$NAMESPACE" exec $POD -- sh -c "
            vault operator unseal \"$unsealKey\"
@@ -387,7 +387,7 @@ For this setup, we install Vault in Kubernetes using the [Helm 3 package manager
 
    Expected output
 
-   ```
+   ```text
    Key                     Value
    ---                     -----
    Seal Type               shamir
@@ -414,49 +414,49 @@ Run the following command on a leader node. The remaining ones will synchronize 
 
 1. Extract the Vault root token from the file where you saved the init response output:
 
-   ```
+   ```bash
    cat ${WORKDIR}/vault-init | jq -r ".root_token"
    ```
 
    Sample output
 
-   ```
+   ```text
    hvs.*************Jg9r
    ```
 
 1. Connect to Vault Pod:
 
-   ```
+   ```bash
    kubectl exec -it vault-0 -n $NAMESPACE -- /bin/sh
    ```
 
 1. Authenticate in Vault with this token:
 
-   ```
+   ```bash
    vault login hvs.*************Jg9r
    ```
 
 1. Enable the secrets engine at the mount path. The following command enables KV secrets engine v2 at the `tde` mount-path:
 
-   ```
+   ```bash
    vault secrets enable --version=2 -path=tde kv
    ```
 
    Sample output
 
-   ```
+   ```text
    Success! Enabled the kv secrets engine at: tde/
    ```
 
 1. (Optional) You can also enable audit. This is not mandatory, but useful:
 
-   ```
+   ```bash
    vault audit enable file file_path=/vault/vault-audit.log
    ```
 
    Expected output
 
-   ```
+   ```text
    Success! Enabled the file audit device at: file/
    ```
 
@@ -466,7 +466,7 @@ Using the root token for authentication is not recommended, as it poses signific
 
 1. Create a policy for accessing the kv engine path and define the required permissions in the `capabilities` parameter:
 
-   ```
+   ```bash
    kubectl -n "$NAMESPACE" exec vault-0 -- sh -c '
    vault policy write '"$POLICY_NAME"' - << "EOF"
    path "tde/data/*" {
@@ -487,25 +487,25 @@ Using the root token for authentication is not recommended, as it poses signific
 
 1. Now create a token with a policy.
 
-   ```
+   ```bash
    kubectl -n "${NAMESPACE}" exec pod/vault-0 -- vault token create -policy="${POLICY_NAME}" -format=json > "${WORKDIR}/vault-token.json"
    ```
 
 1. Export the non-root token as an environment variable:
 
-   ```
+   ```bash
    export NEW_TOKEN=$(jq -r '.auth.client_token' "${WORKDIR}/vault-token.json")
    ```
 
 1. Verify the token:
 
-   ```
+   ```bash
    echo "New Vault Token: $NEW_TOKEN"
    ```
 
    Sample output
 
-   ```
+   ```text
    hvs.CAESINO******************************************T2Y
    ```
 
@@ -515,13 +515,13 @@ To enable Vault for the Operator, create a Secret object for it using the Vault 
 
 For the following command specify the token and the path to the `ca.cert` file (this is `vault.ca` in our example):
 
-```
+```bash
 kubectl create secret generic cluster1-vault --from-literal=token=$NEW_TOKEN --from-file=ca.crt=${WORKDIR}/vault.ca -n $CLUSTER_NAMESPACE
 ```
 
 Check that the Secret is created:
 
-```
+```bash
 kubectl get secret -n $CLUSTER_NAMESPACE
 ```
 
@@ -529,7 +529,7 @@ kubectl get secret -n $CLUSTER_NAMESPACE
 
 Now, enable the `pg_tde` extension for your cluster and configure Vault as the key provider. Also enable write-ahead log (WAL) segments encryption on disk. When WAL encryption is enabled, the Operator then adjusts PostgreSQL and pgBackRest so that archiving and restore continue to work with encrypted WAL.
 
-To learn how WAL encryption works with backups, see [WAL encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.html#wal-encryption).
+To learn how WAL encryption works with backups, see [WAL encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption.md#wal-encryption).
 
 Important
 
@@ -559,7 +559,7 @@ Applying the changes for a running cluster will trigger rolling restart of the d
 
    The example configuration looks like this:
 
-   ```
+   ```yaml
    spec:
      ....
      extensions:
@@ -580,26 +580,26 @@ Applying the changes for a running cluster will trigger rolling restart of the d
 
 1. Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $CLUSTER_NAMESPACE
    ```
 
 1. Wait until the cluster is ready:
 
-   ```
+   ```bash
    kubectl -n $CLUSTER_NAMESPACE wait --for=condition=Ready \
      perconapgcluster/cluster1 --timeout=600s
    ```
 
 1. Check the `pg_tde` status:
 
-   ```
+   ```bash
    kubectl get pg cluster1 -n $CLUSTER_NAMESPACE -o yaml | yq '.status.conditions.[] | select(.type == "PGTDEEnabled" or .type == "PGTDEVaultProviderReady")'
    ```
 
    Expected output
 
-   ```
+   ```yaml
      - lastTransitionTime: "2026-03-04T13:29:51Z"
        message: pg_tde is enabled in PerconaPGCluster
        observedGeneration: 1
@@ -618,20 +618,20 @@ Applying the changes for a running cluster will trigger rolling restart of the d
 
 1. Verify that WAL encryption is on. Find the primary Pod and check the setting:
 
-   ```
+   ```bash
    export PRIMARY_POD=$(kubectl get pods -n "$CLUSTER_NAMESPACE" \
     -l postgres-operator.crunchydata.com/role=primary \
     -o jsonpath='{.items[0].metadata.name}')
    ```
 
-   ```
+   ```bash
    kubectl -n $CLUSTER_NAMESPACE exec -it $PRIMARY_POD -- \
      psql -c "SHOW pg_tde.wal_encrypt;"
    ```
 
    Expected output
 
-   ```
+   ```text
     pg_tde.wal_encrypt
    --------------------
     on
@@ -640,7 +640,7 @@ Applying the changes for a running cluster will trigger rolling restart of the d
 
 Note
 
-WAL files that pgBackRest stores in the backup repository are decrypted before upload. To keep repository contents encrypted, configure [backup encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.html) with `repo-cipher-pass`.
+WAL files that pgBackRest stores in the backup repository are decrypted before upload. To keep repository contents encrypted, configure [backup encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-encryption.md) with `repo-cipher-pass`.
 
 ## Verify the encryption
 
@@ -648,7 +648,7 @@ Check that the encryption is enabled. To do that, create a table in PostgreSQL u
 
 1. Find the primary Pod in your cluster and export it as an environment variable:
 
-   ```
+   ```bash
    export PRIMARY_POD=$(kubectl get pods -n "$CLUSTER_NAMESPACE" \
     -l postgres-operator.crunchydata.com/role=primary \
     -o jsonpath='{.items[0].metadata.name}')
@@ -656,25 +656,25 @@ Check that the encryption is enabled. To do that, create a table in PostgreSQL u
 
 1. Verify the Pod:
 
-   ```
+   ```bash
    echo $PRIMARY_POD
    ```
 
    Sample output
 
-   ```
+   ```text
    cluster1-instance1-btdf-0
    ```
 
 1. Execute into the primary PostgreSQL Pod as the `postgres` user and establish the `psql` session.
 
-   ```
+   ```bash
    kubectl -n $CLUSTER_NAMESPACE exec -it $PRIMARY_POD -- psql
    ```
 
    Sample output
 
-   ```
+   ```text
    psql (17.7 - Percona Server for PostgreSQL 17.7.1)
    Type "help" for help.
 
@@ -683,7 +683,7 @@ Check that the encryption is enabled. To do that, create a table in PostgreSQL u
 
 1. Inside the Pod, create a table:
 
-   ```
+   ```sql
    CREATE TABLE secure_data (
    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
    name TEXT,
@@ -694,7 +694,7 @@ Check that the encryption is enabled. To do that, create a table in PostgreSQL u
 
 1. Insert some sample data:
 
-   ```
+   ```sql
    INSERT INTO secure_data (name, amount, created_at) VALUES
    ('Alice', 1234.56, '2025-08-01'),
    ('Bob', 7890.12, '2025-08-10'),
@@ -703,7 +703,7 @@ Check that the encryption is enabled. To do that, create a table in PostgreSQL u
 
 1. Verify if the table is encrypted:
 
-   ```
+   ```sql
    SELECT pg_tde_is_encrypted(
     'secure_data'
    );
@@ -711,7 +711,7 @@ Check that the encryption is enabled. To do that, create a table in PostgreSQL u
 
    Expected output
 
-   ```
+   ```text
     pg_tde_is_encrypted
    ---------------------
     t
@@ -724,7 +724,7 @@ If you encounter issues during the setup, use the following troubleshooting tips
 
 1. **Certificate Signing Request (CSR) issues**: If you have problems with the CSR, manually delete it and recreate it:
 
-   ```
+   ```bash
    kubectl delete csr vault-csr || true
    ```
 
@@ -748,10 +748,10 @@ If you encounter issues during the setup, use the following troubleshooting tips
 
 After you finish the setup and ensure everything works as expected, you can clean up the temporary files:
 
-```
+```bash
 rm -rf $WORKDIR
 ```
 
 ## Next steps
 
-[Disable encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-disable.html)
+[Disable encryption](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/encryption-disable.md)

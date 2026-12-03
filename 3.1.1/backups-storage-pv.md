@@ -6,7 +6,7 @@ Percona Operator for PostgreSQL uses [Kubernetes Persistent Volumes](https://kub
 
 The Operator creates a Persistent Volume when it provisions the cluster. The default backup repository on a volume is `repo1` in `backups.pgbackrest.repos`:
 
-```
+```yaml
 ...
 backups:
   pgbackrest:
@@ -25,8 +25,8 @@ backups:
               storage: 1Gi
 ```
 
-This configuration is enough to run backups. To use a specific [Storage Class](https://kubernetes.io/docs/concepts/storage/storage-classes/) , set it in `volumeClaimSpec` as described in the [Operator Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestreposvolumevolumeclaimspecstorageclassname).
+This configuration is enough to run backups. To use a specific [Storage Class](https://kubernetes.io/docs/concepts/storage/storage-classes/) , set it in `volumeClaimSpec` as described in the [Operator Custom Resource options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestreposvolumevolumeclaimspecstorageclassname).
 
 ## Next steps
 
-[Make an on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.html) [Make a scheduled backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.html)
+[Make an on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-ondemand.md) [Make a scheduled backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-schedule.md)

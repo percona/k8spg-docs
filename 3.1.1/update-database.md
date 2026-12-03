@@ -17,4 +17,4 @@ When the target PostgreSQL image uses a different UBI major, it ships a differen
 
 ## Choose an upgrade type
 
-[Run a minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html) [Run a major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html)
+[Run a minor version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md) [Run a major version upgrade](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md)

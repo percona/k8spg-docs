@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN2.7.0.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN2.7.0.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN2.7.0.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7178,7 +7178,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h3 id="improved-monitoring-for-clusters-in-multi-region-or-multi-namespace-deployments-in-pmm">Improved monitoring for clusters in multi-region or multi-namespace deployments in PMM<a data-markdown-ignore class="headerlink" href="#improved-monitoring-for-clusters-in-multi-region-or-multi-namespace-deployments-in-pmm" title="Permanent link">¶</a></h3>
 <p>Now you can define a custom name for your clusters deployed in different data centers. This name helps Percona Management and Monitoring (PMM) Server to correctly recognize clusters as connected and monitor them as one deployment. Similarly, PMM Server identifies clusters deployed with the same names in different namespaces as separate ones and correctly displays performance metrics for you on dashboards.</p>
 <p>To assign a custom name, define this configuration in the Custom Resource manifest for your cluster:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">pmm</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">customClusterName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql-cluster</span>
 </code></pre></div>
@@ -7192,7 +7192,7 @@ To view the labels, run: <code>kubectl get crd perconapgclusters.pgv2.percona.co
 <h2 id="improved-troubleshooting-with-the-ability-to-override-patroni-configuration">Improved troubleshooting with the ability to override Patroni configuration<a data-markdown-ignore class="headerlink" href="#improved-troubleshooting-with-the-ability-to-override-patroni-configuration" title="Permanent link">¶</a></h2>
 <p>You can now override Patroni configuration for the whole cluster as well as for an individual Pod. This gives you more control over the database and simplifies troubleshooting.</p>
 <p>Also, you can redefine what method the Operator will use when it creates replica instances in your PostgreSQL cluster. For example, to force the Operator to use <code>pgbasebackup</code>, edit the <code>deploy/cr.yaml</code> manifest:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">patroni</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">patroni</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">createReplicaMethods</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">basebackup</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgbackrest</span>
@@ -7333,7 +7333,7 @@ To view the labels, run: <code>kubectl get crd perconapgclusters.pgv2.percona.co
 <p>Changes in image pulling on OpenShift</p>
 <p>Starting with OpenShift version 4.19, the way Operator images are pulled has changed. Now the registry name must be specified for image paths to ensure the images are pulled successfully from DockerHub. </p>
 <p>All Custom Resource manifests now include the registry name in image paths. This enables you to successfully install the Operator using the default manifests from Git repositories. If you upgrade the Operator and the database cluster via the command line interface, add the <code>docker.io</code> registry name to image paths for all components in the format:</p>
-<div class="highlight"><pre><span></span><code>"docker.io/percona/percona-postgresql-operator:2.7.0-ppg18.7.1-2-postgres"
+<div class="language-text highlight"><pre><span></span><code>"docker.io/percona/percona-postgresql-operator:2.7.0-ppg18.7.1-2-postgres"
 </code></pre></div>
 <p>Follow our <a href="../update.html">upgrade documentation</a> for update guidelines.</p>
 </li>

@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-storage.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-storage.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-storage.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6909,11 +6909,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>It is important to remember that PVC is namespace-scoped, but PV and Storage Class are cluster-scoped.</p>
 <h2 id="check-the-pvc">Check the PVC<a data-markdown-ignore class="headerlink" href="#check-the-pvc" title="Permanent link">¶</a></h2>
 <p>You can check all the PVC with the following command (use different namespace name instead of <code>postgres-operator</code>, if needed):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span>postgres-operator
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 cluster1-instance1-4xkv-pgdata   Bound    pvc-2d20abb7-5350-4810-a098-fbdfbffda041   1Gi        RWO            standard       11h
 cluster1-instance1-njt9-pgdata   Bound    pvc-f2e9a722-fd30-435b-ade4-9edf20b2104b   1Gi        RWO            standard       11h
 cluster1-instance1-qhh6-pgdata   Bound    pvc-7228300b-81de-4a60-a615-8ca935c95139   1Gi        RWO            standard       11h
@@ -6932,11 +6932,11 @@ cluster1-repo1                   Bound    pvc-b2e0bac3-993d-499e-b311-3aa7b9851b
 <li><strong>ACCESS MODES</strong>: <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes">Access mode <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> indicates how Volume is used with the Pods. Access modes should have write permission if the application needs to write data, which is obviously true in case of databases.</li>
 </ul>
 <p>Now you can check a specific PVC for more details using its name as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>cluster1-instance1-4xkv-pgdata<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>-oyaml<span class="w"> </span><span class="c1"># output stripped for brevity, name of PVC may vary</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>cluster1-instance1-4xkv-pgdata<span class="w"> </span>-n<span class="w"> </span>postgres-operator<span class="w"> </span>-oyaml<span class="w"> </span><span class="c1"># output stripped for brevity, name of PVC may vary</span>
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml no-copy highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PersistentVolumeClaim</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
@@ -6970,11 +6970,11 @@ cluster1-repo1                   Bound    pvc-b2e0bac3-993d-499e-b311-3aa7b9851b
 <h2 id="check-the-pv">Check the PV<a data-markdown-ignore class="headerlink" href="#check-the-pv" title="Permanent link">¶</a></h2>
 <p>It is important to remember that PV is a cluster-scoped Object. If you see any issues with attaching a Volume to a Pod, PV and PVC might be looked upon.</p>
 <p>Check all the PV present in the Kubernetes cluster as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                              STORAGECLASS   REASON   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                              STORAGECLASS   REASON   AGE
 pvc-2d20abb7-5350-4810-a098-fbdfbffda041   1Gi        RWO            Delete           Bound    postgres-operator/cluster1-instance1-4xkv-pgdata   standard                11h
 pvc-7228300b-81de-4a60-a615-8ca935c95139   1Gi        RWO            Delete           Bound    postgres-operator/cluster1-instance1-qhh6-pgdata   standard                11h
 pvc-b2e0bac3-993d-499e-b311-3aa7b9851bc2   1Gi        RWO            Delete           Bound    postgres-operator/cluster1-repo1                   standard                11h
@@ -6982,11 +6982,11 @@ pvc-f2e9a722-fd30-435b-ade4-9edf20b2104b   1Gi        RWO            Delete     
 </code></pre></div>
 </details>
 <p>Now you can check a specific PV for more details using its name as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv<span class="w"> </span>pvc-2d20abb7-5350-4810-a098-fbdfbffda041<span class="w"> </span>-oyaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv<span class="w"> </span>pvc-2d20abb7-5350-4810-a098-fbdfbffda041<span class="w"> </span>-oyaml
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml no-copy highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PersistentVolume</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
@@ -7033,11 +7033,11 @@ pvc-f2e9a722-fd30-435b-ade4-9edf20b2104b   1Gi        RWO            Delete     
 <p>StorageClass is also a cluster-scoped object, and it indicates what type of underlying storage is used for the Volumes.</p>
 <p>You can set StorageClass in <code>instances.dataVolumeClaimSpec.storageClassName</code>, <code>instances.walVolumeClaimSpec.storageClassName</code>, and <code>backups.pgbackrest.repos.volume.volumeClaimSpec.storageClassName</code> Custom Resource options.</p>
 <p>The following command checks all the storage class present in the Kubernetes cluster, and allows to see which storage class is the default one:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>sc
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>sc
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
 premium-rwo          pd.csi.storage.gke.io   Delete          WaitForFirstConsumer   true                   44d
 standard (default)   kubernetes.io/gce-pd    Delete          Immediate              true                   44d
 standard-rwo         pd.csi.storage.gke.io   Delete          WaitForFirstConsumer   true                   44d
@@ -7045,11 +7045,11 @@ standard-rwo         pd.csi.storage.gke.io   Delete          WaitForFirstConsume
 </details>
 <p>If some PVC does not refer any storage class explicitly, it means that the default storage class is used. Ensure there is only one default Storage class.</p>
 <p>You can check a specific storage class as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>sc<span class="w"> </span>standard<span class="w"> </span>-oyaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>sc<span class="w"> </span>standard<span class="w"> </span>-oyaml
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code><span class="nt">allowVolumeExpansion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<div class="language-yaml no-copy highlight"><pre><span></span><code><span class="nt">allowVolumeExpansion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">storage.k8s.io/v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StorageClass</span>
 <span class="nt">metadata</span><span class="p">:</span>

@@ -16,7 +16,7 @@ Your storage configuration file may look as follows:
 
 s3.conf
 
-```
+```ini
 [global]
 repo2-s3-key=REPLACE-WITH-AWS-ACCESS-KEY
 repo2-s3-key-secret=REPLACE-WITH-AWS-SECRET-KEY

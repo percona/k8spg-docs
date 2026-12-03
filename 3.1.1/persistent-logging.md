@@ -2,7 +2,7 @@
 
 # Persistent logging
 
-Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.html)
+Version added: [3.1.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md)
 
 In a distributed Kubernetes environment, it is often difficult to debug issues because container logs are tied to the lifecycle of individual Pods. If a Pod fails and restarts, its logs in `stdout` and `stderr` may be lost, making it hard to identify the root cause.
 
@@ -15,19 +15,19 @@ The Operator uses [Fluent Bit](https://fluentbit.io/) , a lightweight log proces
 
 By default, Fluent Bit ships collected records as JSON lines to standard output. You can view them with:
 
-```
+```bash
 kubectl logs <instance-pod-name> -c logs -n <namespace>
 ```
 
 You can additionally configure Fluent Bit outputs such as S3 or an OpenTelemetry (OTel) envelope and have the logs forwarded there. Refer to the [Customize Fluent Bit](#customize-fluent-bit) section for details.
 
-Log collection **enabled by default only for new clusters**. After you upgrade your deployment from earlier versions, you must [enable log collector](#enable-log-collector) explicitly in the Custom Resource to use it. When enabled, the Operator also adds a `logrotate` sidecar that manages retention of the on-disk log files. See [Log rotation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.html) for details.
+Log collection **enabled by default only for new clusters**. After you upgrade your deployment from earlier versions, you must [enable log collector](#enable-log-collector) explicitly in the Custom Resource to use it. When enabled, the Operator also adds a `logrotate` sidecar that manages retention of the on-disk log files. See [Log rotation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/log-rotation.md) for details.
 
 ## Enable log collector
 
 Enable persistent logging with the `logcollector.enabled` key in the `deploy/cr.yaml` Custom Resource manifest:
 
-```
+```yaml
 spec:
   logcollector:
     enabled: true
@@ -36,7 +36,7 @@ spec:
 
 Apply the Custom Resource:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n <namespace>
 ```
 
@@ -48,7 +48,7 @@ Add your configuration via the `logcollector.configuration` subsection. You must
 
 The following example adds a marker field and an S3 output for PostgreSQL logs:
 
-```
+```yaml
 spec:
   logcollector:
     enabled: true

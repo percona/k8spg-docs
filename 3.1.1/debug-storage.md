@@ -13,13 +13,13 @@ It is important to remember that PVC is namespace-scoped, but PV and Storage Cla
 
 You can check all the PVC with the following command (use different namespace name instead of `postgres-operator`, if needed):
 
-```
+```bash
 kubectl get pvc -n postgres-operator
 ```
 
 Expected output
 
-```
+```text
 NAME                             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 cluster1-instance1-4xkv-pgdata   Bound    pvc-2d20abb7-5350-4810-a098-fbdfbffda041   1Gi        RWO            standard       11h
 cluster1-instance1-njt9-pgdata   Bound    pvc-f2e9a722-fd30-435b-ade4-9edf20b2104b   1Gi        RWO            standard       11h
@@ -37,13 +37,13 @@ cluster1-repo1                   Bound    pvc-b2e0bac3-993d-499e-b311-3aa7b9851b
 
 Now you can check a specific PVC for more details using its name as follows:
 
-```
+```bash
 kubectl get pvc cluster1-instance1-4xkv-pgdata -n postgres-operator -oyaml # output stripped for brevity, name of PVC may vary
 ```
 
 Expected output
 
-```
+```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -70,10 +70,10 @@ status:
 
 You can use a number of Custom Resource options to tweaking PVC for the components of your cluster:
 
-- options under `instances.walVolumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instanceswalvolumeclaimspecaccessmodes) and [requested storage size](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instanceswalvolumeclaimspecresourcesrequestsstorage) for PostgreSQL Write-ahead Log storage,
-- options under `instances.dataVolumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancesdatavolumeclaimspecaccessmodes) and also [requests](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancesdatavolumeclaimspecresourcesrequestsstorage) and [limits](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancesdatavolumeclaimspecresourceslimitsstorage) for PostgreSQL database storage,
-- options under `instances.tablespaceVolumes.dataVolumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancestablespacevolumesdatavolumeclaimspecaccessmodes) and [requested storage size](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancestablespacevolumesdatavolumeclaimspecresourcesrequestsstorage) for PostgreSQL [tablespace](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.html) volumes,
-- options under `backups.pgbackrest.repos.volume.volumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestreposvolumevolumeclaimspecaccessmodes) and [requested storage size](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#backupspgbackrestreposvolumevolumeclaimspecresourcesrequestsstorage) for the pgBackRest storage.
+- options under `instances.walVolumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instanceswalvolumeclaimspecaccessmodes) and [requested storage size](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instanceswalvolumeclaimspecresourcesrequestsstorage) for PostgreSQL Write-ahead Log storage,
+- options under `instances.dataVolumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancesdatavolumeclaimspecaccessmodes) and also [requests](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancesdatavolumeclaimspecresourcesrequestsstorage) and [limits](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancesdatavolumeclaimspecresourceslimitsstorage) for PostgreSQL database storage,
+- options under `instances.tablespaceVolumes.dataVolumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancestablespacevolumesdatavolumeclaimspecaccessmodes) and [requested storage size](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancestablespacevolumesdatavolumeclaimspecresourcesrequestsstorage) for PostgreSQL [tablespace](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.md) volumes,
+- options under `backups.pgbackrest.repos.volume.volumeClaimSpec` allow you to set [access modes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestreposvolumevolumeclaimspecaccessmodes) and [requested storage size](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#backupspgbackrestreposvolumevolumeclaimspecresourcesrequestsstorage) for the pgBackRest storage.
 
 ## Check the PV
 
@@ -81,13 +81,13 @@ It is important to remember that PV is a cluster-scoped Object. If you see any i
 
 Check all the PV present in the Kubernetes cluster as follows:
 
-```
+```bash
 kubectl get pv
 ```
 
 Expected output
 
-```
+```text
 NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                                              STORAGECLASS   REASON   AGE
 pvc-2d20abb7-5350-4810-a098-fbdfbffda041   1Gi        RWO            Delete           Bound    postgres-operator/cluster1-instance1-4xkv-pgdata   standard                11h
 pvc-7228300b-81de-4a60-a615-8ca935c95139   1Gi        RWO            Delete           Bound    postgres-operator/cluster1-instance1-qhh6-pgdata   standard                11h
@@ -97,13 +97,13 @@ pvc-f2e9a722-fd30-435b-ade4-9edf20b2104b   1Gi        RWO            Delete     
 
 Now you can check a specific PV for more details using its name as follows:
 
-```
+```bash
 kubectl get pv pvc-2d20abb7-5350-4810-a098-fbdfbffda041 -oyaml
 ```
 
 Expected output
 
-```
+```yaml
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -158,13 +158,13 @@ You can set StorageClass in `instances.dataVolumeClaimSpec.storageClassName`, `i
 
 The following command checks all the storage class present in the Kubernetes cluster, and allows to see which storage class is the default one:
 
-```
+```bash
 kubectl get sc
 ```
 
 Expected output
 
-```
+```text
 NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
 premium-rwo          pd.csi.storage.gke.io   Delete          WaitForFirstConsumer   true                   44d
 standard (default)   kubernetes.io/gce-pd    Delete          Immediate              true                   44d
@@ -175,13 +175,13 @@ If some PVC does not refer any storage class explicitly, it means that the defau
 
 You can check a specific storage class as follows:
 
-```
+```bash
 kubectl get sc standard -oyaml
 ```
 
 Expected output
 
-```
+```yaml
 allowVolumeExpansion: true
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -205,11 +205,11 @@ Important things to observe here are the following ones:
 
 - Check if the provisioner and parameters are indicating the type of storage you intend to provision.
 - Check the [volumeBindingMode](https://kubernetes.io/docs/concepts/storage/storage-classes/#volume-binding-mode) especially if the storage cannot be accessed across availability zones. “WaitForFirstConsumer” volumeBindingMode ensures volume is provisioned only after a Pod requesting the Volume is created.
-- If you are going to rely on the Operator [storage scaling functionality](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#storage-resizing-with-volume-expansion-capability), ensure the storage class supports PVC expansion (it should have `allowVolumeExpansion: true` in the output of the above command).
+- If you are going to rely on the Operator [storage scaling functionality](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#storage-resizing-with-volume-expansion-capability), ensure the storage class supports PVC expansion (it should have `allowVolumeExpansion: true` in the output of the above command).
 
 You can set PVC storage class with the following Custom Resource options:
 
 - `instances.walVolumeClaimSpec.storageClassName` allows you to set storage class for PostgreSQL Write-ahead Log storage,
 - `instances.dataVolumeClaimSpec.storageClassName` allows you to set storage class for PostgreSQL database storage,
-- `instances.tablespaceVolumes.dataVolumeClaimSpec.storageClassName` allows you to set storage class for PostgreSQL [tablespace](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.html) volumes,
+- `instances.tablespaceVolumes.dataVolumeClaimSpec.storageClassName` allows you to set storage class for PostgreSQL [tablespace](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tablespaces.md) volumes,
 - `backups.pgbackrest.repos.volume.volumeClaimSpec.storageClassName` allows you to set storage class for the pgBackRest storage.

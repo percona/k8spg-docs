@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN3.1.0.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7805,7 +7805,7 @@ another volume source that Kubernetes supports. </p>
 <li><code>operatorProvidedOnly</code> — The Operator always manages TLS with its own PKI and does not use cert-manager.</li>
 </ul>
 <p>For manually provided TLS, use <code>userProvidedOnly</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">tls</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">preferTLS</span>
 <span class="w">    </span><span class="nt">certManagementPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">userProvidedOnly</span>
@@ -7825,7 +7825,7 @@ another volume source that Kubernetes supports. </p>
 <h3 id="keep-backup-storage-healthy-with-auto-growable-disks-for-pgbackrest">Keep backup storage healthy with auto-growable disks for pgBackRest<a data-markdown-ignore class="headerlink" href="#keep-backup-storage-healthy-with-auto-growable-disks-for-pgbackrest" title="Permanent link">¶</a></h3>
 <p>A full <code>pgBackRest</code> repository volume can interrupt backups. Starting with this release, auto-growable disks cover pgBackRest repository volumes on the repo host, not only PostgreSQL data volumes. The Operator monitors disk usage and expands the PVC automatically up to the limit you set.</p>
 <p>Turn on the <code>AutoGrowVolumes=true</code> feature gate and set <code>spec.backups.pgbackrest.repos[].volume.volumeClaimSpec.resources.limits.storage</code> in the Custom Resource. If you already use automated storage scaling for data volumes, apply the same approach to your backup repos.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgbackrest</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">repos</span><span class="p">:</span>
@@ -7851,7 +7851,7 @@ so the intended state survives restarts.</p>
 <p>You can now choose Red Hat Universal Base Image (UBI) 8, 9, or 10 for Percona Distribution clusters. That lets you migrate to Percona Operator without changing the OS inside the PostgreSQL container, so you can keep working extensions, stay aligned with your Enterprise Linux version, or move to a newer UBI when you are ready.</p>
 <p>UBI is the operating system inside the PostgreSQL container. PostgreSQL uses OS-provided <code>glibc</code> and ICU libraries to sort and compare text, and each UBI major version ships different library versions. The UBI choice is part of the database runtime.</p>
 <p>By default, images that ship with the Operator are based on UBI 9 and have no OS version in the tag, for example <code>docker.io/percona/percona-distribution-postgresql:18.7.1-2</code>. UBI 8 and UBI 10 images add the OS version to the tag:</p>
-<div class="highlight"><pre><span></span><code>docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8
+<div class="language-text highlight"><pre><span></span><code>docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi8-arm64
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi10
 docker.io/percona/percona-distribution-postgresql:18.7.1-2-ubi10-arm64
@@ -7901,7 +7901,7 @@ Stay on UBI 8 when older extensions or Enterprise Linux 8 requirements still app
 <h3 id="custom-extensions-on-rancher-rke2">Custom extensions on Rancher (RKE2)<a data-markdown-ignore class="headerlink" href="#custom-extensions-on-rancher-rke2" title="Permanent link">¶</a></h3>
 <p>When you enable custom extensions, the Operator restarts the cluster’s Pods. On Rancher (RKE2) clusters, a former primary may fail to rejoin the cluster as the replica if it has a diverged timeline. </p>
 <p>The affected Pod’s PostgreSQL log shows the following:</p>
-<div class="highlight"><pre><span></span><code>LOG:  invalid xl_info in checkpoint record
+<div class="language-text highlight"><pre><span></span><code>LOG:  invalid xl_info in checkpoint record
 PANIC:  could not locate a valid checkpoint record at &lt;LSN&gt;
 </code></pre></div>
 <p>To recover, you must manually <a href="../reinit.html#reinitialize-by-deleting-replica-pod-and-its-persistentvolumeclaim">reinitialize the replica</a>. Before doing so, check if this replica has any transactions that are not replicated anywhere else. Then remove its data directory and let the instance perform a full copy from the primary.</p>

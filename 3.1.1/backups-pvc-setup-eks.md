@@ -4,7 +4,7 @@
 
 This tutorial walks you through setting up PVC snapshots for Percona Operator for PostgreSQL on Amazon Elastic Kubernetes Service (EKS). EKS has specific requirements that differ from other Kubernetes providers such as GKE.
 
-For a high-level explanation of PVC snapshots, see the [PVC snapshot support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html#overview) chapter.
+For a high-level explanation of PVC snapshots, see the [PVC snapshot support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md#overview) chapter.
 
 ## Prerequisites
 
@@ -18,17 +18,17 @@ EKS requires specific addons, a `gp3` storage class, and a matching VolumeSnapsh
 
 ## Before you start
 
-1. Check the [prerequisites](#prerequisites) and [limitations](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html#limitations)
+1. Check the [prerequisites](#prerequisites) and [limitations](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md#limitations)
 
 1. Clone the Operator repository to be able to edit manifests:
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    ```
 
 1. Export the namespace where you run your cluster as an environment variable:
 
-   ```
+   ```bash
    export NAMESPACE=<namespace>
    ```
 
@@ -42,7 +42,7 @@ EKS requires two addons for volume snapshots: the Amazon EBS CSI driver and the 
 
 If you deploy the cluster with `eksctl` or a similar tool, include these addons in your cluster configuration:
 
-```
+```yaml
 addons:
   - name: aws-ebs-csi-driver
     wellKnownPolicies:
@@ -59,7 +59,7 @@ nodeGroups:
 
 If your cluster already exists, enable the addons with the AWS CLI:
 
-```
+```bash
 aws eks create-addon \
   --cluster-name <CLUSTER_NAME> \
   --addon-name aws-ebs-csi-driver \
@@ -80,7 +80,7 @@ The default `gp2` storage class on EKS doesn’t support volume snapshots. You m
 
    ebs-gp3-storage-class.yaml
 
-   ```
+   ```yaml
    apiVersion: storage.k8s.io/v1
    kind: StorageClass
    metadata:
@@ -94,7 +94,7 @@ The default `gp2` storage class on EKS doesn’t support volume snapshots. You m
 
 1. Apply the storage class:
 
-   ```
+   ```bash
    kubectl apply -f ebs-gp3-storage-class.yaml
    ```
 
@@ -104,7 +104,7 @@ The default `gp2` storage class on EKS doesn’t support volume snapshots. You m
 
    ebs-gp3-snapshot-class.yaml
 
-   ```
+   ```yaml
    apiVersion: snapshot.storage.k8s.io/v1
    kind: VolumeSnapshotClass
    metadata:
@@ -115,13 +115,13 @@ The default `gp2` storage class on EKS doesn’t support volume snapshots. You m
 
 1. Apply the VolumeSnapshotClass:
 
-   ```
+   ```bash
    kubectl apply -f ebs-gp3-snapshot-class.yaml
    ```
 
    Expected output
 
-   ```
+   ```text
    volumesnapshotclass.snapshot.storage.k8s.io/ebs-csi-gp3 created
    ```
 
@@ -131,7 +131,7 @@ If you have the Operator Deployment up and running, you can edit the `deploy/ope
 
 1. Edit the `deploy/operator.yaml` or `deploy/bundle.yaml` and set the `PGO_FEATURE_GATES` environment variable for the Operator Deployment to `"BackupSnapshots=true"`:
 
-   ```
+   ```yaml
    spec:
      containers:
      - name: percona-postgresql-operator
@@ -142,13 +142,13 @@ If you have the Operator Deployment up and running, you can edit the `deploy/ope
 
 1. Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/operator.yaml -n $NAMESPACE
    ```
 
    or
 
-   ```
+   ```bash
    kubectl apply --server-side -f deploy/bundle.yaml -n $NAMESPACE
    ```
 
@@ -158,7 +158,7 @@ You must reference the `VolumeSnapshotClass` in your cluster Custom Resource.
 
 1. Check the name of the `VolumeSnapshotClass` that works with your storage. You can list available classes with:
 
-   ```
+   ```bash
    kubectl get volumesnapshotclasses
    ```
 
@@ -166,7 +166,7 @@ You must reference the `VolumeSnapshotClass` in your cluster Custom Resource.
 
    Here’s the example configuration:
 
-   ```
+   ```yaml
    spec:
      instances:
      - name: instance1
@@ -184,7 +184,7 @@ You must reference the `VolumeSnapshotClass` in your cluster Custom Resource.
    - `className` - the name of the `VolumeSnapshotClass`
    - `mode` - how to make backups. `offline` is currently the only supported mode.
 
-   ```
+   ```yaml
    spec:
      backups:
        volumeSnapshots:
@@ -194,8 +194,8 @@ You must reference the `VolumeSnapshotClass` in your cluster Custom Resource.
 
 1. Apply the configuration to update the cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
-Once configured, snapshots are created automatically when you [make a manual on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#make-an-on-demand-backup-from-a-pvc-snapshot) or when [a scheduled backup runs](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.html#make-a-scheduled-snapshot-based-backup).
+Once configured, snapshots are created automatically when you [make a manual on-demand backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#make-an-on-demand-backup-from-a-pvc-snapshot) or when [a scheduled backup runs](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-usage.md#make-a-scheduled-snapshot-based-backup).

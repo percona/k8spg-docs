@@ -13,7 +13,7 @@ You can also specify retention type for full backups as `<repo name>-retention-f
 
 You can set both backup type and retention policy for each of 4 repositories as follows.
 
-```
+```yaml
 backups:
     pgbackrest:
 ...
@@ -25,7 +25,7 @@ backups:
 
 Differential retention can be set in a similar way:
 
-```
+```yaml
 backups:
     pgbackrest:
 ...

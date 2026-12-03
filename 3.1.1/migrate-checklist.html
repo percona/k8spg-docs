@@ -129,7 +129,7 @@ PostgreSQL data volume all reuse the source PGDATA files. For all these methods,
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md"></head>
   
   
     
@@ -139,7 +139,7 @@ PostgreSQL data volume all reuse the source PGDATA files. For all these methods,
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-checklist.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7404,41 +7404,41 @@ PostgreSQL data volume all reuse the source PGDATA files. For all these methods,
 <h2 id="compare-postgresql-major-versions">Compare PostgreSQL major versions<a data-markdown-ignore class="headerlink" href="#compare-postgresql-major-versions" title="Permanent link">¶</a></h2>
 <p>The PostgreSQL major version of the source and target database images must match.</p>
 <p>Check the source (Crunchy) PostgreSQL version:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;source-postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;source-postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>postgres<span class="w"> </span>--version
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="highlight"><pre><span></span><code>postgres (PostgreSQL) 18.6
+<div class="language-text highlight"><pre><span></span><code>postgres (PostgreSQL) 18.6
 </code></pre></div>
 </details>
 <p>Check the version in the target Percona image as well. Find tags in <a href="images.html">Percona certified images</a>. If the Percona cluster is not running yet, start a temporary Pod from the target image:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>pg-image-check<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>pg-image-check<span class="w"> </span>--rm<span class="w"> </span>-it<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--image<span class="o">=</span>&lt;percona-postgres-image&gt;<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>postgres<span class="w"> </span>--version
 </code></pre></div>
 <p>The major versions must match, for example:</p>
-<div class="highlight"><pre><span></span><code>Source: postgres (PostgreSQL) 18.6
+<div class="language-text highlight"><pre><span></span><code>Source: postgres (PostgreSQL) 18.6
 Target: postgres (PostgreSQL) 18.6 - Percona Server for PostgreSQL 18.6.1
 </code></pre></div>
 <p>A difference in the minor version is normally supported by PostgreSQL’s physical storage format, but the target minor version should be equal to or newer than the source.</p>
 <p>Do not reuse <code>PGDATA</code> or restore a physical backup directly into a different PostgreSQL major version.</p>
 <h2 id="compare-cpu-architecture">Compare CPU architecture<a data-markdown-ignore class="headerlink" href="#compare-cpu-architecture" title="Permanent link">¶</a></h2>
 <p>Check the architecture of both the source and target PostgreSQL containers:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;source-postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>uname<span class="w"> </span>-m
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;source-postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>uname<span class="w"> </span>-m
 kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;percona-postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>uname<span class="w"> </span>-m
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="highlight"><pre><span></span><code>x86_64
+<div class="language-text highlight"><pre><span></span><code>x86_64
 </code></pre></div>
 <p>or:</p>
-<div class="highlight"><pre><span></span><code>aarch64
+<div class="language-text highlight"><pre><span></span><code>aarch64
 </code></pre></div>
 </details>
 <p>The source and target must use the same architecture.</p>
 <p>For example:</p>
-<div class="highlight"><pre><span></span><code>x86_64 -&gt; x86_64    OK
+<div class="language-text highlight"><pre><span></span><code>x86_64 -&gt; x86_64    OK
 ARM64  -&gt; ARM64     OK
 x86_64 -&gt; ARM64     Not OK
 </code></pre></div>
@@ -7463,26 +7463,26 @@ x86_64 -&gt; ARM64     Not OK
 <h3 id="check-operating-system-and-glibc">Check operating system and glibc<a data-markdown-ignore class="headerlink" href="#check-operating-system-and-glibc" title="Permanent link">¶</a></h3>
 <p>Run these commands against the source Crunchy Pod. Repeat them against the target Percona image.</p>
 <p>Check the operating system used by the PostgreSQL container:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>cat<span class="w"> </span>/etc/os-release
 </code></pre></div>
 <p>Check the <code>glibc</code> package build. The output includes the release number after the version, so it shows a change that the version alone hides:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>&lt;postgres-pod&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>rpm<span class="w"> </span>-q<span class="w"> </span>glibc
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="highlight"><pre><span></span><code>glibc-2.34-275.el9_8.x86_64
+<div class="language-text highlight"><pre><span></span><code>glibc-2.34-275.el9_8.x86_64
 </code></pre></div>
 </details>
 <p>If the cluster with the target image doesn’t exist yet, start a temporary Pod from the image and run the same command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>glibc-check<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>glibc-check<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--image<span class="o">=</span>&lt;postgres-image&gt;<span class="w"> </span>--command<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>rpm<span class="w"> </span>-q<span class="w"> </span>glibc
 </code></pre></div>
 <p>Run the commands for the current image and for the target image, then compare the full output. If the output is the same, the collation rules are the same. If any part differs, including the release number, assess whether the change affects the locales your databases use.</p>
 <p>Also check that every locale your databases use exists in the target image:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>locale-check<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>locale-check<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--image<span class="o">=</span>&lt;postgres-image&gt;<span class="w"> </span>--command<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>locale<span class="w"> </span>-a
 </code></pre></div>
@@ -7496,13 +7496,13 @@ x86_64 -&gt; ARM64     Not OK
 </li>
 <li>
 <p><a href="connect.html">Connect to PostgreSQL</a> and list the default locale and locale provider of each database:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">datname</span><span class="p">,</span><span class="w"> </span><span class="n">datlocprovider</span><span class="p">,</span><span class="w"> </span><span class="n">datcollate</span><span class="p">,</span><span class="w"> </span><span class="n">datcollversion</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">datname</span><span class="p">,</span><span class="w"> </span><span class="n">datlocprovider</span><span class="p">,</span><span class="w"> </span><span class="n">datcollate</span><span class="p">,</span><span class="w"> </span><span class="n">datcollversion</span>
 <span class="k">FROM</span><span class="w"> </span><span class="n">pg_database</span>
 <span class="k">WHERE</span><span class="w"> </span><span class="n">datallowconn</span><span class="p">;</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>  datname  | datlocprovider | datcollate  | datcollversion
+<div class="language-text no-copy highlight"><pre><span></span><code>  datname  | datlocprovider | datcollate  | datcollversion
 -----------+----------------+-------------+----------------
  postgres  | c              | en_US.UTF-8 | 2.34
  template1 | c              | en_US.UTF-8 | 2.34
@@ -7514,7 +7514,7 @@ x86_64 -&gt; ARM64     Not OK
 </li>
 <li>
 <p>In every database, list the collations that columns, indexes, constraints, generated columns, views and partition keys use. Any of them can set a collation that differs from the database default:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">collname</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">collation</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">collprovider</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">collcollate</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">locale</span><span class="p">,</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">collname</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">collation</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">collprovider</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">collcollate</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">locale</span><span class="p">,</span>
 <span class="w">       </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">objects</span>
 <span class="k">FROM</span><span class="w"> </span><span class="n">pg_depend</span><span class="w"> </span><span class="n">d</span>
 <span class="k">JOIN</span><span class="w"> </span><span class="n">pg_collation</span><span class="w"> </span><span class="k">c</span>
@@ -7528,7 +7528,7 @@ x86_64 -&gt; ARM64     Not OK
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code> collation  | collprovider |   locale    | objects
+<div class="language-text no-copy highlight"><pre><span></span><code> collation  | collprovider |   locale    | objects
 ------------+--------------+-------------+---------
  C.utf8     | c            | C.utf8      |       1
  default    | d            | en_US.UTF-8 |
@@ -7544,13 +7544,13 @@ x86_64 -&gt; ARM64     Not OK
 <ol>
 <li>
 <p>Export the distinct values of the text columns that use the locale to one file on your workstation. Only values in indexes, partition keys and constraints can break, so export only those columns. In <code>psql</code>, run:</p>
-<div class="highlight"><pre><span></span><code><span class="err">\</span><span class="k">copy</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">column</span><span class="o">&gt;</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="w"> </span><span class="k">UNION</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">column</span><span class="o">&gt;</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="n">other_table</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'values.txt'</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="err">\</span><span class="k">copy</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">column</span><span class="o">&gt;</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="k">table</span><span class="o">&gt;</span><span class="w"> </span><span class="k">UNION</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">&lt;</span><span class="k">column</span><span class="o">&gt;</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="n">other_table</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'values.txt'</span>
 </code></pre></div>
 <p>List every such column with that locale in the query. Include values with accented letters, punctuation and non-Latin characters if your data has them.</p>
 </li>
 <li>
 <p>Sort the same file in a temporary Pod of the current image and of the target image. The command prints a checksum of the sorted output, or a message if the image doesn’t have the locale:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>sort-check<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>run<span class="w"> </span>sort-check<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--rm<span class="w"> </span>-i<span class="w"> </span>--restart<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--image<span class="o">=</span>&lt;postgres-image&gt;<span class="w"> </span>--command<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'if LC_ALL=&lt;locale&gt; locale 2&gt;&amp;1 &gt;/dev/null | grep -q .; then echo "Locale &lt;locale&gt; is missing in this image"; else LC_ALL=&lt;locale&gt; sort | md5sum; fi'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>&lt;<span class="w"> </span>values.txt
@@ -7611,7 +7611,7 @@ x86_64 -&gt; ARM64     Not OK
 <h3 id="record-extensions-on-the-source">Record extensions on the source<a data-markdown-ignore class="headerlink" href="#record-extensions-on-the-source" title="Permanent link">¶</a></h3>
 <p>Record the extension name and version in every application database before you migrate.</p>
 <p>Extensions are installed per database. Check every application database, not only <code>postgres</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span>
 <span class="w">    </span><span class="n">extname</span><span class="p">,</span>
 <span class="w">    </span><span class="n">extversion</span>
 <span class="k">FROM</span><span class="w"> </span><span class="n">pg_extension</span>
@@ -7619,7 +7619,7 @@ x86_64 -&gt; ARM64     Not OK
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="highlight"><pre><span></span><code>extname             | extversion
+<div class="language-text highlight"><pre><span></span><code>extname             | extversion
 --------------------+-----------
 plpgsql             | 1.0
 pg_stat_statements  | 1.12
@@ -7628,7 +7628,7 @@ pgcrypto            | 1.3
 </code></pre></div>
 </details>
 <p>Record the libraries PostgreSQL loads at startup:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_preload_libraries</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">shared_preload_libraries</span><span class="p">;</span>
 </code></pre></div>
 <h3 id="enable-built-in-extensions">Enable built-in extensions<a data-markdown-ignore class="headerlink" href="#enable-built-in-extensions" title="Permanent link">¶</a></h3>
 <p>Percona Distribution for PostgreSQL ships a defined set of extensions. Their versions can differ from the Crunchy image. Compare your list with the <a href="https://docs.percona.com/postgresql/latest/extensions.html">extensions shipped with Percona Distribution for PostgreSQL</a>.</p>
@@ -7684,14 +7684,14 @@ pgcrypto            | 1.3
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio"><input id="__tabbed_1_2" name="__tabbed_1" type="radio"><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_1_1">Operator version 3.0.0</label><label for="__tabbed_1_2">Operator version 3.1.0</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">builtin</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">pgvector</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgvector</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -7731,7 +7731,7 @@ pgcrypto            | 1.3
 </tbody>
 </table>
 <p>On Operator 3.0.0, first package and configure both as custom extensions by following <a href="custom-extensions.html#add-custom-extensions">Add custom extensions</a>. After you configure <code>extensions.image</code> and <code>extensions.storage</code>, add these entries:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">custom</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">set_user</span>
@@ -7745,7 +7745,7 @@ pgcrypto            | 1.3
 <span class="w">          </span><span class="nt">shared_preload_libraries</span><span class="p">:</span><span class="w"> </span><span class="s">"set_user,pg_cron"</span>
 </code></pre></div>
 <p>Starting with version 3.1.0, enable the built-in flags. The Operator appends <code>set_user</code> and <code>pg_cron</code> to <code>shared_preload_libraries</code>. Set that parameter for any other preload libraries:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">set_user</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -7760,13 +7760,13 @@ pgcrypto            | 1.3
 than <code>postgres</code>, those jobs stop running after migration. The
 Operator sets <code>cron.database_name</code> to <code>postgres</code>.</p>
 <p>On the source cluster, check the current value:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">database_name</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">database_name</span><span class="p">;</span>
 </code></pre></div>
 <p>When the result is <code>postgres</code>, the existing jobs keep running. When it is another database, <code>pg_cron</code> stops reading the job list stored there. In that database, list the jobs:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">jobname</span><span class="p">,</span><span class="w"> </span><span class="n">schedule</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="k">database</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">job</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">jobname</span><span class="p">,</span><span class="w"> </span><span class="n">schedule</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="k">database</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">job</span><span class="p">;</span>
 </code></pre></div>
 <p>After the Percona cluster is running, connect to the <code>postgres</code> database and create each job again with <code>cron.schedule_in_database</code>. The last argument is the database where the command runs (<code>appdb</code> in this example):</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">schedule_in_database</span><span class="p">(</span><span class="s1">'weekly-vacuum'</span><span class="p">,</span><span class="w"> </span><span class="s1">'0 4 * * 0'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VACUUM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'appdb'</span><span class="p">);</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">schedule_in_database</span><span class="p">(</span><span class="s1">'weekly-vacuum'</span><span class="p">,</span><span class="w"> </span><span class="s1">'0 4 * * 0'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VACUUM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'appdb'</span><span class="p">);</span>
 </code></pre></div>
 <p>You can also <a href="custom-extensions.html#add-custom-extensions">add custom extensions</a> if you need them or if they are missing in Percona images. Evaluate the risk before you add any extension.</p>
 <p>After the Percona cluster reports <code>Ready</code>, check the database logs. In every database that you recorded earlier, run <code>\dx</code> and confirm that each extension is installed at the version you tested.</p>

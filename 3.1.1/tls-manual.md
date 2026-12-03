@@ -19,7 +19,7 @@ Note that you cannot use only one custom set of certificates. If you provide a c
 
 For example, you have files named `ca.crt`, `my_tls.key`, and `my_tls.crt`. Run the following command to create a custom TLS Secret named `cluster1-tls`:
 
-```
+```bash
 kubectl create secret generic -n postgres-operator cluster1-tls \
   --from-file=ca.crt=ca.crt \
   --from-file=tls.key=my_tls.key \
@@ -35,7 +35,7 @@ Next, reference your Secrets in the `deploy/cr.yaml` Custom Resource manifest as
 
 Here’s the sample configuration:
 
-```
+```yaml
 spec:
   ...
   secrets:
@@ -48,7 +48,7 @@ spec:
 
 Now you can create a cluster with your custom certificates:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml
 ```
 
@@ -60,7 +60,7 @@ To make the Operator use a custom root certificate, create a separate secret wit
 
 For example, if you have files named `my_tls.key` and `my_tls.crt` stored on your local machine, you could run the following command to create a Secret named `cluster1-ca-cert` in the `postgres-operator` namespace:
 
-```
+```bash
 kubectl create secret generic -n postgres-operator cluster1-ca-cert \
   --from-file=tls.crt=my_tls.crt \
   --from-file=tls.key=my_tls.key
@@ -68,7 +68,7 @@ kubectl create secret generic -n postgres-operator cluster1-ca-cert \
 
 You also need to specify details about this secret in your `deploy/cr.yaml` manifest:
 
-```
+```yaml
 ...
 secrets:
   customRootCATLSSecret:
@@ -96,13 +96,13 @@ Here’s how to do it:
 
 1. Check the secrets created by the Operator:
 
-   ```
+   ```bash
    kubectl get secrets
    ```
 
    Expected output
 
-   ```
+   ```text
    cluster1-cluster-ca-cert        Opaque   2      143m
    cluster1-cluster-cert           Opaque   3      143m
    cluster1-instance1-frdm-certs   Opaque   6      143m
@@ -118,13 +118,13 @@ Here’s how to do it:
 
 1. You can examine the auto-generated CA certificate (`ca.crt`) as follows:
 
-   ```
+   ```bash
    kubectl get secret/cluster1-cluster-cert -o jsonpath='{.data.ca\.crt}' | base64 --decode | openssl x509 -text -noout
    ```
 
    Expected output
 
-   ```
+   ```text
    Certificate:
        Data:
            Version: 3 (0x2)
@@ -145,13 +145,13 @@ Here’s how to do it:
 
    **External communication**
 
-   ```
+   ```bash
    kubectl get secret/cluster1-cluster-cert -o jsonpath='{.data.tls\.crt}' | base64 --decode | openssl x509 -text -noout
    ```
 
    Expected output
 
-   ```
+   ```text
    Certificate:
        Data:
           Version: 3 (0x2)
@@ -189,13 +189,13 @@ Here’s how to do it:
 
    **Internal communication**
 
-   ```
+   ```bash
    kubectl get secret/cluster1-replication-cert -o jsonpath='{.data.tls\.crt}' | base64 --decode | openssl x509 -text -noout
    ```
 
    Expected output
 
-   ```
+   ```text
    Certificate:
         Data:
              Version: 3 (0x2)
@@ -243,14 +243,14 @@ Let’s say that your cluster name is `cluster1` and the desired namespace is `p
 
 1. Set cluster context
 
-   ```
+   ```bash
    export CLUSTER_NAME=cluster1
    export NAMESPACE=postgres-operator
    ```
 
 1. Generate the root CA certificate:
 
-   ```
+   ```bash
    cat <<EOF | cfssl gencert -initca - | cfssljson -bare ca
      {
        "CN": "*",
@@ -264,7 +264,7 @@ Let’s say that your cluster name is `cluster1` and the desired namespace is `p
 
    Expected output
 
-   ```
+   ```text
    2025/07/22 18:44:00 [INFO] generating a new CA key and certificate from CSR
    2025/07/22 18:44:00 [INFO] generate received request
    2025/07/22 18:44:00 [INFO] received CSR
@@ -280,7 +280,7 @@ Let’s say that your cluster name is `cluster1` and the desired namespace is `p
 
 1. Define the CA signing policy for certificates signed by the CA.
 
-   ```
+   ```bash
    cat <<EOF > ca-config.json
      {
         "signing": {
@@ -305,7 +305,7 @@ Explanation of the values:
 
 - Generate the custom TLS certificates for external communication and sign them using the previously created CA certificate. These certificates have the Common Name (CN) `cluster1-primary.postgres-operator.svc.cluster.local`
 
-  ```
+  ```bash
   cat <<EOF | cfssl gencert -ca=ca.pem  -ca-key=ca-key.pem -config=./ca-config.json - | cfssljson -bare server
     {
        "hosts": [
@@ -335,7 +335,7 @@ Explanation of the values:
 
 - Generate the custom TLS certificates for internal communication and sign them using the previously created CA certificate. These certificates have the Common Name (CN) `_crunchyrepl`.
 
-  ```
+  ```bash
   cat <<EOF | cfssl gencert -ca=ca.pem -ca-key=ca-key.pem -config=./ca-config.json - | cfssljson -bare replication
     {
       "CN": "_crunchyrepl",

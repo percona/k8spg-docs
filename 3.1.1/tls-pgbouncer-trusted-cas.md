@@ -16,7 +16,7 @@ The following steps use Operator-managed certificates and require clients to pre
 
 1. Create a Secret that holds the CA certificate that signed your client certificates. Replace `client-ca.crt` with the path to your CA file:
 
-   ```
+   ```bash
    kubectl create secret generic client-ca \
      --from-file=ca.crt=client-ca.crt \
      -n <namespace>
@@ -28,7 +28,7 @@ The following steps use Operator-managed certificates and require clients to pre
 
    - Set `proxy.pgBouncer.config.global.client_tls_sslmode` to `verify-ca` or `verify-full`:
 
-     ```
+     ```yaml
      spec:
        proxy:
          pgBouncer:
@@ -47,7 +47,7 @@ The following steps use Operator-managed certificates and require clients to pre
 
 1. Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -55,7 +55,7 @@ The following steps use Operator-managed certificates and require clients to pre
 
    Check that the `<cluster-name>-pgbouncer` Secret contains more than one certificate in `pgbouncer-frontend.ca-roots`. For a cluster named `cluster1`:
 
-   ```
+   ```bash
    kubectl get secret cluster1-pgbouncer -n <namespace> \
      -o jsonpath='{.data.pgbouncer-frontend\.ca-roots}' \
      | base64 --decode \
@@ -70,7 +70,7 @@ Propagation of the updated Secret into PgBouncer Pods and the configuration relo
 
 Connect through the PgBouncer Service and present the client certificate and key. The client also verifies the PgBouncer server certificate with the cluster CA (from `<cluster-name>-cluster-cert` by default):
 
-```
+```bash
 psql "host=<cluster-name>-pgbouncer.<namespace>.svc \
   port=5432 \
   dbname=<database> \

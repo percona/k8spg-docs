@@ -12,4 +12,4 @@ Ready to get started with the Percona Operator for PostgreSQL? In this section, 
 
 ## Next steps
 
-[Install the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.html)
+[Install the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.md)

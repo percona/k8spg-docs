@@ -57,7 +57,7 @@ Here’s what you need to know:
 
 - You can add a special `postgres` user as one of the custom users. This user is granted access to the `postgres` database, but its privileges cannot be changed.
 
-- `logicalrepl` is reserved. When you add a [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html), the Operator creates this user with `SUPERUSER REPLICATION` and stores credentials in `<clusterName>-pguser-logicalrepl`. If you define `logicalrepl` in `spec.users`, the Operator ignores it.
+- `logicalrepl` is reserved. When you add a [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md), the Operator creates this user with `SUPERUSER REPLICATION` and stores credentials in `<clusterName>-pguser-logicalrepl`. If you define `logicalrepl` in `spec.users`, the Operator ignores it.
 
 - By default, the top-level `autoCreateUserSchema` option is set to `true`. This means each user will have automatically-created schemas in all databases listed for this user under `users.databases`.
 
@@ -70,14 +70,14 @@ Here’s what you need to know:
 **Behavior when removing or modifying users and databases:**
 
 - The Operator does **not** automatically drop users if you remove them from the Custom Resource, to prevent accidental data loss.
-- Similarly, the Operator does **not** automatically drop databases when you remove them from the Custom Resource. (See how to actually drop a database [here](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#deleting-users-and-databases).)
+- Similarly, the Operator does **not** automatically drop databases when you remove them from the Custom Resource. (See how to actually drop a database [here](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#deleting-users-and-databases).)
 - Role attributes (such as SUPERUSER) are not automatically removed if you delete them from the Custom Resource. You must specify the opposite attribute (e.g., `NOSUPERUSER`) to explicitly revoke privileges.
 
 ### Creating a new user
 
 Change `PerconaPGCluster` Custom Resource by editing your YAML manifest in the `deploy/cr.yaml` configuration file:
 
-```
+```yaml
 ...
 spec:
   users:
@@ -91,7 +91,7 @@ After you apply such changes with the usual `kubectl apply -f deploy/cr.yaml` co
 
 The following example shows how to create a new `pgtest` database and let `perconapg` user access it. The appropriate Custom Resource fragment will look as follows:
 
-```
+```yaml
 ...
 spec:
   users:
@@ -114,7 +114,7 @@ To have the Operator generate a new password, remove the existing `password` fie
 
 For example, to generate a new password for the user `cluster1` in the PostgreSQL cluster `cluster1` running in the `postgres-operator` namespace, use the following `kubectl patch` command:
 
-```
+```bash
 kubectl patch secret -n postgres-operator cluster1-pguser-cluster1 -p '{"data":{"password":""}}'
 ```
 
@@ -145,13 +145,13 @@ Here’s how to set a custom password within a Secret with a custom name:
 
 1. Export your namespace as an environment variable
 
-   ```
+   ```bash
    export NAMESPACE=postgres-operator
    ```
 
 1. Create a Secrets object. For example, `cat-credentials`:
 
-   ```
+   ```bash
    kubectl apply -n $NAMESPACE -f - <<EOF
    apiVersion: v1
    kind: Secret
@@ -165,7 +165,7 @@ Here’s how to set a custom password within a Secret with a custom name:
 
    Sample output
 
-   ```
+   ```text
    secret/cat-credentials created
    ```
 
@@ -173,7 +173,7 @@ Here’s how to set a custom password within a Secret with a custom name:
 
    **via cr.yaml**
 
-   ```
+   ```yaml
     users:
      - name: cat
        databases:
@@ -184,7 +184,7 @@ Here’s how to set a custom password within a Secret with a custom name:
 
    Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
@@ -192,7 +192,7 @@ Here’s how to set a custom password within a Secret with a custom name:
 
    To update a running cluster, use the `kubectl patch` command:
 
-   ```
+   ```bash
    kubectl patch pg cluster1 -n $NAMESPACE --type=merge --patch '{
    "spec": {
      "users": [
@@ -209,23 +209,23 @@ Here’s how to set a custom password within a Secret with a custom name:
 
 1. After you update the cluster, the Operator updates the Secret with the login credentials and connection information. View the Secret object to verify this with this command:
 
-   ```
+   ```bash
    kubectl get secret cat-credentials -o yaml -n $NAMESPACE
    ```
 
-1. Verify that the user is created by [connecting to the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html) as your custom user.
+1. Verify that the user is created by [connecting to the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md) as your custom user.
 
 #### Password rotation
 
 If you want to rotate a user’s password, just remove the old password in the corresponding Secret: the Operator will immediately generate a new password and save it to the appropriate Secret. You can remove the old password with the `kubectl patch secret` command:
 
-```
+```bash
 kubectl patch secret <clusterName>-pguser-<userName> -p '{"data":{"password":""}}'
 ```
 
 In the same way you can update a password with your custom one for the user. Do it as follows:
 
-```
+```bash
 kubectl patch secret <clusterName>-pguser-<userName> -p '{"stringData":{"password":"<custom_password>", "verifier":""}}'
 ```
 
@@ -237,7 +237,7 @@ You can set role privileges by using the standard [role attributes](https://www.
 
 The following example will make the `perconapg` a superuser. You can add the following to the spec in your `deploy/cr.yaml`:
 
-```
+```yaml
 ...
 spec:
   users:
@@ -251,7 +251,7 @@ Apply changes with the usual `kubectl apply -f deploy/cr.yaml` command.
 
 If you want to add multiple privileges, you can use a space-separated list as follows:
 
-```
+```yaml
 ...
 spec:
   users:
@@ -265,7 +265,7 @@ spec:
 
 To revoke the superuser privilege afterwards, apply the following configuration:
 
-```
+```yaml
 ...
 spec:
   users:
@@ -279,7 +279,7 @@ spec:
 
 By default, the Operator does not create the `postgres` user. You can create it by applying the following change to your Custom Resource:
 
-```
+```yaml
 ...
 spec:
   users:
@@ -292,14 +292,14 @@ This will create a Secret named `<clusterName>-pguser-postgres` that contains th
 
 The Operator does not delete users and databases automatically. After you remove the user from the Custom Resource, it will continue to exist in your cluster. To remove a user and all of its objects, as a superuser you will need to run `DROP OWNED` in each database the user has objects in, and `DROP ROLE` in your PostgreSQL cluster.
 
-```
+```sql
 DROP OWNED BY perconapg;
 DROP ROLE perconapg;
 ```
 
 For databases, you should run the `DROP DATABASE` command as a superuser:
 
-```
+```sql
 DROP DATABASE pgtest;
 ```
 
@@ -314,9 +314,9 @@ Do not define these names in `spec.users` or in a custom pgBouncer users Secret.
 
 ### Superuser and pgBouncer
 
-For security reasons we do not allow superusers to connect to cluster through pgBouncer by default. As a superuser, you can connect through the `primary` service. Read more about this service in [Expose the cluster documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.html).
+For security reasons we do not allow superusers to connect to cluster through pgBouncer by default. As a superuser, you can connect through the `primary` service. Read more about this service in [Expose the cluster documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md).
 
-Otherwise you can use the [proxy.pgBouncer.exposeSuperusers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#proxypgbouncerexposesuperusers) Custom Resource option to enable superusers to connect via pgBouncer.
+Otherwise you can use the [proxy.pgBouncer.exposeSuperusers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#proxypgbouncerexposesuperusers) Custom Resource option to enable superusers to connect via pgBouncer.
 
 #### Add extra users to the pgBouncer authentication file
 
@@ -328,13 +328,13 @@ The steps are:
 
 1. Export your namespace as an environment variable:
 
-   ```
+   ```bash
    export NAMESPACE=<my-namespace>
    ```
 
 1. Create a Secret. Each key is a pgBouncer username and each value is the password:
 
-   ```
+   ```bash
    kubectl apply -n $NAMESPACE -f - <<EOF
    apiVersion: v1
    kind: Secret
@@ -348,7 +348,7 @@ The steps are:
 
    Sample output
 
-   ```
+   ```text
    secret/pgbouncer-users created
    ```
 
@@ -356,7 +356,7 @@ The steps are:
 
    **via cr.yaml**
 
-   ```
+   ```yaml
    spec:
      proxy:
        pgBouncer:
@@ -366,7 +366,7 @@ The steps are:
 
    Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
@@ -374,7 +374,7 @@ The steps are:
 
    To update a running cluster, use the `kubectl patch` command:
 
-   ```
+   ```bash
    kubectl patch pg cluster1 -n $NAMESPACE --type=merge --patch '{
      "spec": {
        "proxy": {
@@ -390,7 +390,7 @@ The steps are:
 
 1. Verify that the Operator appended the user to the generated authentication file:
 
-   ```
+   ```bash
    kubectl get secret cluster1-pgbouncer -n $NAMESPACE \
      -o jsonpath='{.data.pgbouncer-users.txt}' | base64 --decode
    ```

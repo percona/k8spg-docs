@@ -6,7 +6,7 @@ Percona Operator for PostgreSQL is a custom controller that will manage your Pos
 
 We recommend installing the Operator with the [kubectl](https://kubernetes.io/docs/tasks/tools/) command line utility. It is the universal way to interact with Kubernetes. Alternatively, you can install the Operator using the [Helm](https://github.com/helm/helm) package manager.
 
-[Install with kubectl](#prerequisites) [Install with Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.html)
+[Install with kubectl](#prerequisites) [Install with Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.md)
 
 ## What you will install
 
@@ -25,7 +25,7 @@ The default Percona Distribution for PostgreSQL configuration includes:
 - a pgBackRest repository host instance – a dedicated instance in your cluster that stores filesystem backups made with pgBackRest - a backup and restore utility.
 - a PMM client instance - a monitoring and management tool for PostgreSQL that provides a way to monitor and manage your database. It runs as a sidecar container in the database Pods.
 
-Read more about the default components in [Architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.html).
+Read more about the default components in [Architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.md).
 
 ## Prerequisites
 
@@ -33,14 +33,14 @@ To install Percona Operator for PostgreSQL, you need the following:
 
 1. The **kubectl** tool to manage and deploy applications on Kubernetes, included in most Kubernetes distributions. Install not already installed, [follow its official installation instructions](https://kubernetes.io/docs/tasks/tools/install-kubectl/) .
 
-1. A Kubernetes environment. You can deploy it on [Minikube](https://github.com/kubernetes/minikube) for testing purposes or using any cloud provider of your choice. Check the list of our [officially supported platforms](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#supported-platforms).
+1. A Kubernetes environment. You can deploy it on [Minikube](https://github.com/kubernetes/minikube) for testing purposes or using any cloud provider of your choice. Check the list of our [officially supported platforms](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#supported-platforms).
 
    See also
 
-   - [Set up Minikube](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/minikube.html#set-up-minikube)
-   - [Create and configure the GKE cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/gke.html#create-and-configure-the-gke-cluster)
-   - [Set up Amazon Elastic Kubernetes Service](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/eks.html#software-installation)
-   - [Create and configure the AKS cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.html)
+   - [Set up Minikube](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/minikube.md#set-up-minikube)
+   - [Create and configure the GKE cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/gke.md#create-and-configure-the-gke-cluster)
+   - [Set up Amazon Elastic Kubernetes Service](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/eks.md#software-installation)
+   - [Create and configure the AKS cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/aks.md)
 
 ## Procedure
 
@@ -48,13 +48,13 @@ Here’s a sequence of steps to follow:
 
 1. Create the Kubernetes namespace for your cluster. It is a good practice to isolate workloads in Kubernetes by installing the Operator in a custom namespace. For example, let’s name it `postgres-operator`:
 
-   ```
+   ```bash
    kubectl create namespace postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    namespace/postgres-operator was created
    ```
 
@@ -62,13 +62,13 @@ Here’s a sequence of steps to follow:
 
 1. Deploy the Operator [using](https://kubernetes.io/docs/reference/using-api/server-side-apply/) the following command:
 
-   ```
+   ```bash
    kubectl apply --server-side -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/bundle.yaml -n postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    customresourcedefinition.apiextensions.k8s.io/crunchybridgeclusters.postgres-operator.crunchydata.com serverside-applied
    customresourcedefinition.apiextensions.k8s.io/perconapgbackups.pgv2.percona.com serverside-applied
    customresourcedefinition.apiextensions.k8s.io/perconapgclusters.pgv2.percona.com serverside-applied
@@ -87,19 +87,19 @@ Here’s a sequence of steps to follow:
 
 1. Deploy Percona Distribution for PostgreSQL cluster:
 
-   ```
+   ```bash
    kubectl apply -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/cr.yaml -n postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster1 created
    ```
 
 1. Check the Operator and replica set Pods status.
 
-   ```
+   ```bash
    kubectl get pg -n postgres-operator
    ```
 
@@ -107,13 +107,13 @@ Here’s a sequence of steps to follow:
 
    Expected output
 
-   ```
+   ```text
    NAME       ENDPOINT                                   STATUS   POSTGRES   PGBOUNCER   AGE
    cluster1   cluster1-pgbouncer.postgres-operator.svc   ready    3          3           143m
    ```
 
-You have successfully installed and deployed the Operator with default parameters. You can check them in the [Custom Resource options reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html).
+You have successfully installed and deployed the Operator with default parameters. You can check them in the [Custom Resource options reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md).
 
 ## Next steps
 
-[Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html)
+[Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md)

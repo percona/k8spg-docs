@@ -6,7 +6,7 @@ You can configure the Percona Operator for PostgreSQL behavior by setting enviro
 
 - For installations via `kubectl`, edit the Operator Deployment manifest `deploy/operator.yaml` or `deploy/cw-operator.yaml`. Alternatively you can modify the Deployment resource in `deploy/bundle.yaml`, or `deploy/cw-bundle.yaml` files.
 - For Helm installations you can set environment variables through Helm values when you install the `percona/pg-operator` chart.
-- For installations on OpenShift, you can edit the manifests and apply them with the `oc apply` command. If you installed via the [Operator Lifecycle Manager (OLM)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/openshift.html#install-via-the-operator-lifecycle-manager-olm), you can configure environment variables through the OLM subscription.
+- For installations on OpenShift, you can edit the manifests and apply them with the `oc apply` command. If you installed via the [Operator Lifecycle Manager (OLM)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/openshift.md#install-via-the-operator-lifecycle-manager-olm), you can configure environment variables through the OLM subscription.
 
 ## Available environment variables
 
@@ -27,7 +27,7 @@ Accepted values are:
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -46,11 +46,11 @@ Controls whether the Operator sends anonymous telemetry data to Percona. Telemet
 
 When set to `true`, the Operator does not send anonymous telemetry data to Percona.
 
-Learn more about [Telemetry](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/telemetry.html).
+Learn more about [Telemetry](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/telemetry.md).
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -71,12 +71,12 @@ The value is a comma-separated list of feature gate key-value pairs. By default 
 
 Following feature gates are present:
 
-1. `AutoGrowVolumes=true` - Enables automatic PVC resize when the storage usage reaches a threshold. The Operator can trigger volume expansion for PostgreSQL data volumes and, starting with Operator version 3.1.0, for pgBackRest repository volumes on the repo host. To learn more, refer to [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html#automated-scaling-with-auto-growable-disks).
-1. `BackupSnapshots=true` - Enables [PVC snapshot support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.html) for backups and restores. When enabled and configured in the cluster Custom Resource, the Operator creates volume snapshots in coordination with pgBackRest backups, enabling much faster backups and restores for large datasets. Available as of Operator version 2.9.0.
+1. `AutoGrowVolumes=true` - Enables automatic PVC resize when the storage usage reaches a threshold. The Operator can trigger volume expansion for PostgreSQL data volumes and, starting with Operator version 3.1.0, for pgBackRest repository volumes on the repo host. To learn more, refer to [Automated scaling with auto-growable disks](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md#automated-scaling-with-auto-growable-disks).
+1. `BackupSnapshots=true` - Enables [PVC snapshot support](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pvc-snapshots.md) for backups and restores. When enabled and configured in the cluster Custom Resource, the Operator creates volume snapshots in coordination with pgBackRest backups, enabling much faster backups and restores for large datasets. Available as of Operator version 2.9.0.
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -87,7 +87,7 @@ spec:
 
 To enable multiple features, list them separated by a comma:
 
-```
+```yaml
 - name: PGO_FEATURE_GATES
   value: "AutoGrowVolumes=true,BackupSnapshots=true"
 ```
@@ -104,7 +104,7 @@ When set to `"true"`, the logs are produced in JSON format. When set to `"false"
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -131,7 +131,7 @@ To illustrate how it works:
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -146,7 +146,7 @@ Specifies which namespaces the Operator watches for Custom Resources (PerconaPGC
 
 By default, the value is set to the Operator’s own namespace from the `metadata.namespace` option via a downward API `fieldRef`:
 
-```
+```yaml
 - name: WATCH_NAMESPACE
   valueFrom:
     fieldRef:
@@ -160,14 +160,14 @@ By default, the value is set to the Operator’s own namespace from the `metadat
 
 Accepted values:
 
-- If set to a comma-separated list, the Operator watches those specific namespaces. The namespace list must include the namespace where the Operator itself is deployed. Use this approach for the [cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html).
+- If set to a comma-separated list, the Operator watches those specific namespaces. The namespace list must include the namespace where the Operator itself is deployed. Use this approach for the [cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md).
 - If set to an empty string (`""`), the Operator watches all namespaces in the Kubernetes cluster (cluster-wide mode).
 
 When you deploy the Operator in cluster-wide mode, it should be associated with the appropriate ClusterRole.
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -182,11 +182,11 @@ Specifies the Kubernetes namespace where the Operator itself is deployed and run
 
 This variable is used by the Operator to refer objects like Secrets for the normal functioning of the Operator.
 
-This is particularly important in [cluster-wide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html) deployment scenarios where the Operator manages resources across multiple namespaces.
+This is particularly important in [cluster-wide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md) deployment scenarios where the Operator manages resources across multiple namespaces.
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -205,7 +205,7 @@ Controls whether the Operator uses leader election. Leader election ensures only
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -224,7 +224,7 @@ Specifies the name of the Lease resource used for the leader lock. Leave empty t
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -243,7 +243,7 @@ Duration that non-leader candidates wait before forcing leader acquisition. This
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -262,7 +262,7 @@ Duration that the acting leader retries refreshing the lease before giving up. U
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -281,7 +281,7 @@ Duration between leader election retry attempts. Uses Go duration format (for ex
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -300,11 +300,11 @@ Specifies the TCP address that the controller binds to for serving pprof profili
 
 When set to `""` or `"0"`, pprof serving is disabled. Set it to an address such as `127.0.0.1:6060` to enable profiling. You can then use `kubectl port-forward` to access the pprof endpoints from your local machine.
 
-See [Profiling the Operator with pprof](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/troubleshoot-operator.html#profiling-the-operator-with-pprof) for usage instructions.
+See [Profiling the Operator with pprof](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/troubleshoot-operator.md#profiling-the-operator-with-pprof) for usage instructions.
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -315,7 +315,7 @@ spec:
 
 ### `CERTMANAGER_NAMESPACE`
 
-Specifies the namespace where the Operator creates the CA `Certificate` when [`tls.issuerConf.kind`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#tlsissuerconfkind) is `ClusterIssuer` and the Operator manages the CA chain. Available starting with Operator 3.1.0.
+Specifies the namespace where the Operator creates the CA `Certificate` when [`tls.issuerConf.kind`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#tlsissuerconfkind) is `ClusterIssuer` and the Operator manages the CA chain. Available starting with Operator 3.1.0.
 
 | Value type | Default        | Example           |
 | ---------- | -------------- | ----------------- |
@@ -325,11 +325,11 @@ Specifies the namespace where the Operator creates the CA `Certificate` when [`t
 
 - This variable applies only when the Operator creates cert-manager resources for a `ClusterIssuer`-based CA chain. It does not affect database Pods or TLS Secrets, which remain in the database namespace.
 - Change this value only if cert-manager is installed in a non-default namespace.
-- When you use an existing organizational `ClusterIssuer`, you typically do not need to change this variable. See [Use an existing ClusterIssuer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#use-an-existing-clusterissuer).
+- When you use an existing organizational `ClusterIssuer`, you typically do not need to change this variable. See [Use an existing ClusterIssuer](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#use-an-existing-clusterissuer).
 
 **Example configuration:**
 
-```
+```yaml
 spec:
   containers:
   - name: percona-postgresql-operator
@@ -346,11 +346,11 @@ You can update environment variables in an existing Operator Deployment by apply
 
 1. Get the current environment variables:
 
-   ```
+   ```bash
    kubectl get deployment percona-postgresql-operator -o jsonpath='{.spec.template.spec.containers[0].env}'
    ```
 
-1. Edit the output to add or change a variable (for example `PGO_WORKERS`), then apply a patch with the full `env` list. Alternatively, patch a single entry by index (see [Configure concurrency for a cluster reconciliation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reconciliation-concurrency.html)).
+1. Edit the output to add or change a variable (for example `PGO_WORKERS`), then apply a patch with the full `env` list. Alternatively, patch a single entry by index (see [Configure concurrency for a cluster reconciliation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reconciliation-concurrency.md)).
 
 ### Using Helm
 

@@ -10,7 +10,7 @@ This feature is generally available starting with the Operator version 2.9.0.
 
 1. A major upgrade introduces a downtime because the whole cluster is shut down during the upgrade. This flow is planned to be improved in future releases.
 1. During the upgrade, the Operator duplicates the data on each PVC and doesn’t remove the old version data automatically. Make sure your PVC has enough free space to store data.
-1. If the target image ships a different `glibc` build, the sorting rules of some locales can change. Before the upgrade, [check whether the change affects the locales your databases use](#assess-the-collation-risk). See the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.html#glibc-collation-changes-between-images). The upgrade runs `pg_upgrade --link`, which keeps every index as it is. The example `PerconaPGUpgrade` uses UBI 9 images. If your cluster runs on `-ubi8` or `-ubi10` images, use the upgrade and PostgreSQL images with the same suffix. Otherwise, the upgrade also changes the operating system.
+1. If the target image ships a different `glibc` build, the sorting rules of some locales can change. Before the upgrade, [check whether the change affects the locales your databases use](#assess-the-collation-risk). See the [glibc collation limitation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md#glibc-collation-changes-between-images). The upgrade runs `pg_upgrade --link`, which keeps every index as it is. The example `PerconaPGUpgrade` uses UBI 9 images. If your cluster runs on `-ubi8` or `-ubi10` images, use the upgrade and PostgreSQL images with the same suffix. Otherwise, the upgrade also changes the operating system.
 
 ## Before you start
 
@@ -18,27 +18,27 @@ This feature is generally available starting with the Operator version 2.9.0.
 
 Check the operating system used by the PostgreSQL container:
 
-```
+```bash
 kubectl exec -n <namespace> <postgres-pod> -c database -- \
   cat /etc/os-release
 ```
 
 Check the `glibc` package build. The output includes the release number after the version, so it shows a change that the version alone hides:
 
-```
+```bash
 kubectl exec -n <namespace> <postgres-pod> -c database -- \
   rpm -q glibc
 ```
 
 Sample output
 
-```
+```text
 glibc-2.34-275.el9_8.x86_64
 ```
 
 If the cluster with the target image doesn’t exist yet, start a temporary Pod from the image and run the same command:
 
-```
+```bash
 kubectl run glibc-check -n <namespace> --rm -i --restart=Never \
   --image=<postgres-image> --command -- \
   rpm -q glibc
@@ -48,7 +48,7 @@ Run the commands for the current image and for the target image, then compare th
 
 Also check that every locale your databases use exists in the target image:
 
-```
+```bash
 kubectl run locale-check -n <namespace> --rm -i --restart=Never \
   --image=<postgres-image> --command -- \
   locale -a
@@ -62,9 +62,9 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
 1. If the `glibc` build is the same in the current and the target image, and the ICU libraries match, stop here. The collation rules don’t change.
 
-1. [Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html) and list the default locale and locale provider of each database:
+1. [Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md) and list the default locale and locale provider of each database:
 
-   ```
+   ```sql
    SELECT datname, datlocprovider, datcollate, datcollversion
    FROM pg_database
    WHERE datallowconn;
@@ -72,7 +72,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    Sample output
 
-   ```
+   ```text
      datname  | datlocprovider | datcollate  | datcollversion
    -----------+----------------+-------------+----------------
     postgres  | c              | en_US.UTF-8 | 2.34
@@ -86,7 +86,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
 1. In every database, list the collations that columns, indexes, constraints, generated columns, views and partition keys use. Any of them can set a collation that differs from the database default:
 
-   ```
+   ```sql
    SELECT c.collname AS collation, c.collprovider, c.collcollate AS locale,
           count(*) AS objects
    FROM pg_depend d
@@ -102,7 +102,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    Sample output
 
-   ```
+   ```text
     collation  | collprovider |   locale    | objects
    ------------+--------------+-------------+---------
     C.utf8     | c            | C.utf8      |       1
@@ -120,7 +120,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    1. Export the distinct values of the text columns that use the locale to one file on your workstation. Only values in indexes, partition keys and constraints can break, so export only those columns. In `psql`, run:
 
-      ```
+      ```sql
       \copy (SELECT <column> FROM <table> UNION SELECT <column> FROM <other_table>) TO 'values.txt'
       ```
 
@@ -128,7 +128,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 
    1. Sort the same file in a temporary Pod of the current image and of the target image. The command prints a checksum of the sorted output, or a message if the image doesn’t have the locale:
 
-      ```
+      ```bash
       kubectl run sort-check -n <namespace> --rm -i --restart=Never \
         --image=<postgres-image> --command -- \
         sh -c 'if LC_ALL=<locale> locale 2>&1 >/dev/null | grep -q .; then echo "Locale <locale> is missing in this image"; else LC_ALL=<locale> sort | md5sum; fi' \
@@ -144,7 +144,7 @@ A `glibc` change usually updates the sorting rules of only a few locales. Your d
 1. Decide:
 
    - No locale on your list changed: you don’t need to repair anything.
-   - A locale on your list changed, or you can’t confirm that it didn’t: plan a repair. [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.html) tells you whether you need the full procedure or a targeted repair, and how to rehearse it. Stop writes before you change the image: from the moment a Pod starts on the new image, the old indexes let duplicate keys in.
+   - A locale on your list changed, or you can’t confirm that it didn’t: plan a repair. [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md) tells you whether you need the full procedure or a targeted repair, and how to rehearse it. Stop writes before you change the image: from the moment a Pod starts on the new image, the old indexes let duplicate keys in.
 
 If you need a repair, stop application traffic before you start the upgrade. The Operator starts the cluster as soon as the upgrade finishes, so applications can connect before you [repair the affected objects](#check-collation).
 
@@ -157,7 +157,7 @@ If you need a repair, stop application traffic before you start the upgrade. The
 
 To start the upgrade, you need to create a special `PerconaPGUpgrade` resource. This resource refers to the special *Operator upgrade image* and contains the information about the existing and target major versions. Find the example `PerconaPGUpgrade` configuration file in `deploy/upgrade.yaml`:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGUpgrade
 metadata:
@@ -172,11 +172,11 @@ spec:
   toPgBackRestImage: docker.io/percona/percona-pgbackrest:2.60.1-2
 ```
 
-As you can see, the manifest includes image names for the database cluster components (PostgreSQL, pgBouncer, and pgBackRest). You can find them [in the list of certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html) for the current Operator release. For older versions, please refer to the [old releases documentation archive](https://docs.percona.com/legacy-documentation/) .
+As you can see, the manifest includes image names for the database cluster components (PostgreSQL, pgBouncer, and pgBackRest). You can find them [in the list of certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md) for the current Operator release. For older versions, please refer to the [old releases documentation archive](https://docs.percona.com/legacy-documentation/) .
 
 Apply this manifest to start the upgrade:
 
-```
+```bash
 kubectl apply -f deploy/upgrade.yaml -n <namespace>
 ```
 
@@ -189,41 +189,41 @@ During the upgrade flow, the Operator:
 
 ## Post-upgrade steps
 
-1. The `pgaudit` extension is not upgraded automatically. If you use this extension, you must drop and recreate it **in each database** where it is installed. [Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.html) with the privileges of the superuser and run the following commands:
+1. The `pgaudit` extension is not upgraded automatically. If you use this extension, you must drop and recreate it **in each database** where it is installed. [Connect to PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/connect.md) with the privileges of the superuser and run the following commands:
 
-   ```
+   ```sql
    DROP EXTENSION pgaudit;
    CREATE EXTENSION pgaudit;
    ```
 
    Repeat for every database where the `pgaudit` extension is installed.
 
-1. A successful major upgrade invalidates existing [logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html). After the cluster is `ready`, [reseed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html#reseed-a-logical-replica) each logical replica.
+1. A successful major upgrade invalidates existing [logical replicas](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md). After the cluster is `ready`, [reseed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md#reseed-a-logical-replica) each logical replica.
 
 1. If the [collation risk assessment](#assess-the-collation-risk) showed that a locale you use changed, or you couldn’t confirm that it didn’t, [repair the affected objects](#check-collation) before applications connect.
 
 ## Repair collation-affected objects
 
-If the [collation risk assessment](#assess-the-collation-risk) showed that a locale you use changed, or you couldn’t confirm that it didn’t, follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.html) as soon as the cluster is ready. Keep the applications stopped until the repair is done.
+If the [collation risk assessment](#assess-the-collation-risk) showed that a locale you use changed, or you couldn’t confirm that it didn’t, follow [Repair data after a collation change](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/collation-repair.md) as soon as the cluster is ready. Keep the applications stopped until the repair is done.
 
 ## Cleanup
 
-1. You can remove old version data at your discretion by [executing into containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-shell.html) and running the following commands (example for PostgreSQL 17):
+1. You can remove old version data at your discretion by [executing into containers](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-shell.md) and running the following commands (example for PostgreSQL 17):
 
-   ```
+   ```bash
    rm -rf /pgdata/pg17
    rm -rf /pgdata/pg17_wal
    ```
 
 1. You can also delete the `PerconaPGUpgrade` resource (this will clean up the jobs and Pods created during the upgrade):
 
-   ```
+   ```bash
    kubectl delete perconapgupgrade cluster1-17-to-18
    ```
 
 ## Troubleshooting upgrade issues
 
-If the upgrade fails for some reason, the cluster will stay in paused mode. Resume the cluster [manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause.html) to check what went wrong with upgrade (it will start with the old version). You can check the `PerconaPGUpgrade` resource with `kubectl get perconapgupgrade -o yaml` command, and [check the logs](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.html) of the upgraded Pods to debug the issue.
+If the upgrade fails for some reason, the cluster will stay in paused mode. Resume the cluster [manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause.md) to check what went wrong with upgrade (it will start with the old version). You can check the `PerconaPGUpgrade` resource with `kubectl get perconapgupgrade -o yaml` command, and [check the logs](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-logs.md) of the upgraded Pods to debug the issue.
 
 ### Failed first restore after the upgrade
 
@@ -233,7 +233,7 @@ In clusters with very low write traffic, the upgraded primary may generate very 
 
 When you make a first restore after the upgrade, the restored replicas need to replay WAL from the primary to catch up. To do that, PostgreSQL uses the `pg_rewind` tool. `pg_rewind` searches a common WAL ancestor — a point in history where both the primary and the replica share the same WAL record. If there are few WAL records, there may not be a common WAL ancestor and the replica may fail to rejoin the primary. When this happens, you see the `could not find common ancestor of the source and target cluster's timelines` error in `pg_rewind`.
 
-To address this issue, you must manually [reinitialize](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.html) the failed replica. Before doing so, check if this replica has any transactions that are not replicated anywhere else. Then remove its data directory and let the instance perform a full copy from the primary.
+To address this issue, you must manually [reinitialize](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/reinit.md) the failed replica. Before doing so, check if this replica has any transactions that are not replicated anywhere else. Then remove its data directory and let the instance perform a full copy from the primary.
 
 Alternatively, you can automate replica reinitialization with Patroni. Update the cluster configuration by setting the `spec.patroni.removeDataDirectoryOnDivergedTimelines` in the Custom Resource before the upgrade. When timeline divergence is detected, the Operator instructs Patroni to automatically remove the replica’s data and resync it from the primary.
 

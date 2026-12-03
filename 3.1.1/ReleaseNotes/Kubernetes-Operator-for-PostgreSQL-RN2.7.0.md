@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 2.7.0 (2025-07-18)
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 ## **Release Highlights**
 
@@ -14,9 +14,9 @@ The Operator is natively integrated with PMM 3, enabling you to monitor the heal
 
 Note that the Operator supports both PMM2 and PMM3. The decision on what PMM version is used depends on the authentication method you provide in the Operator configuration: PMM2 uses API keys while PMM3 uses service account token. If the Operator configuration contains both authentication methods with non-empty values, PMM3 takes the priority.
 
-To use PMM, ensure that the PMM client image is compatible with the PMM Server version. Check [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html) for the correct client image.
+To use PMM, ensure that the PMM client image is compatible with the PMM Server version. Check [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md) for the correct client image.
 
-For how to configure monitoring with PMM see the [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring-tutorial.html).
+For how to configure monitoring with PMM see the [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring-tutorial.md).
 
 ### Improved monitoring for clusters in multi-region or multi-namespace deployments in PMM
 
@@ -24,7 +24,7 @@ Now you can define a custom name for your clusters deployed in different data ce
 
 To assign a custom name, define this configuration in the Custom Resource manifest for your cluster:
 
-```
+```yaml
 spec:
   pmm:
     customClusterName: postgresql-cluster
@@ -48,7 +48,7 @@ You can now override Patroni configuration for the whole cluster as well as for 
 
 Also, you can redefine what method the Operator will use when it creates replica instances in your PostgreSQL cluster. For example, to force the Operator to use `pgbasebackup`, edit the `deploy/cr.yaml` manifest:
 
-```
+```yaml
 patroni:
   createReplicaMethods:
     - basebackup
@@ -57,7 +57,7 @@ patroni:
 
 Note that after you apply this configuration, the Operator updates the Patroni ConfigMap, but it doesn’t apply this configuration to Patroni. You must manually reload the Patroni configuration of every database instance for it to come into force.
 
-Read more about these troubleshooting methods in the [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.html#override-patroni-configuration).
+Read more about these troubleshooting methods in the [documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md#override-patroni-configuration).
 
 ## Changelog
 
@@ -112,7 +112,7 @@ Read more about these troubleshooting methods in the [documentation](https://doc
 
 - New repositories for `pgBouncer` and `pgBackRest`
 
-  Now the Operator uses the official Percona Docker images for `pgBouncer` and `pgBackRest` components. Pay attention to the new image repositories when you [upgrade the Operator and the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.html). Check the [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html) for exact image names.
+  Now the Operator uses the official Percona Docker images for `pgBouncer` and `pgBackRest` components. Pay attention to the new image repositories when you [upgrade the Operator and the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.md). Check the [Percona certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md) for exact image names.
 
 - Changes in image pulling on OpenShift
 
@@ -120,11 +120,11 @@ Read more about these troubleshooting methods in the [documentation](https://doc
 
   All Custom Resource manifests now include the registry name in image paths. This enables you to successfully install the Operator using the default manifests from Git repositories. If you upgrade the Operator and the database cluster via the command line interface, add the `docker.io` registry name to image paths for all components in the format:
 
-  ```
+  ```text
   "docker.io/percona/percona-postgresql-operator:2.7.0-ppg18.7.1-2-postgres"
   ```
 
-  Follow our [upgrade documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.html) for update guidelines.
+  Follow our [upgrade documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.md) for update guidelines.
 
 ## Supported software
 

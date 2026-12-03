@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7101,7 +7101,7 @@ AWS Secrets Manager or via <a href="https://external-secrets.io/">External Secre
 <li>Reference the Secret names</li>
 <li>
 <p>Set <code>spec.tls.certManagementPolicy</code> to <code>userProvidedOnly</code></p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
@@ -7119,7 +7119,7 @@ AWS Secrets Manager or via <a href="https://external-secrets.io/">External Secre
 </li>
 <li>
 <p>Apply the manifest:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7127,7 +7127,7 @@ AWS Secrets Manager or via <a href="https://external-secrets.io/">External Secre
 <h2 id="monitor-the-cluster-state">Monitor the cluster state<a data-markdown-ignore class="headerlink" href="#monitor-the-cluster-state" title="Permanent link">¶</a></h2>
 <p>Check the cluster state for the following conditions: <code>TLSSecretsReady</code> and <code>Progressing</code>.</p>
 <p>Run the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{range .status.conditions[?(@.type=="TLSSecretsReady" || @.type=="Progressing")]}{.type}{"\t"}{.status}{"\t"}{.reason}{"\t"}{.message}{"\n"}{end}'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{range .status.conditions[?(@.type=="TLSSecretsReady" || @.type=="Progressing")]}{.type}{"\t"}{.status}{"\t"}{.reason}{"\t"}{.message}{"\n"}{end}'</span>
 </code></pre></div>
 <p>What you should see depends on the policy. See <a href="cr-statuses.html#conditions">Custom resource statuses</a> for the full list of conditions.</p>
 <h3 id="auto">auto<a data-markdown-ignore class="headerlink" href="#auto" title="Permanent link">¶</a></h3>
@@ -7140,7 +7140,7 @@ AWS Secrets Manager or via <a href="https://external-secrets.io/">External Secre
 </ul>
 <details class="example">
 <summary>Sample output when a Secret is missing</summary>
-<div class="no-copy highlight"><pre><span></span><code>False
+<div class="language-text no-copy highlight"><pre><span></span><code>False
 TLSSecretsMissing
 Missing user-provided TLS secrets: cluster1-cluster-cert, cluster1-replication-cert. certManagementPolicy is userProvidedOnly
 </code></pre></div>
@@ -7152,7 +7152,7 @@ Missing user-provided TLS secrets: cluster1-cluster-cert, cluster1-replication-c
 <ol>
 <li>
 <p>Find the missing Secret names in the <code>TLSSecretsReady</code> message, or check the expected names. If you referenced custom Secrets, use <code>spec.secrets.customTLSSecret</code> and <code>spec.secrets.customReplicationTLSSecret</code> instead.</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>cluster1-cluster-ca-cert<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>cluster1-cluster-cert<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>cluster1-replication-cert<span class="w"> </span><span class="se">\</span>
@@ -7162,7 +7162,7 @@ Missing user-provided TLS secrets: cluster1-cluster-cert, cluster1-replication-c
 </li>
 <li>
 <p>Recreate or re-sync the Secrets. Label each one with the cluster name so the Operator watches it:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">metadata</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">labels</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">postgres-operator.crunchydata.com/cluster</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
 </code></pre></div>

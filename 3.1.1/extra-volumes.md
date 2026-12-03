@@ -15,7 +15,7 @@ This example mounts full text search dictionary files from a ConfigMap into `$SH
 
 1. Create a ConfigMap with your dictionary files. Keys become file names in the mounted directory:
 
-   ```
+   ```bash
    kubectl create configmap my-fts-dicts \
      --from-file=mydict.dict \
      --from-file=mydict.affix \
@@ -27,7 +27,7 @@ This example mounts full text search dictionary files from a ConfigMap into `$SH
 
    For Percona Distribution for PostgreSQL, `SHAREDIR` is `/usr/pgsql-<postgresVersion>/share`. Adjust the path to match your PostgreSQL major version:
 
-   ```
+   ```yaml
    spec:
      instances:
        - name: instance1
@@ -52,7 +52,7 @@ This example mounts full text search dictionary files from a ConfigMap into `$SH
 
 1. Apply the Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -62,7 +62,7 @@ The Operator restarts PostgreSQL instance Pods to apply the new mounts.
 
 Confirm that the volume appears on an instance Pod:
 
-```
+```bash
 kubectl get pod -n <namespace> \
   -l postgres-operator.crunchydata.com/instance-set=instance1 \
   -o jsonpath='{.items[0].spec.volumes[*].name}{"\n"}'
@@ -72,7 +72,7 @@ The output includes your volume name (for example, `fts-dicts`).
 
 Check that the files are present in the container:
 
-```
+```bash
 kubectl exec -n <namespace> <instance-pod> -c database -- \
   ls -l /usr/pgsql-18/share/tsearch_data/mydict.dict
 ```
@@ -80,5 +80,5 @@ kubectl exec -n <namespace> <instance-pod> -c database -- \
 ## Considerations
 
 - Changing extraVolumes causes PostgreSQL to restart.
-- Mounts apply to the PostgreSQL database container for that instance set. They do not mount into sidecar containers. For sidecar mounts, use the sidecar volume options instead. See [Add sidecar](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.html) containers.
+- Mounts apply to the PostgreSQL database container for that instance set. They do not mount into sidecar containers. For sidecar mounts, use the sidecar volume options instead. See [Add sidecar](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/sidecar.md) containers.
 - Prefer `subPath` mounts when you add files next to the built-in `tsearch_data` content.

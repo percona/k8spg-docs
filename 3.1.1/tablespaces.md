@@ -10,11 +10,13 @@ PostgreSQL supports this feature, allowing you to *store data outside of the pri
 
 The most obvious use case for tablespaces is performance optimization. You place appropriate parts of the database on fast but expensive storage and engage slower but cheaper storage for lesser-used database objects. The classic example would be using an SSD for heavily-used indexes and using a large slow HDD for archive data.
 
-Of course, the Operator [already provides](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html) you with [traditional Kubernetes approaches](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/) to achieve this on a per-Pod basis (Tolerations, etc.). But if you would like to go deeper and make such differentiation at the level of your database objects (tables and indexes), tablespaces are exactly what you would need for that.
+Of course, the Operator [already provides](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md) you with [traditional Kubernetes approaches](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/) to achieve this on a per-Pod basis (Tolerations, etc.). But if you would like to go deeper and make such differentiation at the level of your database objects (tables and indexes), tablespaces are exactly what you would need for that.
 
 Another well-known use case for tablespaces is quickly adding a new partition to the database cluster when you run out of space on the initially used one and cannot extend it (which may look less typical for cloud storage). Finally, you may need tablespaces when migrating your existing architecture to the cloud.
 
 Each tablespace created by Percona Operator for PostgreSQL corresponds to a separate Persistent Volume, mounted in a container to the `/tablespaces` directory.
+
+*Image: image*
 
 ## Creating a new tablespace
 
@@ -25,7 +27,7 @@ To provide a new tablespace for your database in Kubernetes, you should do the f
 
 ### Configure the new tablespace storage with the Operator
 
-Modify the Custom Resource and configure the [spec.instances.tablespaceVolumes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#instancestablespacevolumesname) section for tablespaces.
+Modify the Custom Resource and configure the [spec.instances.tablespaceVolumes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#instancestablespacevolumesname) section for tablespaces.
 
 **kubectl**
 
@@ -33,7 +35,7 @@ Modify the Custom Resource and configure the [spec.instances.tablespaceVolumes](
 
    This example configuration shows how to create tablespace storage 1Gi in size:
 
-   ```
+   ```yaml
    spec:
      instances:
        ...
@@ -49,7 +51,7 @@ Modify the Custom Resource and configure the [spec.instances.tablespaceVolumes](
 
 1. Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -67,7 +69,7 @@ Modify the Custom Resource and configure the [spec.instances.tablespaceVolumes](
 
    my-values.yaml
 
-   ```
+   ```yaml
    instances:
    - name: instance1
      replicas: 3
@@ -89,19 +91,19 @@ Modify the Custom Resource and configure the [spec.instances.tablespaceVolumes](
 
 1. Update your release object for the database cluster:
 
-   ```
+   ```bash
    helm upgrade -f my-values.yaml <release-name> percona/pg-db -n <namespace>
    ```
 
 1. Check if your settings took effect:
 
-   ```
+   ```bash
    helm get values <release-name> -n <namespace>
    ```
 
    Expected output
 
-   ```
+   ```yaml
    USER-SUPPLIED VALUES:
    instances:
    - dataVolumeClaimSpec:
@@ -126,7 +128,7 @@ After you apply the new configuration, the new `/tablespaces/user/` mountpoint w
 
 Now you should actually create your tablespace on this volume with the `CREATE TABLESPACE <tablespace name> LOCATION <mount point>` command, and then create objects in it (of course, your user should have appropriate `CREATE` privileges to make it possible):
 
-```
+```sql
 CREATE TABLESPACE user121
 LOCATION '/tablespaces/user/data';
 ```
@@ -135,7 +137,7 @@ Now when the tablespace is created you can append `TABLESPACE <tablespace_name>`
 
 Let’s create an example table in the already mentioned `user121` tablespace:
 
-```
+```sql
 CREATE TABLE products (
     product_sku character(10),
     quantity int,
@@ -156,7 +158,7 @@ Deleting an existing tablespace from your database in Kubernetes also involves t
 
 To make tablespace deletion with PostgreSQL possible, you should make this tablespace empty (it is impossible to drop a tablespace until *all objects in all databases using this tablespace* have been removed). Tablespaces are listed in the `pg_tablespace` table, and you can use it to find out which objects are stored in a specific tablespace. The example command for the `lake` tablespace will look as follows:
 
-```
+```sql
 SELECT relname FROM pg_class WHERE reltablespace=(SELECT oid FROM pg_tablespace WHERE spcname='user121');
 ```
 

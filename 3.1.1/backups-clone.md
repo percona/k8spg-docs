@@ -2,7 +2,7 @@
 
 # Restore the backup to a new cluster (cluster clone)
 
-Apart from [restoring the data on the same database cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.html), you can restore a backup to a new cluster and run it alongside the existing one.
+Apart from [restoring the data on the same database cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.md), you can restore a backup to a new cluster and run it alongside the existing one.
 
 This is useful for:
 
@@ -11,7 +11,7 @@ This is useful for:
 - Restoring from a cloud storage when the source cluster no longer exists
 - Bootstrapping a new cluster from existing data volumes
 
-Use this page to make a full restore to a new cluster. For a restore to a specific moment, see [Cluster clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.html).
+Use this page to make a full restore to a new cluster. For a restore to a specific moment, see [Cluster clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.md).
 
 For each restore scenario, you must define the Custom Resource for a **new** cluster with these configuration options:
 
@@ -20,7 +20,7 @@ For each restore scenario, you must define the Custom Resource for a **new** clu
 
 ## Choose a `dataSource` option
 
-The `dataSource` section in the Custom Resource includes three subsections: `dataSource.postgresCluster`, `dataSource.pgbackrest`, and `dataSource.volumes`. Use one of them to tell the Operator where to take the data from when the new cluster starts. To compare the options, see [If you clone: choose a data source](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore.html#if-you-clone-choose-a-data-source).
+The `dataSource` section in the Custom Resource includes three subsections: `dataSource.postgresCluster`, `dataSource.pgbackrest`, and `dataSource.volumes`. Use one of them to tell the Operator where to take the data from when the new cluster starts. To compare the options, see [If you clone: choose a data source](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore.md#if-you-clone-choose-a-data-source).
 
 If you already know which option you need, go to its procedure:
 
@@ -37,7 +37,7 @@ You cannot use both `dataSource.postgresCluster` and `dataSource.pgbackrest` at 
 To clone a cluster, configure the `dataSource.postgresCluster` subsection in the Custom Resource of the **new** cluster. The new cluster can be in the same namespace as the source or a different one.
 
 - If you clone in the **same namespace** as the source cluster, the new cluster needs a different name. The Operator already manages multiple clusters within one namespace, so no extra configuration is needed.
-- If you clone **into a different namespace**, the cluster names can match, but the Operator watching the source namespace won’t see a Custom Resource created in the new one. Either deploy a second, separate Operator into that namespace or switch the Operator you already run to the [cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html#install-the-operator-cluster-wide) so it watches both namespaces.
+- If you clone **into a different namespace**, the cluster names can match, but the Operator watching the source namespace won’t see a Custom Resource created in the new one. Either deploy a second, separate Operator into that namespace or switch the Operator you already run to the [cluster-wide mode](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md#install-the-operator-cluster-wide) so it watches both namespaces.
 
 ### Make a full data clone
 
@@ -47,7 +47,7 @@ To create an independent copy of your cluster, configure the Custom Resource for
 - `clusterName` is the `metadata.name` of the source cluster Custom Resource.
 - `clusterNamespace` is the namespace of the source cluster. Set it when the new cluster is in a different namespace.
 - `repoName` is the `pgBackRest` repository on the source cluster that holds the backup you restore. That repository must exist on the source.
-- `options` are extra `pgBackRest` options for the restore. Use them for [point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.html) or to [restore specific databases](#restore-specific-databases).
+- `options` are extra `pgBackRest` options for the restore. Use them for [point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.md) or to [restore specific databases](#restore-specific-databases).
 - Set `postgresVersion` to the PostgreSQL major version of the source cluster.
 - Define storage and backups on the new cluster:
 - In `instances`, set `dataVolumeClaimSpec` for the cloned data. This creates the PersistentVolumeClaim (PVC), including its size and access mode.
@@ -55,7 +55,7 @@ To create an independent copy of your cluster, configure the Custom Resource for
 
 The following example creates a cluster named `cluster2` as a clone of `cluster1` in the `percona-db-1` namespace:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 metadata:
@@ -92,13 +92,13 @@ spec:
 
 Deploy the new cluster:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n percona-db-2
 ```
 
 Wait until the cluster is ready:
 
-```
+```bash
 kubectl wait perconapgcluster/cluster2 \
   -n percona-db-2 \
   --for=jsonpath='{.status.state}'=ready \
@@ -107,15 +107,15 @@ kubectl wait perconapgcluster/cluster2 \
 
 Sample output
 
-```
+```text
 perconapgcluster.pgv2.percona.com/cluster2 condition met
 ```
 
-If the command times out and the cluster stays in the `initializing` state, check the restore Job logs. See [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.html).
+If the command times out and the cluster stays in the `initializing` state, check the restore Job logs. See [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.md).
 
 This configuration allows your new cluster to both restore data from the source backup and operate as a fully functioning, independently backed-up PostgreSQL cluster.
 
-To restore the clone to a specific moment, see [Cluster clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.html).
+To restore the clone to a specific moment, see [Cluster clone with point-in-time recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-pitr-cluster-clone.md).
 
 ### Restore specific databases
 
@@ -129,7 +129,7 @@ Also check [pgBackRest limitations for restoring specific databases](https://pgb
 
 To restore only specific databases to a new cluster, start with [the basic cluster clone configuration](#make-a-full-data-clone), and add the `--db-include` flag under `options` to list the databases you want to restore. For example, to restore just the `app1` database, use:
 
-```
+```yaml
 spec:
   dataSource:
     postgresCluster:
@@ -173,7 +173,7 @@ The Operator doesn’t check the `dataSource.pgbackrest` values before it starts
 
 Export the namespace where your **source** cluster runs:
 
-```
+```bash
 export NAMESPACE=<namespace>
 ```
 
@@ -181,14 +181,14 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
 1. Get the name of the Secret with the cloud storage credentials. Use it in `dataSource.pgbackrest.configuration.secret.name`:
 
-   ```
+   ```bash
    kubectl get pg cluster1 -n $NAMESPACE \
      -o jsonpath='{.spec.backups.pgbackrest.configuration[*].secret.name}'
    ```
 
    Sample output
 
-   ```
+   ```text
    cluster1-pgbackrest-secrets
    ```
 
@@ -196,13 +196,13 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
 1. Check that the Secret holds the credentials for the repository you restore from. List the keys in the Secret:
 
-   ```
+   ```bash
    kubectl describe secret cluster1-pgbackrest-secrets -n $NAMESPACE
    ```
 
    Sample output
 
-   ```
+   ```text
    ...
    Data
    ====
@@ -211,14 +211,14 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
    Decode the credentials file. For S3, the key is `s3.conf`. The output contains your access keys, so don’t share it:
 
-   ```
+   ```bash
    kubectl get secret cluster1-pgbackrest-secrets -n $NAMESPACE \
      -o jsonpath='{.data.s3\.conf}' | base64 --decode
    ```
 
    Sample output
 
-   ```
+   ```text
    [global]
    repo2-s3-key=<your-access-key>
    repo2-s3-key-secret=<your-secret-key>
@@ -228,14 +228,14 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
 1. Get the repository settings that the source cluster uses. The Operator stores the generated pgBackRest configuration in the `<cluster-name>-pgbackrest-config` ConfigMap:
 
-   ```
+   ```bash
    kubectl get configmap cluster1-pgbackrest-config -n $NAMESPACE \
      -o jsonpath='{.data.pgbackrest_instance\.conf}'
    ```
 
    Sample output
 
-   ```
+   ```text
    [global]
    archive-async = y
    log-path = /pgdata/pgbackrest/log
@@ -262,7 +262,7 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
 1. Confirm the stanza name and that the repository has backups. Run `pgbackrest info` in the `database` container of the primary Pod. Replace `2` with the number of your repository:
 
-   ```
+   ```bash
    PRIMARY=$(kubectl get pod -n $NAMESPACE \
      --selector postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -273,7 +273,7 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
    Sample output
 
-   ```
+   ```text
    stanza: db
        status: ok
        cipher: none
@@ -308,7 +308,7 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
    The following example creates `cluster2` from backups that `cluster1` stored in the S3 storage. The source cluster may already be deleted. It uses the `repo2` values from [Get the backup settings from the source cluster](#get-the-backup-settings-from-the-source-cluster).
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -356,13 +356,13 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
 1. Deploy the cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <target-namespace>
    ```
 
 1. Wait until the cluster is ready:
 
-   ```
+   ```bash
    kubectl wait perconapgcluster/cluster2 \
      -n <target-namespace> \
      --for=jsonpath='{.status.state}'=ready \
@@ -371,11 +371,11 @@ Run these commands against the **source** cluster. The examples use `cluster1`:
 
    Sample output
 
-   ```
+   ```text
    perconapgcluster.pgv2.percona.com/cluster2 condition met
    ```
 
-If the command times out and the cluster stays in the `initializing` state, check the restore Job logs. See [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.html). To fix a cluster clone, correct the `dataSource.pgbackrest` values in the new cluster’s Custom Resource and apply it again. The Operator starts a new restore Job.
+If the command times out and the cluster stays in the `initializing` state, check the restore Job logs. See [Troubleshoot restore failures](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug-restore.md). To fix a cluster clone, correct the `dataSource.pgbackrest` values in the new cluster’s Custom Resource and apply it again. The Operator starts a new restore Job.
 
 ### Match the repository number
 
@@ -392,7 +392,7 @@ Only the path must point to the location of the source cluster’s backups. The 
 
 If the numbers don’t match, the restore Job fails. For example, if `repo.name` is `repo1` but the Secret contains `repo2-*` credentials, the restore Job log shows:
 
-```
+```text
 + pgbackrest restore --stanza=db --pg1-path=/pgdata/pg18 --repo=1 --delta --link-map=pg_wal=/pgdata/pg18_wal
 P00  ERROR: [037]: restore command requires option: repo1-s3-key
 ```
@@ -403,7 +403,7 @@ The following steps create `cluster2` with the `repo1` repository from backups t
 
 1. Create a file named `s3.conf` with the storage credentials. Use the number of the new repository in the option names:
 
-   ```
+   ```ini
    [global]
    repo1-s3-key=<your-access-key>
    repo1-s3-key-secret=<your-secret-key>
@@ -411,14 +411,14 @@ The following steps create `cluster2` with the `repo1` repository from backups t
 
 1. Create the Secret in the namespace of the new cluster:
 
-   ```
+   ```bash
    kubectl create secret generic cluster2-restore-secret \
      --from-file=s3.conf=s3.conf -n <target-namespace>
    ```
 
 1. In the new cluster’s Custom Resource, reference this Secret and use `repo1` in both `repo.name` and the path option. Set the path to the location of the source cluster’s `repo2` backups:
 
-   ```
+   ```yaml
    spec:
      dataSource:
        pgbackrest:
@@ -444,7 +444,7 @@ The following steps create `cluster2` with the `repo1` repository from backups t
 
 You can restore from cloud storage but configure the new cluster to use a local Persistent Volume for its own backups. Replace the `backups.pgbackrest` section with a volume-based repo:
 
-```
+```yaml
   backups:
     pgbackrest:
       repos:
@@ -462,7 +462,7 @@ The `dataSource.pgbackrest` section stays the same; only the new cluster’s bac
 
 ### GCS and Azure Blob Storage
 
-For Google Cloud Storage or Azure Blob Storage, use the same structure but replace the `repo.s3` block with `repo.gcs` or `repo.azure` and the matching configuration. See [Google Cloud Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-gcs.html) and [Microsoft Azure Blob Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.html) for examples. To get the values from the source cluster, follow the steps in [Get the backup settings from the source cluster](#get-the-backup-settings-from-the-source-cluster). The credentials file name in the Secret and the `repo<N>-*` options in the ConfigMap differ for each storage type. If the cluster doesn’t become ready, troubleshoot it the same way as for [S3 storage](#clone-from-s3-storage).
+For Google Cloud Storage or Azure Blob Storage, use the same structure but replace the `repo.s3` block with `repo.gcs` or `repo.azure` and the matching configuration. See [Google Cloud Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-gcs.md) and [Microsoft Azure Blob Storage](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-storage-azure.md) for examples. To get the values from the source cluster, follow the steps in [Get the backup settings from the source cluster](#get-the-backup-settings-from-the-source-cluster). The credentials file name in the Secret and the `repo<N>-*` options in the ConfigMap differ for each storage type. If the cluster doesn’t become ready, troubleshoot it the same way as for [S3 storage](#clone-from-s3-storage).
 
 ## Restore using data volumes
 
@@ -484,16 +484,16 @@ Choose the right procedure based on whether your clusters are in the same or dif
 
 A PersistentVolumeClaim (PVC) is a namespaced object. How you hand the disks to the target depends on whether source and target share a namespace:
 
-| Source and target    | Approach                                                                                                                                                                                                                                                                                                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Same namespace       | Keep the existing PVCs and point `dataSource.volumes` at their names. Follow the procedure in this section.                                                                                                                                                                                                                                                                                                         |
-| Different namespaces | You cannot reference a PVC from another namespace. Instead, rebind the underlying PersistentVolumes. For the full steps, see [Migrate from Crunchy to Percona Operator for PostgreSQL by reusing persistent volumes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-data-volumes.html). The same PV rebind pattern applies when you move a Percona cluster between namespaces. |
+| Source and target    | Approach                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Same namespace       | Keep the existing PVCs and point `dataSource.volumes` at their names. Follow the procedure in this section.                                                                                                                                                                                                                                                                                                       |
+| Different namespaces | You cannot reference a PVC from another namespace. Instead, rebind the underlying PersistentVolumes. For the full steps, see [Migrate from Crunchy to Percona Operator for PostgreSQL by reusing persistent volumes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy-data-volumes.md). The same PV rebind pattern applies when you move a Percona cluster between namespaces. |
 
 ### Prepare the source cluster
 
 Export the namespace where your source cluster runs:
 
-```
+```bash
 export NAMESPACE=<namespace>
 ```
 
@@ -503,7 +503,7 @@ Complete these steps on the **source** cluster before you create the target.
 
 1. Identify the primary Pod, its data PVC, and (if you use a local `pgBackRest` repo) the repository PVC:
 
-   ```
+   ```bash
    PRIMARY=$(kubectl get pod -n $NAMESPACE \
      --selector postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -518,7 +518,7 @@ Complete these steps on the **source** cluster before you create the target.
 
    Sample output
 
-   ```
+   ```text
    Primary pod: cluster1-instance1-abcd-0
    Data PVC:    cluster1-instance1-abcd-pgdata
    NAME                             STATUS   VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE
@@ -530,14 +530,14 @@ Complete these steps on the **source** cluster before you create the target.
 
 1. Confirm the data directory name on the volume. It is usually `pg<major>` (for example `pg18` for PostgreSQL 18):
 
-   ```
+   ```bash
    kubectl exec -n $NAMESPACE "$PRIMARY" -c database -- \
      ls -1 /pgdata
    ```
 
    Sample output
 
-   ```
+   ```text
    latest_commit_timestamp.txt
    lost+found
    pg18
@@ -550,7 +550,7 @@ Complete these steps on the **source** cluster before you create the target.
 
 1. Identify the PersistentVolume your cluster’s PVC is bound to and update the PersistentVolume reclaim policy to `Retain` for every volume you plan to reuse (data, and optionally WAL and the local pgBackRest repo). Dynamically provisioned volumes often default to `Delete`, which destroys the disk when its PVC is removed.
 
-   ```
+   ```bash
    PGDATA_PV=$(kubectl get pvc -n $NAMESPACE "$PGDATA_PVC" \
      -o jsonpath='{.spec.volumeName}')
 
@@ -560,13 +560,13 @@ Complete these steps on the **source** cluster before you create the target.
 
    Sample output
 
-   ```
+   ```text
    persistentvolume/pvc-e57276f9-359d-4ca6-81d8-5ed2114ec50b patched
    ```
 
    Repeat for the repository PVC (and WAL PVC, if you use one):
 
-   ```
+   ```bash
    REPO_PVC=cluster1-repo1
    REPO_PV=$(kubectl get pvc -n $NAMESPACE "$REPO_PVC" \
      -o jsonpath='{.spec.volumeName}')
@@ -577,30 +577,30 @@ Complete these steps on the **source** cluster before you create the target.
 
    Confirm the policy:
 
-   ```
+   ```bash
    kubectl get pv "$PGDATA_PV" "$REPO_PV" \
      -o custom-columns=NAME:.metadata.name,RECLAIM:.spec.persistentVolumeReclaimPolicy
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME                                       RECLAIM
    pvc-e57276f9-359d-4ca6-81d8-5ed2114ec50b   Retain
    pvc-0f26234a-7a5d-4c38-bd59-ec22e731cb07   Retain
    ```
 
-1. (Recommended) Take a full backup of the source cluster so you can recover with [`dataSource.pgbackrest`](#clone-from-cloud-storage-s3-gcs-azure-blob) or an [in-place restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.html) if the volume cutover fails.
+1. (Recommended) Take a full backup of the source cluster so you can recover with [`dataSource.pgbackrest`](#clone-from-cloud-storage-s3-gcs-azure-blob) or an [in-place restore](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-restore-inplace.md) if the volume cutover fails.
 
 1. Delete the source cluster Custom Resource:
 
-   ```
+   ```bash
    kubectl delete perconapgcluster <cluster-name> -n $NAMESPACE
    ```
 
 1. Confirm the data (and repo) PVCs are still present:
 
-   ```
+   ```bash
    kubectl get pvc -n $NAMESPACE
    ```
 
@@ -614,7 +614,7 @@ Key options are:
 - `dataSource.volumes.pgWALVolume` – optional; use it if the source cluster stored WAL on a separate volume
 - `dataSource.volumes.pgBackRestVolume` – the PVC (and optional directory) for the local pgBackRest repository
 
-For all options, see the [Custom Resource reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#datasourcevolumespgdatavolumepvcname).
+For all options, see the [Custom Resource reference](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#datasourcevolumespgdatavolumepvcname).
 
 1. Edit `deploy/cr.yaml` for the **new** cluster. Set:
 
@@ -626,7 +626,7 @@ For all options, see the [Custom Resource reference](https://docs.percona.com/pe
 
    Example configuration:
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -676,13 +676,13 @@ For all options, see the [Custom Resource reference](https://docs.percona.com/pe
 
 1. Deploy the new cluster:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
 1. Wait until the cluster is ready:
 
-   ```
+   ```bash
    kubectl wait perconapgcluster/cluster2 \
      -n $NAMESPACE \
      --for=jsonpath='{.status.state}'=ready \
@@ -691,7 +691,7 @@ For all options, see the [Custom Resource reference](https://docs.percona.com/pe
 
 1. Verify that PostgreSQL is writable on the primary:
 
-   ```
+   ```bash
    PRIMARY=$(kubectl get pod -n $NAMESPACE \
      --selector postgres-operator.crunchydata.com/cluster=cluster2,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')

@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 2.8.1 (2025-12-16)
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 ## Release Highlights
 

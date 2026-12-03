@@ -14,7 +14,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Export the namespace where your database cluster is deployed as an environment variable. Replace the `<namespace>` placeholder with your value:
 
-   ```
+   ```bash
    export CLUSTER_NAMESPACE=<namespace>
    ```
 
@@ -22,7 +22,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
    - Identify the primary pod:
 
-     ```
+     ```bash
      export PRIMARY_POD=$(kubectl get pods -n "$CLUSTER_NAMESPACE" \
      -l postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -30,13 +30,13 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
    - Connect to the primary database Pod as the `postgres` user:
 
-     ```
+     ```bash
      kubectl -n $CLUSTER_NAMESPACE exec -it $PRIMARY_POD -- psql
      ```
 
    - Connect to each encrypted database and run the following command to unencrypt **every** encrypted table.
 
-     ```
+     ```sql
      ALTER TABLE <table_name> SET ACCESS METHOD heap;
      ```
 
@@ -44,7 +44,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Run the `CHECKPOINT` command in PostgreSQL. It forces an immediate checkpoint to flush dirty pages to disk. Connect to the primary database Pod as the `postgres` user and run:
 
-   ```
+   ```sql
    CHECKPOINT;
    ```
 
@@ -54,7 +54,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Edit the Custom Resource and set `extensions.pg_tde.enabled` to `false`. Keep the `vault` section in place.
 
-   ```
+   ```yaml
    spec:
      extensions:
        pg_tde:
@@ -72,7 +72,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Apply the changes:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $CLUSTER_NAMESPACE
    ```
 
@@ -80,13 +80,13 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Wait until the `PGTDEEnabled` condition reports `False`:
 
-   ```
+   ```bash
    kubectl get pg cluster1 -n $CLUSTER_NAMESPACE -o yaml | yq '.status.conditions.[] | select(.type == "PGTDEEnabled")'
    ```
 
    Expected output
 
-   ```
+   ```yaml
    lastTransitionTime: "2026-07-28T10:24:15Z"
    message: pg_tde is disabled in PerconaPGCluster
    observedGeneration: 3
@@ -99,7 +99,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Run `CHECKPOINT` again before you remove the Vault configuration. Even after the extension is dropped, PostgreSQL may still touch encrypted objects during recovery after the next restart and try to read the Vault token. A checkpoint helps avoid that failure.
 
-   ```
+   ```sql
    CHECKPOINT;
    ```
 
@@ -107,7 +107,7 @@ The Operator does **not** drop or rewrite encrypted objects. You must unencrypt 
 
 1. Apply the changes:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $CLUSTER_NAMESPACE
    ```
 

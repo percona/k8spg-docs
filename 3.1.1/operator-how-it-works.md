@@ -4,7 +4,7 @@
 
 This page describes how Percona Operator for PostgreSQL plugs into Kubernetes and how it keeps your database cluster in the state you define.
 
-If you are new to the Operator pattern itself, start with [Kubernetes Operators and Percona Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator-concepts.html). For the runtime stack (database processes, Patroni, backups), see [Cluster architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.html).
+If you are new to the Operator pattern itself, start with [Kubernetes Operators and Percona Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator-concepts.md). For the runtime stack (database processes, Patroni, backups), see [Cluster architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.md).
 
 ## How the Operator extends Kubernetes API
 
@@ -26,8 +26,8 @@ The Operator itself runs as a **Deployment** in the Kubernetes cluster. It has c
 
 These operations ensure that your actual database environment always matches your request.
 
-To learn more about features and capabilities that the Operator brings in, see [Features and capabilities](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/features.html).
+To learn more about features and capabilities that the Operator brings in, see [Features and capabilities](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/features.md).
 
 ## Next steps
 
-- [Cluster architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.html)
+- [Cluster architecture](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/architecture.md)

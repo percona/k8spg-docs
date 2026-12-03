@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 3.0.0 (2026-05-22)
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 We are excited to announce the release of Percona Operator for PostgreSQL 3.0.0 — a new major release that marks a new chapter for the Operator and everyone who relies on it.
 
@@ -30,7 +30,7 @@ This change delivers these benefits:
 - Cleaner API boundaries and predictable Operator behavior
 - Smooth migration from Crunchy Operator to Percona Operator using native PostgreSQL techniques and without re-architecting your deployments
 
-For how to migrate to Percona Operator from Crunchy PGO, see our [documentaton](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy.html).
+For how to migrate to Percona Operator from Crunchy PGO, see our [documentaton](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy.md).
 
 ### Improved namespace scoping for Operator OLM installations from Community catalogues
 
@@ -47,7 +47,7 @@ Before you upgrade, confirm how the Operator is installed by inspecting the `Ope
 
 To limit which namespaces an Operator reconciles, set `spec.targetNamespaces` explicitly:
 
-```
+```yaml
 spec:
   targetNamespaces:
     - "<namespace-1>"
@@ -60,7 +60,7 @@ If you run more than one Operator in the same cluster, switch each one to single
 
 Starting with this release, the Operator performs major upgrades using the official Percona Docker image: `percona/percona-distribution-postgresql-upgrade:<available-upgrade-versions>`.
 
-Refer to our [major upgrade documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html) for detailed instructions, including the updated image path.
+Refer to our [major upgrade documentation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md) for detailed instructions, including the updated image path.
 
 ## Deprecation, Change, Rename and Removal
 
@@ -82,9 +82,9 @@ Refer to our [major upgrade documentation](https://docs.percona.com/percona-oper
 
 ### Documentation updates
 
-- Created [Migration from Crunchy Postgres Operator to Percona Operator for PostgreSQL tutorials](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy.html)
-- Improved the [major upgrade description](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.html#post-upgrade-steps) for users of `pgAudit` extension.
-- Database cluster upgrade documentation now uses PostgreSQL 18 as the default example in upgrade commands. If you are upgrading a cluster running PostgreSQL 17 or below, refer to the [certified images list](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html) to determine the correct version and image tags.
+- Created [Migration from Crunchy Postgres Operator to Percona Operator for PostgreSQL tutorials](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/migrate-from-crunchy.md)
+- Improved the [major upgrade description](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-major.md#post-upgrade-steps) for users of `pgAudit` extension.
+- Database cluster upgrade documentation now uses PostgreSQL 18 as the default example in upgrade commands. If you are upgrading a cluster running PostgreSQL 17 or below, refer to the [certified images list](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md) to determine the correct version and image tags.
 
 ## Supported software
 

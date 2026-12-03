@@ -8,7 +8,7 @@ One of the specific PostgreSQL features is the ability to provide it with additi
 
 You can enable or disable built-in extensions under `spec.extensions` in your `deploy/cr.yaml` file. Set `enabled` to `true` or `false` for each extension. To see which extensions are enabled by default, check the [deploy/cr.yaml](https://github.com/percona/percona-postgresql-operator/blob/v3.1.1/deploy/cr.yaml) Custom Resource manifest.
 
-```
+```yaml
 extensions:
   ...
   pg_stat_monitor:
@@ -41,7 +41,7 @@ Starting with version 2.3, the Operator provides an alternative way to extend Pe
 
 Advanced configuration
 
-Custom extensions configuration is an advanced feature that requires careful consideration. Adding custom extensions may violate the immutability of Pod images, which can lead to unexpected behavior and maintenance challenges. Use this feature only if you are certain what you are doing and understand the implications. Or [reach out to our experts](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/get-help.html#percona-experts) for assistance with adding custom extensions into your infrastructure.
+Custom extensions configuration is an advanced feature that requires careful consideration. Adding custom extensions may violate the immutability of Pod images, which can lead to unexpected behavior and maintenance challenges. Use this feature only if you are certain what you are doing and understand the implications. Or [reach out to our experts](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/get-help.md#percona-experts) for assistance with adding custom extensions into your infrastructure.
 
 Here’s how it works:
 
@@ -70,7 +70,7 @@ The `SHAREDIR` corresponds to `/usr/pgsql-${PG_MAJOR}/share` and `LIBDIR` to `/u
 
 For example, the directory for `pg_stat_kcache` extension should look as follows:
 
-```
+```bash
 tree ~/pg_stat_kcache-2.3.2/
 /home/user/pg_stat_kcache-2.3.2/
 └── usr
@@ -121,19 +121,19 @@ The following is an **example workflow** showing how to build and package the [`
 
    1. Connect to one of the database Pods:
 
-      ```
+      ```bash
       kubectl exec -it cluster1-instance1-xrcf-0 -n <namespace> -c database -- bash
       ```
 
    1. List the installed packages:
 
-      ```
+      ```bash
       rpm -qa|grep percona
       ```
 
       Sample output
 
-      ```
+      ```text
       percona-release-1.0-33.noarch
       percona-postgresql18-libs-18.4-2.el9.x86_64
       percona-postgresql18-18.4-2.el9.x86_64
@@ -159,31 +159,31 @@ The following is an **example workflow** showing how to build and package the [`
 
    1. Check the operating system version:
 
-      ```
+      ```bash
       cat /etc/redhat-release
       ```
 
       Sample output
 
-      ```
+      ```text
       Red Hat Enterprise Linux release 9.8 (Plow)
       ```
 
 1. Your extension must be compatible with PostgreSQL version you are running. To check the version, run the following command:
 
-   ```
+   ```bash
    kubectl -n <namespace> get pg cluster1 -o go-template='{{.spec.image}}'
    ```
 
    Sample output
 
-   ```
+   ```text
    docker.io/perconalab/percona-postgresql-operator:main-ppg18-postgres
    ```
 
 1. In this example configuration, we use a Docker container to build the `pg_stat_kcache` extension. However, you can use any environment that matches the distribution’s operating system, such as a virtual machine or a Kubernetes Pod, not just Docker.
 
-1. We assume you have deployed a Percona Distribution for PostgreSQL cluster in Kubernetes. If not, use the [Quickstart guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.html) to deploy it.
+1. We assume you have deployed a Percona Distribution for PostgreSQL cluster in Kubernetes. If not, use the [Quickstart guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/kubectl.md) to deploy it.
 
 #### Prepare your build environment
 
@@ -191,13 +191,13 @@ Run the following commands as the root user or with `sudo` privileges.
 
 1. Start a Docker container and establish a shell session inside. In this example we use a RockyLinux 9 on `x86_64` architecture.
 
-   ```
+   ```bash
    docker run -it --name pg rockylinux:9 /bin/bash
    ```
 
 1. Install basic tools:
 
-   ```
+   ```bash
    dnf install git make 'dnf-command(config-manager)'
    ```
 
@@ -205,37 +205,37 @@ Run the following commands as the root user or with `sudo` privileges.
 
    - Add the Extra Packages for Enterprise Linux by installing the `epel-release` package:
 
-   ```
+   ```bash
    dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
    ```
 
    - Add the codeready builder repository that contains additional packages for use by developers:
 
-   ```
+   ```bash
    dnf config-manager --add-repo https://dl.rockylinux.org/pub/rocky/9/CRB/x86_64/os/
    ```
 
    - Import GPG keys
 
-   ```
+   ```bash
    rpm --import https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-9
    ```
 
    - Install `perl-IPC-Run` to run and interact with child processes:
 
-   ```
+   ```bash
    dnf install perl-IPC-Run -y
    ```
 
 1. Install build tools:
 
-   ```
+   ```bash
    dnf groupinstall "Development tools"
    ```
 
    Troubleshooting tip: If development tools fail to install, add BaseOS and AppStream repos:
 
-   ```
+   ```bash
    dnf config-manager --add-repo https://dl.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os/
    dnf config-manager --add-repo https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/
    dnf clean all && dnf makecache
@@ -245,7 +245,7 @@ Run the following commands as the root user or with `sudo` privileges.
 
 1. Install PostgreSQL 18 compatible LLVM toolchain and Clang library. Certain extensions such as `pg_stat_kcache` may require LLVM and Clang to build correctly, as they use modern C/C++ features and sometimes depend on LLVM infrastructure for compiling code or enabling advanced extension capabilities.
 
-   ```
+   ```bash
    dnf install -y llvm-toolset clang
    ```
 
@@ -253,25 +253,25 @@ Run the following commands as the root user or with `sudo` privileges.
 
    - Install `percona-release` repository management tool:
 
-   ```
+   ```bash
    dnf install https://repo.percona.com/yum/percona-release-latest.noarch.rpm
    ```
 
    - Enable PostgreSQL repository:
 
-   ```
+   ```bash
    percona-release setup ppg18
    ```
 
    - Disable the `postgresql` module supplied with the operating system:
 
-   ```
+   ```bash
    dnf -qy module disable postgresql
    ```
 
    - Install PostgreSQL developer packages:
 
-   ```
+   ```bash
    dnf install percona-postgresql18-devel percona-postgresql18-libs percona-postgresql18
    ```
 
@@ -279,32 +279,32 @@ Run the following commands as the root user or with `sudo` privileges.
 
 1. Download the extension source:
 
-   ```
+   ```bash
    git clone https://github.com/powa-team/pg_stat_kcache.git
    ```
 
 1. Navigate to the cloned extension and switch to the desired version. In this example we use `pg_stat_kcache` version 2.3.2:
 
-   ```
+   ```bash
    cd pg_stat_kcache
    git checkout REL2_3_2
    ```
 
 1. Ensure `pg_config` is in your path:
 
-   ```
+   ```bash
    export PATH=/usr/pgsql-18/bin:$PATH
    ```
 
 1. Build the extension with PGXS flags neutralized:
 
-   ```
+   ```bash
    make PG_CFLAGS="" CFLAGS="" CPPFLAGS="" USE_PGXS=1
    ```
 
 1. Install the extension
 
-   ```
+   ```bash
    sudo PATH=$PATH make install
    ```
 
@@ -314,7 +314,7 @@ Run the following commands as the root user or with `sudo` privileges.
 
 1. Create a `.tar` archive of the extension:
 
-   ```
+   ```bash
    tar -czvf pg_stat_kcache-pg18-2.3.2.tar.gz \
      /usr/pgsql-18/lib/bitcode/* \
      /usr/pgsql-18/lib/pg_stat_kcache.so \
@@ -336,14 +336,14 @@ After packaging the extension, upload it to a cloud storage. In our example we u
 
 1. Export the AWS S3 access credentials as the environment variables:
 
-   ```
+   ```bash
    export AWS_ACCESS_KEY_ID=<your-access-key-id-here> 
    export AWS_SECRET_ACCESS_KEY=<your-secret-key-here>
    ```
 
 1. Upload the extension to your storage. Use your value for the bucket and specify your path to the archive:
 
-```
+```bash
 aws s3 cp path/to/pg_stat_kcache-pg18-2.3.1.tar.gz s3://my-bucket
 ```
 
@@ -363,7 +363,7 @@ After the upload is complete, place the access credentials for the cloud storage
 
      For GNU/Linux:
 
-     ```
+     ```bash
      echo -n 'plain-text-string' | base64 --wrap=0
      ```
 
@@ -371,7 +371,7 @@ After the upload is complete, place the access credentials for the cloud storage
 
      For Apple macOS:
 
-     ```
+     ```bash
      echo -n 'plain-text-string' | base64
      ```
 
@@ -379,7 +379,7 @@ After the upload is complete, place the access credentials for the cloud storage
 
    extensions-secret.yaml
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Secret
    metadata:
@@ -392,7 +392,7 @@ After the upload is complete, place the access credentials for the cloud storage
 
 1. Create the Secrets object from this file:
 
-   ```
+   ```bash
    kubectl apply -f extensions-secret.yaml -n <namespace>
    ```
 
@@ -407,7 +407,7 @@ Specify both the storage and extension details in the Custom Resource so the Ope
    - `custom` - Specify the extension name and version
    - `pg_stat_kcache` requires `pg_stat_statements` to be installed in PostgreSQL. If you haven’t done it before, enable `pg_stat_statements` in `extensions.builtin`:
 
-   ```
+   ```yaml
    extensions:
      image: docker.io/perconalab/percona-postgresql-operator:3.1.1
      ...
@@ -429,7 +429,7 @@ Specify both the storage and extension details in the Custom Resource so the Ope
 
 1. Some extensions (such as `pg_stat_kcache` in our example) may require additional shared memory. If this is the case, you need to configure PostgreSQL to preload it at startup:
 
-   ```
+   ```yaml
    ...
    patroni:
      dynamicConfiguration:
@@ -441,7 +441,7 @@ Specify both the storage and extension details in the Custom Resource so the Ope
 
 1. Apply the configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -455,7 +455,7 @@ Here’s how to do it:
 
 1. Connect to the primary Pod:
 
-   ```
+   ```bash
    PRIMARY=$(kubectl get pod -n <namespace> \
      --selector postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=primary \
      -o jsonpath='{.items[0].metadata.name}')
@@ -464,7 +464,7 @@ Here’s how to do it:
 
 1. Connect to the required database in PostgreSQL and create the extension for this database using the `CREATE EXTENSION` statement:
 
-   ```
+   ```sql
    CREATE EXTENSION pg_stat_kcache;
    ```
 
@@ -476,7 +476,7 @@ To update your custom extension inside the Operator, do the following:
 
 1. Reference the new version of the extension in the Custom Resource. For example, you update `pg_stat_kcache` extension to version 2.3.3. Then your configuration looks like this:
 
-   ```
+   ```yaml
    extensions:
      ...
      custom:
@@ -486,7 +486,7 @@ To update your custom extension inside the Operator, do the following:
 
 1. Apply the configuration for the changes to come into place:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -496,9 +496,9 @@ Starting with version 3.1.0, `pg_cron` and `set_user` are built-in extensions. Y
 
 To switch to the built-in flag, do the upgrade and the Custom Resource change in that order. The cluster then finishes each change in one pass.
 
-1. [Upgrade the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.html) to version 3.1.0 or later.
+1. [Upgrade the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-operator.md) to version 3.1.0 or later.
 
-1. [Upgrade the database images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.html) first and wait until Pods rejoin the cluster.
+1. [Upgrade the database images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-db-minor.md) first and wait until Pods rejoin the cluster.
 
 1. Reconfigure the extensions. Edit `deploy/cr.yaml` and make both of these changes for each extension you switch:
 
@@ -507,7 +507,7 @@ To switch to the built-in flag, do the upgrade and the Custom Resource change in
 
    You must do these two Custom Resource changes in the same apply so they land in one reconciliation loop. Removing the extension from `extensions.custom` alone instructs the Operator to delete it. Wait until the database Pods rejoin the cluster.
 
-   ```
+   ```yaml
    spec:
      extensions:
        pg_cron:
@@ -518,28 +518,28 @@ To switch to the built-in flag, do the upgrade and the Custom Resource change in
 
 1. Apply the file:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
-When the built-in flag is `true`, the Operator appends `pg_cron` or `set_user` to `shared_preload_libraries`. For `pg_cron`, the Operator also sets `cron.database_name` to `postgres`. See [Extension parameters](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.html#extension-parameters).
+When the built-in flag is `true`, the Operator appends `pg_cron` or `set_user` to `shared_preload_libraries`. For `pg_cron`, the Operator also sets `cron.database_name` to `postgres`. See [Extension parameters](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.md#extension-parameters).
 
 ### Move pg_cron jobs into the postgres database
 
 Check `cron.database_name` before you switch `pg_cron`:
 
-```
+```sql
 SHOW cron.database_name;
 ```
 
 When the result is `postgres`, the existing jobs keep running. When it is another database, `pg_cron` stops reading the job list stored there after the switch. In that database, list the jobs:
 
-```
+```sql
 SELECT jobname, schedule, command, database FROM cron.job;
 ```
 
 After the cluster is running with `extensions.pg_cron.enabled` set to `true`, connect to the `postgres` database and create each job again with `cron.schedule_in_database`. The last argument is the database where the command runs (`appdb` in this example):
 
-```
+```sql
 SELECT cron.schedule_in_database('weekly-vacuum', '0 4 * * 0', 'VACUUM', 'appdb');
 ```

@@ -8,24 +8,24 @@
 
 - **Installation**
 
-  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines)
+  [Installing Percona Operator for PostgreSQL](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines)
 
 **Percona announces the general availability of Percona Operator for PostgreSQL 2.2.0.**
 
 Starting with this release, Percona Operator for PostgreSQL version 2 is out of technical preview and can be used in production with all the improvements it brings over the version 1 in terms of architecture, backup and recovery features, and overall flexibility.
 
-We prepared a detailed [migration guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.html) which allows existing Operator 1.x users to move their PostgreSQL clusters to the Operator 2.x. Also, [see this blog post](https://www.percona.com/blog/announcing-the-general-availability-of-percona-operator-for-postgresql-version-2/) to find out more about the Operator 2.x features and benefits.
+We prepared a detailed [migration guide](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update.md) which allows existing Operator 1.x users to move their PostgreSQL clusters to the Operator 2.x. Also, [see this blog post](https://www.percona.com/blog/announcing-the-general-availability-of-percona-operator-for-postgresql-version-2/) to find out more about the Operator 2.x features and benefits.
 
 ## Improvements
 
 - [K8SPG-378](https://jira.percona.com/browse/K8SPG-378): A new `crVersion` Custom Resource option was added to indicate the API version this Custom Resource corresponds to
 - [K8SPG-359](https://jira.percona.com/browse/K8SPG-359): The new `users.secretName` option allows to define a custom Secret name for the users defined in the Custom Resource (thanks to Vishal Anarase for contributing)
-- [K8SPG-301](https://jira.percona.com/browse/K8SPG-301): [Amazon Elastic Container Service for Kubernetes (EKS)](https://aws.amazon.com) was [added](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/eks.html) to the list of officially supported platforms
-- [K8SPG-302](https://jira.percona.com/browse/K8SPG-302): [Minikube](https://github.com/kubernetes/minikube) is now [officially supported by the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/minikube.html) to enable ease of testing and developing
-- [K8SPG-326](https://jira.percona.com/browse/K8SPG-326): Both the Operator and database [can be now installed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.html) with the Helm package manager
+- [K8SPG-301](https://jira.percona.com/browse/K8SPG-301): [Amazon Elastic Container Service for Kubernetes (EKS)](https://aws.amazon.com) was [added](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/eks.md) to the list of officially supported platforms
+- [K8SPG-302](https://jira.percona.com/browse/K8SPG-302): [Minikube](https://github.com/kubernetes/minikube) is now [officially supported by the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/minikube.md) to enable ease of testing and developing
+- [K8SPG-326](https://jira.percona.com/browse/K8SPG-326): Both the Operator and database [can be now installed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.md) with the Helm package manager
 - [K8SPG-342](https://jira.percona.com/browse/K8SPG-342): There is now no need in manual restart of PostgreSQL Pods after the monitor user password changed in Secrets
-- [K8SPG-345](https://jira.percona.com/browse/K8SPG-345): The new `proxy.pgBouncer.exposeSuperusers` Custom Resource option [makes it possible](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html) for administrative users to connect to PostgreSQL through PgBouncer
-- [K8SPG-355](https://jira.percona.com/browse/K8SPG-355): The Operator [can now be deployed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html) in multi-namespace (“cluster-wide”) mode to track Custom Resources and manage database clusters in several namespaces
+- [K8SPG-345](https://jira.percona.com/browse/K8SPG-345): The new `proxy.pgBouncer.exposeSuperusers` Custom Resource option [makes it possible](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md) for administrative users to connect to PostgreSQL through PgBouncer
+- [K8SPG-355](https://jira.percona.com/browse/K8SPG-355): The Operator [can now be deployed](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md) in multi-namespace (“cluster-wide”) mode to track Custom Resources and manage database clusters in several namespaces
 
 ## Bugs Fixed
 

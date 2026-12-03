@@ -4,6 +4,8 @@
 
 The following diagram explains how the standby based on streaming replication works:
 
+*Image: image*
+
 1. This solution describes two Kubernetes clusters in different regions, clouds, data centers or even two namespaces, or running in hybrid mode (on-premises and cloud). One cluster is Main site, and the other is Disaster Recovery site (DR)
 1. Each site supposedly includes Percona Operator and for sure includes PostgreSQL cluster.
 1. In the DR site the cluster is in Standby mode
@@ -13,11 +15,11 @@ The following diagram explains how the standby based on streaming replication wo
 
 ### Configure Main site
 
-1. Deploy the Operator [using your favorite method](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.html#installation-guidelines).
+1. Deploy the Operator [using your favorite method](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/System-Requirements.md#installation-guidelines).
 
 1. The Main cluster needs to expose it, so that standby can connect to the primary PostgreSQL instance. To expose the primary PostgreSQL instance, use the `spec.expose` section:
 
-   ```
+   ```yaml
    spec:
      ...
      expose:
@@ -28,19 +30,19 @@ The following diagram explains how the standby based on streaming replication wo
 
 1. Once configured, apply the custom resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n main-pg
    ```
 
    Expected output
 
-   ```
+   ```bash
    perconapgcluster.pg.percona.com/standby created
    ```
 
    The service that you should use for connecting to standby is called -ha (main-ha in my case):
 
-   ```
+   ```text
    main-ha          ClusterIP   10.118.227.214   <none>        5432/TCP   163m
    ```
 
@@ -55,13 +57,13 @@ To ensure authentication, choose one of these options for the server certificate
 
 Follow these rules when you generate the certificates:
 
-1. Certificates for both Main and Standby clusters must be signed by the same CA. The replication user needs this to authenticate with the Main site, and the same CA lets each site trust the other after a [role swap](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-switchover.html).
+1. Certificates for both Main and Standby clusters must be signed by the same CA. The replication user needs this to authenticate with the Main site, and the same CA lets each site trust the other after a [role swap](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-switchover.md).
 1. `customReplicationTLSSecret` must have a Common Name (CN) setting that matches `_crunchyrepl`, which is a default replication user.
 1. The server certificate of each site must contain the names of its own `<cluster>-primary` and `<cluster>-replicas` Services, each as `<name>`, `<name>.<namespace>`, `<name>.<namespace>.svc` and `<name>.<namespace>.svc.cluster.local`. A shared certificate contains the names of both sites. pgBouncer checks the `<cluster>-primary` name of its own cluster. If the certificate has only the names of the Main site, pgBouncer on the DR site can’t connect to PostgreSQL after a promotion, and its log shows `name 'dr-primary' not present in server certificate`.
 
 Create the Secrets in the namespace where the DR cluster is going to run, and reference them under `spec.secrets`:
 
-```
+```yaml
 spec:
   secrets:
     customTLSSecret:
@@ -70,11 +72,11 @@ spec:
       name: dr-replication-cert
 ```
 
-You can find more about certificates in the [TLS doc](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html).
+You can find more about certificates in the [TLS doc](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md).
 
 Apart from setting certificates correctly, you should also set standby configuration.
 
-```
+```yaml
   standby:
     enabled: true
     host: main-ha.main-pg.svc
@@ -87,13 +89,13 @@ Apart from setting certificates correctly, you should also set standby configura
 
 Deploy the standby cluster by applying the manifest:
 
-```
+```bash
 kubectl apply -f dr-cr.yaml -n dr-pg
 ```
 
 Expected output
 
-```
+```bash
 perconapgcluster.pg.percona.com/standby created
 ```
 
@@ -106,8 +108,8 @@ To connect to the DR cluster, use the credentials that you used to connect to Ma
 
 ### Copy the user and pgBouncer passwords
 
-Copy the user passwords and the pgBouncer password from the Main site to the DR site, so that applications and pgBouncer can log in after you promote the DR cluster. Follow [Prepare the user passwords](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-failover.html#prepare-the-user-passwords).
+Copy the user passwords and the pgBouncer password from the Main site to the DR site, so that applications and pgBouncer can log in after you promote the DR cluster. Follow [Prepare the user passwords](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-failover.md#prepare-the-user-passwords).
 
 ## Next steps
 
-Because the certificates of both sites are signed by the same CA, you can later [swap their roles](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-switchover.html). The Main site then follows the DR site without a rebuild.
+Because the certificates of both sites are signed by the same CA, you can later [swap their roles](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-switchover.md). The Main site then follows the DR site without a rebuild.

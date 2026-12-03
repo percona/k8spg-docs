@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/custom-extensions.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7216,7 +7216,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>One of the specific PostgreSQL features is the ability to provide it with additional functionality via <a href="https://www.postgresql.org/download/products/6-postgresql-extensions/">Extensions <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a>. Percona Distribution for PostgreSQL <a href="https://docs.percona.com/postgresql/latest/extensions.html">comes with a number of extensions <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a>. These extensions are available for the database cluster managed by the Operator as well.</p>
 <h2 id="built-in-extensions">Built-in extensions<a data-markdown-ignore class="headerlink" href="#built-in-extensions" title="Permanent link">¶</a></h2>
 <p>You can enable or disable built-in extensions under <code>spec.extensions</code> in your <code>deploy/cr.yaml</code> file. Set <code>enabled</code> to <code>true</code> or <code>false</code> for each extension. To see which extensions are enabled by default, check the <a href="https://github.com/percona/percona-postgresql-operator/blob/v3.1.1/deploy/cr.yaml">deploy/cr.yaml <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> Custom Resource manifest.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">extensions</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">pg_stat_monitor</span><span class="p p-Indicator">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
@@ -7265,7 +7265,7 @@ The package must be a <code>.tar.gz</code> archive that follows this naming form
 </ol>
 <p>The <code>SHAREDIR</code> corresponds to <code>/usr/pgsql-${PG_MAJOR}/share</code> and <code>LIBDIR</code> to <code>/usr/pgsql-${PG_MAJOR}/lib</code>.</p>
 <p>For example, the directory for <code>pg_stat_kcache</code> extension should look as follows:</p>
-<div class="highlight"><pre><span></span><code>tree<span class="w"> </span>~/pg_stat_kcache-2.3.2/
+<div class="language-bash highlight"><pre><span></span><code>tree<span class="w"> </span>~/pg_stat_kcache-2.3.2/
 /home/user/pg_stat_kcache-2.3.2/
 └──<span class="w"> </span>usr
 <span class="w">    </span>└──<span class="w"> </span>pgsql-18
@@ -7311,16 +7311,16 @@ The package must be a <code>.tar.gz</code> archive that follows this naming form
 <ol>
 <li>
 <p>Connect to one of the database Pods:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-xrcf-0<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>bash
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cluster1-instance1-xrcf-0<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>bash
 </code></pre></div>
 </li>
 <li>
 <p>List the installed packages:</p>
-<div class="highlight"><pre><span></span><code>rpm<span class="w"> </span>-qa<span class="p">|</span>grep<span class="w"> </span>percona
+<div class="language-bash highlight"><pre><span></span><code>rpm<span class="w"> </span>-qa<span class="p">|</span>grep<span class="w"> </span>percona
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>percona-release-1.0-33.noarch
+<div class="language-text no-copy highlight"><pre><span></span><code>percona-release-1.0-33.noarch
 percona-postgresql18-libs-18.4-2.el9.x86_64
 percona-postgresql18-18.4-2.el9.x86_64
 percona-postgresql-client-common-290-2.el10.noarch
@@ -7346,11 +7346,11 @@ percona-patroni-4.1.3-2.el9.x86_64
 </li>
 <li>
 <p>Check the operating system version:</p>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>/etc/redhat-release
+<div class="language-bash highlight"><pre><span></span><code>cat<span class="w"> </span>/etc/redhat-release
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Red Hat Enterprise Linux release 9.8 (Plow)
+<div class="language-text no-copy highlight"><pre><span></span><code>Red Hat Enterprise Linux release 9.8 (Plow)
 </code></pre></div>
 </details>
 </li>
@@ -7358,11 +7358,11 @@ percona-patroni-4.1.3-2.el9.x86_64
 </li>
 <li>
 <p>Your extension must be compatible with PostgreSQL version you are running. To check the version, run the following command:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>-o<span class="w"> </span>go-template<span class="o">=</span><span class="s1">'{{.spec.image}}'</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>-o<span class="w"> </span>go-template<span class="o">=</span><span class="s1">'{{.spec.image}}'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>docker.io/perconalab/percona-postgresql-operator:main-ppg18-postgres
+<div class="language-text no-copy highlight"><pre><span></span><code>docker.io/perconalab/percona-postgresql-operator:main-ppg18-postgres
 </code></pre></div>
 </details>
 </li>
@@ -7376,12 +7376,12 @@ percona-patroni-4.1.3-2.el9.x86_64
 <ol>
 <li>
 <p>Start a Docker container and establish a shell session inside. In this example we use a RockyLinux 9 on <code>x86_64</code> architecture.</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-it<span class="w"> </span>--name<span class="w"> </span>pg<span class="w"> </span>rockylinux:9<span class="w"> </span>/bin/bash
+<div class="language-bash highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-it<span class="w"> </span>--name<span class="w"> </span>pg<span class="w"> </span>rockylinux:9<span class="w"> </span>/bin/bash
 </code></pre></div>
 </li>
 <li>
 <p>Install basic tools:</p>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span><span class="s1">'dnf-command(config-manager)'</span>
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>make<span class="w"> </span><span class="s1">'dnf-command(config-manager)'</span>
 </code></pre></div>
 </li>
 <li>
@@ -7389,30 +7389,30 @@ percona-patroni-4.1.3-2.el9.x86_64
 <ul>
 <li>Add the Extra Packages for Enterprise Linux by installing the <code>epel-release</code> package:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
 </code></pre></div>
 <ul>
 <li>Add the codeready builder repository that contains additional packages for use by developers:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>config-manager<span class="w"> </span>--add-repo<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/9/CRB/x86_64/os/
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>config-manager<span class="w"> </span>--add-repo<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/9/CRB/x86_64/os/
 </code></pre></div>
 <ul>
 <li>Import GPG keys</li>
 </ul>
-<div class="highlight"><pre><span></span><code>rpm<span class="w"> </span>--import<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-9
+<div class="language-bash highlight"><pre><span></span><code>rpm<span class="w"> </span>--import<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-9
 </code></pre></div>
 <ul>
 <li>Install <code>perl-IPC-Run</code> to run and interact with child processes:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>perl-IPC-Run<span class="w"> </span>-y
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>perl-IPC-Run<span class="w"> </span>-y
 </code></pre></div>
 </li>
 <li>
 <p>Install build tools:</p>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>groupinstall<span class="w"> </span><span class="s2">"Development tools"</span>
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>groupinstall<span class="w"> </span><span class="s2">"Development tools"</span>
 </code></pre></div>
 <p>Troubleshooting tip: If development tools fail to install, add BaseOS and AppStream repos:</p>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>config-manager<span class="w"> </span>--add-repo<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os/
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>config-manager<span class="w"> </span>--add-repo<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/9/BaseOS/x86_64/os/
 dnf<span class="w"> </span>config-manager<span class="w"> </span>--add-repo<span class="w"> </span>https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/
 dnf<span class="w"> </span>clean<span class="w"> </span>all<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>dnf<span class="w"> </span>makecache
 </code></pre></div>
@@ -7420,7 +7420,7 @@ dnf<span class="w"> </span>clean<span class="w"> </span>all<span class="w"> </sp
 </li>
 <li>
 <p>Install PostgreSQL 18 compatible LLVM toolchain and Clang library. Certain extensions such as <code>pg_stat_kcache</code> may require LLVM and Clang to build correctly, as they use modern C/C++ features and sometimes depend on LLVM infrastructure for compiling code or enabling advanced extension capabilities. </p>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>llvm-toolset<span class="w"> </span>clang
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>llvm-toolset<span class="w"> </span>clang
 </code></pre></div>
 </li>
 <li>
@@ -7428,22 +7428,22 @@ dnf<span class="w"> </span>clean<span class="w"> </span>all<span class="w"> </sp
 <ul>
 <li>Install <code>percona-release</code> repository management tool:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>https://repo.percona.com/yum/percona-release-latest.noarch.rpm
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>https://repo.percona.com/yum/percona-release-latest.noarch.rpm
 </code></pre></div>
 <ul>
 <li>Enable PostgreSQL repository:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>percona-release<span class="w"> </span>setup<span class="w"> </span>ppg18
+<div class="language-bash highlight"><pre><span></span><code>percona-release<span class="w"> </span>setup<span class="w"> </span>ppg18
 </code></pre></div>
 <ul>
 <li>Disable the <code>postgresql</code> module supplied with the operating system:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>-qy<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>postgresql
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>-qy<span class="w"> </span>module<span class="w"> </span>disable<span class="w"> </span>postgresql
 </code></pre></div>
 <ul>
 <li>Install PostgreSQL developer packages:</li>
 </ul>
-<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>percona-postgresql18-devel<span class="w"> </span>percona-postgresql18-libs<span class="w"> </span>percona-postgresql18
+<div class="language-bash highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>percona-postgresql18-devel<span class="w"> </span>percona-postgresql18-libs<span class="w"> </span>percona-postgresql18
 </code></pre></div>
 </li>
 </ol>
@@ -7451,28 +7451,28 @@ dnf<span class="w"> </span>clean<span class="w"> </span>all<span class="w"> </sp
 <ol>
 <li>
 <p>Download the extension source:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/powa-team/pg_stat_kcache.git
+<div class="language-bash highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/powa-team/pg_stat_kcache.git
 </code></pre></div>
 </li>
 <li>
 <p>Navigate to the cloned extension and switch to the desired version. In this example we use <code>pg_stat_kcache</code> version 2.3.2:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>pg_stat_kcache
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>pg_stat_kcache
 git<span class="w"> </span>checkout<span class="w"> </span>REL2_3_2
 </code></pre></div>
 </li>
 <li>
 <p>Ensure <code>pg_config</code> is in your path:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>/usr/pgsql-18/bin:<span class="nv">$PATH</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>/usr/pgsql-18/bin:<span class="nv">$PATH</span>
 </code></pre></div>
 </li>
 <li>
 <p>Build the extension with PGXS flags neutralized:</p>
-<div class="highlight"><pre><span></span><code>make<span class="w"> </span><span class="nv">PG_CFLAGS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span><span class="nv">CFLAGS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span><span class="nv">CPPFLAGS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span><span class="nv">USE_PGXS</span><span class="o">=</span><span class="m">1</span>
+<div class="language-bash highlight"><pre><span></span><code>make<span class="w"> </span><span class="nv">PG_CFLAGS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span><span class="nv">CFLAGS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span><span class="nv">CPPFLAGS</span><span class="o">=</span><span class="s2">""</span><span class="w"> </span><span class="nv">USE_PGXS</span><span class="o">=</span><span class="m">1</span>
 </code></pre></div>
 </li>
 <li>
 <p>Install the extension</p>
-<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span><span class="w"> </span>make<span class="w"> </span>install
+<div class="language-bash highlight"><pre><span></span><code>sudo<span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span><span class="w"> </span>make<span class="w"> </span>install
 </code></pre></div>
 <p>As the result you should see the binaries in the following paths: <code>/usr/pgsql-18/share/extension/pg_stat_kcache</code> and <code>/usr/pgsql-18/lib/</code>.</p>
 </li>
@@ -7481,7 +7481,7 @@ git<span class="w"> </span>checkout<span class="w"> </span>REL2_3_2
 <ol>
 <li>
 <p>Create a <code>.tar</code> archive of the extension:</p>
-<div class="highlight"><pre><span></span><code>tar<span class="w"> </span>-czvf<span class="w"> </span>pg_stat_kcache-pg18-2.3.2.tar.gz<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>tar<span class="w"> </span>-czvf<span class="w"> </span>pg_stat_kcache-pg18-2.3.2.tar.gz<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>/usr/pgsql-18/lib/bitcode/*<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>/usr/pgsql-18/lib/pg_stat_kcache.so<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>/usr/pgsql-18/share/extension/pg_stat_kcache*
@@ -7501,7 +7501,7 @@ docker cp pg:/pg_stat_kcache-pg18-2.3.2.tar.gz ./</p>
 <ol>
 <li>
 <p>Export the AWS S3 access credentials as the environment variables:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_ACCESS_KEY_ID</span><span class="o">=</span>&lt;your-access-key-id-here&gt;<span class="w"> </span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AWS_ACCESS_KEY_ID</span><span class="o">=</span>&lt;your-access-key-id-here&gt;<span class="w"> </span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">AWS_SECRET_ACCESS_KEY</span><span class="o">=</span>&lt;your-secret-key-here&gt;
 </code></pre></div>
 </li>
@@ -7509,7 +7509,7 @@ docker cp pg:/pg_stat_kcache-pg18-2.3.2.tar.gz ./</p>
 <p>Upload the extension to your storage. Use your value for the bucket and specify your path to the archive:</p>
 </li>
 </ol>
-<div class="highlight"><pre><span></span><code>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>path/to/pg_stat_kcache-pg18-2.3.1.tar.gz<span class="w"> </span>s3://my-bucket
+<div class="language-bash highlight"><pre><span></span><code>aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>path/to/pg_stat_kcache-pg18-2.3.1.tar.gz<span class="w"> </span>s3://my-bucket
 </code></pre></div>
 <h3 id="create-a-secret-with-the-storage-credentials">Create a Secret with the storage credentials<a data-markdown-ignore class="headerlink" href="#create-a-secret-with-the-storage-credentials" title="Permanent link">¶</a></h3>
 <p>After the upload is complete, place the access credentials for the cloud storage in a Secret.</p>
@@ -7528,12 +7528,12 @@ docker cp pg:/pg_stat_kcache-pg18-2.3.2.tar.gz ./</p>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>For GNU/Linux:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'plain-text-string'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--wrap<span class="o">=</span><span class="m">0</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'plain-text-string'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--wrap<span class="o">=</span><span class="m">0</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <p>For Apple macOS:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'plain-text-string'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span>-n<span class="w"> </span><span class="s1">'plain-text-string'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64
 </code></pre></div>
 </div>
 </div>
@@ -7541,7 +7541,7 @@ docker cp pg:/pg_stat_kcache-pg18-2.3.2.tar.gz ./</p>
 </li>
 </ul>
 <p>Here’s the example Secrets file <code>extensions-secret.yaml</code>:</p>
-<div class="highlight"><span class="filename">extensions-secret.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml highlight"><span class="filename">extensions-secret.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Secret</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1-extensions-secret</span>
@@ -7553,7 +7553,7 @@ docker cp pg:/pg_stat_kcache-pg18-2.3.2.tar.gz ./</p>
 </li>
 <li>
 <p>Create the Secrets object from this file:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>extensions-secret.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>extensions-secret.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7569,7 +7569,7 @@ Resource so the Operator can download and install it.</p>
 <li><code>custom</code> - Specify the extension name and version</li>
 <li><code>pg_stat_kcache</code> requires <code>pg_stat_statements</code> to be installed in PostgreSQL. If you haven’t done it before, enable <code>pg_stat_statements</code> in <code>extensions.builtin</code>:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nt">extensions</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/perconalab/percona-postgresql-operator:3.1.1</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">  </span><span class="nt">storage</span><span class="p">:</span>
@@ -7590,7 +7590,7 @@ Resource so the Operator can download and install it.</p>
 </li>
 <li>
 <p>Some extensions (such as <code>pg_stat_kcache</code> in our example) may require additional shared memory. If this is the case, you need to configure PostgreSQL to preload it at startup:</p>
-<div class="highlight"><pre><span></span><code><span class="nn">...</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nn">...</span>
 <span class="nt">patroni</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">dynamicConfiguration</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">postgresql</span><span class="p">:</span>
@@ -7601,7 +7601,7 @@ Resource so the Operator can download and install it.</p>
 </li>
 <li>
 <p>Apply the configuration: </p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <p>This causes the Operator to restart the Pods of your cluster.</p>
 </li>
@@ -7612,7 +7612,7 @@ Resource so the Operator can download and install it.</p>
 <ol>
 <li>
 <p>Connect to the primary Pod:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--selector<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span><span class="nv">$PRIMARY</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>--<span class="w"> </span>psql
@@ -7620,7 +7620,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Connect to the required database in PostgreSQL and create the extension for this database using the <code>CREATE EXTENSION</code> statement:</p>
-<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="n">pg_stat_kcache</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="n">pg_stat_kcache</span><span class="p">;</span>
 </code></pre></div>
 </li>
 </ol>
@@ -7630,7 +7630,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <li>Prepare the <code>*.tar</code> archive of the extension’s new version. See the <a href="#packaging-requirements">Packaging requirements</a> section for the archive’s structure and naming format</li>
 <li>
 <p>Reference the new version of the extension in the Custom Resource. For example, you update <code>pg_stat_kcache</code> extension to version 2.3.3. Then your configuration looks like this:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">extensions</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">custom</span><span class="p p-Indicator">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pg_stat_kcache</span>
@@ -7639,7 +7639,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Apply the configuration for the changes to come into place:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
@@ -7656,7 +7656,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <li>Set <code>extensions.pg_cron.enabled</code> or <code>extensions.set_user.enabled</code> to <code>true</code>.</li>
 </ul>
 <p>You must do these two Custom Resource changes in the same apply so they land in one reconciliation loop. Removing the extension from <code>extensions.custom</code> alone instructs the Operator to delete it. Wait until the database Pods rejoin the cluster.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extensions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pg_cron</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -7666,20 +7666,20 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Apply the file:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 </li>
 </ol>
 <p>When the built-in flag is <code>true</code>, the Operator appends <code>pg_cron</code> or <code>set_user</code> to <code>shared_preload_libraries</code>. For <code>pg_cron</code>, the Operator also sets <code>cron.database_name</code> to <code>postgres</code>. See <a href="immutable-options.html#extension-parameters">Extension parameters</a>.</p>
 <h3 id="move-pg_cron-jobs-into-the-postgres-database">Move pg_cron jobs into the postgres database<a data-markdown-ignore class="headerlink" href="#move-pg_cron-jobs-into-the-postgres-database" title="Permanent link">¶</a></h3>
 <p>Check <code>cron.database_name</code> before you switch <code>pg_cron</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">database_name</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">database_name</span><span class="p">;</span>
 </code></pre></div>
 <p>When the result is <code>postgres</code>, the existing jobs keep running. When it is another database, <code>pg_cron</code> stops reading the job list stored there after the switch. In that database, list the jobs:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">jobname</span><span class="p">,</span><span class="w"> </span><span class="n">schedule</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="k">database</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">job</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">jobname</span><span class="p">,</span><span class="w"> </span><span class="n">schedule</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="k">database</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">job</span><span class="p">;</span>
 </code></pre></div>
 <p>After the cluster is running with <code>extensions.pg_cron.enabled</code> set to <code>true</code>, connect to the <code>postgres</code> database and create each job again with <code>cron.schedule_in_database</code>. The last argument is the database where the command runs (<code>appdb</code> in this example):</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">schedule_in_database</span><span class="p">(</span><span class="s1">'weekly-vacuum'</span><span class="p">,</span><span class="w"> </span><span class="s1">'0 4 * * 0'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VACUUM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'appdb'</span><span class="p">);</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">cron</span><span class="p">.</span><span class="n">schedule_in_database</span><span class="p">(</span><span class="s1">'weekly-vacuum'</span><span class="p">,</span><span class="w"> </span><span class="s1">'0 4 * * 0'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VACUUM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'appdb'</span><span class="p">);</span>
 </code></pre></div>
 <hr>
 <div class="md-source-file">

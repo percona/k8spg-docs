@@ -4,9 +4,9 @@
 
 You can pass PostgreSQL parameters to cluster instances through the Custom Resource. The Operator applies them with [Patroni dynamic configuration](https://patroni.readthedocs.io/en/latest/dynamic_configuration.html) .
 
-Operator defaults for some PostgreSQL parameters can differ from upstream PostgreSQL defaults. Before you change a parameter, check whether the Operator already sets it and whether you can override that value. See [Immutable options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.html) for the list of parameters that you can and cannot override.
+Operator defaults for some PostgreSQL parameters can differ from upstream PostgreSQL defaults. Before you change a parameter, check whether the Operator already sets it and whether you can override that value. See [Immutable options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.md) for the list of parameters that you can and cannot override.
 
-To inspect the effective Patroni configuration for a running cluster, use `patronictl show-config` inside a PostgreSQL Pod. See [Manage a database manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.html#override-postgresql-parameters).
+To inspect the effective Patroni configuration for a running cluster, use `patronictl show-config` inside a PostgreSQL Pod. See [Manage a database manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/manage-manually.md#override-postgresql-parameters).
 
 This page shows how to pass additional options to PostgreSQL.
 
@@ -14,7 +14,7 @@ This page shows how to pass additional options to PostgreSQL.
 
 Add parameters under `patroni.dynamicConfiguration.postgresql.parameters` in your `deploy/cr.yaml` Custom Resource:
 
-```
+```yaml
 ...
 patroni:
   dynamicConfiguration:
@@ -28,7 +28,7 @@ patroni:
 
 Apply the updated Custom Resource:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml
 ```
 
@@ -55,7 +55,7 @@ Read more about what `wal_level` controls in the [PostgreSQL documentation](http
 
 To lower WAL overhead when you do not need logical replication, set the `wal_level` to `replica` under `patroni.dynamicConfiguration.postgresql.parameters` in the Custom Resource:
 
-```
+```yaml
 ...
 patroni:
   dynamicConfiguration:
@@ -70,7 +70,7 @@ patroni:
 
 PostgreSQL Host-Based Authentication (pg_hba) controls database access based on the client IP or hostname. Configure it in the `patroni.dynamicConfiguration.postgresql.pg_hba` section of the Custom Resource:
 
-```
+```yaml
 ...
 patroni:
   dynamicConfiguration:
@@ -83,7 +83,7 @@ This example allows all hosts to connect to any database using MD5 password auth
 
 You can use both `parameters` and `pg_hba` in the same configuration:
 
-```
+```yaml
 ...
 patroni:
   dynamicConfiguration:

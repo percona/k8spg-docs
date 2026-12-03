@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/expose.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7086,7 +7086,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="assets/images/repl1.svg" data-desc-position="bottom"><img alt="image" src="assets/images/repl1.svg"></a></p>
 <p>You can disable pgBouncer by setting <code>proxy.pgBouncer.replicas</code> to 0.</p>
 <p>The following example deploys two pgBouncer nodes exposed through a LoadBalancer Service object:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">proxy</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">proxy</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">pgBouncer</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker.io/percona/percona-pgbouncer:1.26.1-2</span>
@@ -7094,11 +7094,11 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LoadBalancer</span>
 </code></pre></div>
 <p>The Service will be called <code>&lt;clusterName&gt;-pgbouncer</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                 TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)          AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                 TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)          AGE
 ...
 cluster1-pgbouncer   LoadBalancer   10.88.8.48     34.133.38.186   5432:30601/TCP   20m
 ...
@@ -7114,11 +7114,11 @@ default. In this case to connect to the database use the internal domain name -
 <p>You can connect to the cluster without a proxy.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="assets/images/repl2.svg" data-desc-position="bottom"><img alt="image" src="assets/images/repl2.svg"></a></p>
 <p>The Operator creates two Services that point to the primary: <code>&lt;clusterName&gt;-primary</code> and <code>&lt;clusterName&gt;-ha</code>. List the Services:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>service
 </code></pre></div>
 <details class="example" open="open">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                 TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                 TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
 ...
 cluster1-ha          ClusterIP   10.88.8.121   &lt;none&gt;        5432/TCP   115s
 ...
@@ -7137,7 +7137,7 @@ Reads through this Service bypass pgBouncer. To pool them, see <a href="#configu
 <p>To change the type of the <code>cluster1-ha</code> Service, use <a href="operator.html#exposetype"><code>expose.type</code></a> in the Custom Resource manifest. This option doesn’t affect <code>cluster1-primary</code>.
 For example, the following manifest exposes <code>cluster1-ha</code> through a load
 balancer:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="nn">...</span>
 <span class="w">  </span><span class="nt">expose</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LoadBalancer</span>
@@ -7149,7 +7149,7 @@ balancer:</p>
 <p>The application chooses the pool by using a different database name in the connection string.</p>
 <p>The cluster needs at least one standby so the replicas Service has endpoints for the read pool.</p>
 <p>The following example uses cluster <code>cluster1</code> as the cluster name and database <code>mydb</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">proxy</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">proxy</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">pgBouncer</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">config</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">databases</span><span class="p">:</span>
@@ -7175,7 +7175,7 @@ balancer:</p>
 <ol>
 <li>
 <p>Add the user to the Custom Resource:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">users</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1-reader</span>
 </code></pre></div>
@@ -7186,7 +7186,7 @@ balancer:</p>
     bypassing pgBouncer. See
     <a href="users.html#superuser-and-pgbouncer">Superuser and pgBouncer</a>.
     Make the user read-only:</p>
-<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="ss">"cluster1-reader"</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">default_transaction_read_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">on</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="ss">"cluster1-reader"</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">default_transaction_read_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">on</span><span class="p">;</span>
 <span class="k">GRANT</span><span class="w"> </span><span class="k">CONNECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="o">&lt;</span><span class="n">your_database</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="ss">"cluster1-reader"</span><span class="p">;</span>
 <span class="k">GRANT</span><span class="w"> </span><span class="k">USAGE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="o">&lt;</span><span class="n">your_schema</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="ss">"cluster1-reader"</span><span class="p">;</span>
 <span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="n">TABLES</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="o">&lt;</span><span class="n">your_schema</span><span class="o">&gt;</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="ss">"cluster1-reader"</span><span class="p">;</span>
@@ -7207,13 +7207,13 @@ balancer:</p>
 <li>
 <p>Write string: database <code>mydb</code>. Use it for writes and for reads that must see the latest commit.</p>
 <p>Example:</p>
-<div class="highlight"><pre><span></span><code>host=cluster1-pgbouncer.&lt;namespace&gt;.svc.cluster.local port=5432 dbname=mydb user=&lt;user&gt; password=&lt;password&gt;
+<div class="language-text highlight"><pre><span></span><code>host=cluster1-pgbouncer.&lt;namespace&gt;.svc.cluster.local port=5432 dbname=mydb user=&lt;user&gt; password=&lt;password&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Read string: database <code>mydb_ro</code>. Use it for reads that can run on a standby.</p>
 <p>Example:</p>
-<div class="highlight"><pre><span></span><code>host=cluster1-pgbouncer.&lt;namespace&gt;.svc.cluster.local port=5432 dbname=mydb_ro user=&lt;read-only-user&gt; password=&lt;read-only-password&gt;
+<div class="language-text highlight"><pre><span></span><code>host=cluster1-pgbouncer.&lt;namespace&gt;.svc.cluster.local port=5432 dbname=mydb_ro user=&lt;read-only-user&gt; password=&lt;read-only-password&gt;
 </code></pre></div>
 </li>
 </ul>
@@ -7241,24 +7241,24 @@ balancer:</p>
 <ol>
 <li>
 <p>Get the password of the admin user <code>_crunchypgbounceradmin</code>. The Operator stores it under the <code>pgbouncer-admin-password</code> key in the <code>&lt;clusterName&gt;-pgbouncer</code> Secret:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbouncer<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbouncer<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.pgbouncer-admin-password}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-d
 </code></pre></div>
 </li>
 <li>
 <p>List the pgBouncer Pods and note their IP addresses:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>pgbouncer
 </code></pre></div>
 </li>
 <li>
 <p>From a Pod that has <code>psql</code>, connect to the <code>pgbouncer</code> administrative database on one pgBouncer Pod. Use the Pod IP address, not the Service. The Service sends the connection to a single Pod, and <code>RECONNECT</code> affects only that Pod:</p>
-<div class="highlight"><pre><span></span><code>psql<span class="w"> </span>-h<span class="w"> </span>&lt;pgbouncer-pod-ip&gt;<span class="w"> </span>-p<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-U<span class="w"> </span>_crunchypgbounceradmin<span class="w"> </span>pgbouncer
+<div class="language-bash highlight"><pre><span></span><code>psql<span class="w"> </span>-h<span class="w"> </span>&lt;pgbouncer-pod-ip&gt;<span class="w"> </span>-p<span class="w"> </span><span class="m">5432</span><span class="w"> </span>-U<span class="w"> </span>_crunchypgbounceradmin<span class="w"> </span>pgbouncer
 </code></pre></div>
 </li>
 <li>
 <p>Recycle the read pool and wait until pgBouncer closes the connections:</p>
-<div class="highlight"><pre><span></span><code><span class="n">RECONNECT</span><span class="w"> </span><span class="n">mydb_ro</span><span class="p">;</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="n">RECONNECT</span><span class="w"> </span><span class="n">mydb_ro</span><span class="p">;</span>
 <span class="n">WAIT_CLOSE</span><span class="w"> </span><span class="n">mydb_ro</span><span class="p">;</span>
 </code></pre></div>
 </li>
@@ -7269,7 +7269,7 @@ balancer:</p>
 <p>In the <code>session</code> pool mode, pgBouncer closes a connection only after the client releases it, which is when the client disconnects. Combine this workaround with the <code>transaction</code> pool mode from the next workaround, or restart the clients.</p>
 <h3 id="shorten-the-time-that-a-connection-stays-open">Shorten the time that a connection stays open<a data-markdown-ignore class="headerlink" href="#shorten-the-time-that-a-connection-stays-open" title="Permanent link">¶</a></h3>
 <p>Set <code>server_lifetime</code> and <code>pool_mode</code> for the read pool only. The Operator applies the options to the <code>mydb_ro</code> entry and leaves the write pool unchanged:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">proxy</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgBouncer</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">config</span><span class="p">:</span>
@@ -7282,13 +7282,13 @@ balancer:</p>
 <p>The <code>transaction</code> pool mode doesn’t keep the session state between transactions. Don’t use it if your application relies on <code>SET</code>, temporary tables, session-level advisory locks, <code>LISTEN</code>, or prepared statements. A short <code>server_lifetime</code> also increases the number of new connections to PostgreSQL.</p>
 <h3 id="verify-the-read-pool">Verify the read pool<a data-markdown-ignore class="headerlink" href="#verify-the-read-pool" title="Permanent link">¶</a></h3>
 <p>Connect through the read string and run:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">pg_is_in_recovery</span><span class="p">();</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">pg_is_in_recovery</span><span class="p">();</span>
 </code></pre></div>
 <p>The result <code>t</code> means that the server connection used by this query reaches a standby. The result <code>f</code> means that this connection reaches the primary. In this case, recycle the server connections.</p>
 <p>This check samples one server connection on one pgBouncer Pod. Other connections can still reach the primary when the result is <code>t</code>, so don’t treat a single <code>t</code> as proof that you can skip recycling. Run the check again after every switchover or failover.</p>
 <h2 id="expose-a-logical-replica">Expose a logical replica<a data-markdown-ignore class="headerlink" href="#expose-a-logical-replica" title="Permanent link">¶</a></h2>
 <p>A <a href="logical-replication.html">logical replica</a> has its own Service, <code>&lt;cluster-name&gt;-lr-&lt;replica-name&gt;</code>. It is not behind pgBouncer. Set <code>spec.logicalReplicas[].expose</code> in the same way as <code>spec.expose</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">logicalReplicas</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analytics</span>
 <span class="w">      </span><span class="nt">expose</span><span class="p">:</span>

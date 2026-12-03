@@ -129,7 +129,7 @@ This means that each PostgreSQL cluster includes one member available for read/w
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md"></head>
   
   
     
@@ -139,7 +139,7 @@ This means that each PostgreSQL cluster includes one member available for read/w
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/change-primary.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6801,13 +6801,13 @@ Primary instance is re-elected during the automatic failover (Patroni’s “lea
 <ol>
 <li>
 <p>Check the information about the <a href="operator.html#operator-instances-section">cluster instances</a>. Cluster instances are defined in the <code>spec.instances</code> Custom Resource section. By default you have one cluster instance named <code>instance1</code> with 3 PostgreSQL instances in it. You can check which cluster instances you have. Do this using Kubernetes Labels as follows (replace the <code>&lt;namespace&gt;</code> placeholder with your value):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1<span class="w"> </span><span class="se">\ </span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1<span class="w"> </span><span class="se">\ </span>
 <span class="w">    </span>-L<span class="w"> </span>postgres-operator.crunchydata.com/instance<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-L<span class="w"> </span>postgres-operator.crunchydata.com/role<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>instance1
 </code></pre></div>
 <details class="example" open="open">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>cluster1-instance1-bmdp-0             4/4     Running   0          2m23s   cluster1-instance1-bmdp   replica
+<div class="language-text no-copy highlight"><pre><span></span><code>cluster1-instance1-bmdp-0             4/4     Running   0          2m23s   cluster1-instance1-bmdp   replica
 cluster1-instance1-fm7w-0             4/4     Running   0          2m22s   cluster1-instance1-fm7w   replica
 cluster1-instance1-ttm9-0             4/4     Running   0          2m22s   cluster1-instance1-ttm9   master
 </code></pre></div>
@@ -6817,20 +6817,20 @@ cluster1-instance1-ttm9-0             4/4     Running   0          2m22s   clust
 <p class="admonition-title">Remove the old annotation before you enable switchover again</p>
 <p>A switchover is requested with the <code>postgres-operator.crunchydata.com/trigger-switchover</code> annotation. If you did a switchover on this cluster before, that annotation is probably still there. When you set <code>patroni.switchover.enabled</code> to <code>true</code>, the Operator treats an annotation it hasn’t acted on as a new request and switches over at once, before you set a new annotation in step 3.</p>
 <p>Remove the old annotation before step 2:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>postgres-operator.crunchydata.com/trigger-switchover-
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>postgres-operator.crunchydata.com/trigger-switchover-
 </code></pre></div>
 <p>The trailing <code>-</code> removes the annotation.</p>
 </div>
 </li>
 <li>
 <p>Update the following options in the <code>patroni.switchover</code> subsection of the Custom Resource:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">patroni</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">patroni</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">switchover</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">targetInstance</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;instance-name&gt;</span>
 </code></pre></div>
 <p>You can do it with <code>kubectl patch</code> command, specifying the name of the instance that you want to be the new primary. For example, let’s set the <code>cluster1-instance1-bmdp</code> as a new PostgreSQL primary:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">  "spec": {</span>
 <span class="s1">    "patroni": {</span>
 <span class="s1">      "switchover": {</span>
@@ -6844,17 +6844,17 @@ cluster1-instance1-ttm9-0             4/4     Running   0          2m22s   clust
 </li>
 <li>
 <p>Trigger the switchover by adding the annotation to your Custom Resource. The recommended way is to set the annotation with the timestamp, so you know when switchover took place. Replace the <code>&lt;namespace&gt;</code> placeholder with your value:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>--overwrite<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>postgres-operator.crunchydata.com/trigger-switchover<span class="o">=</span><span class="s2">"</span><span class="k">$(</span>date<span class="k">)</span><span class="s2">"</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>--overwrite<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>postgres-operator.crunchydata.com/trigger-switchover<span class="o">=</span><span class="s2">"</span><span class="k">$(</span>date<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
 <p>The <code>--overwrite</code> flag replaces the value if the annotation already exists. Use a value that you haven’t used before, such as the timestamp. The Operator switches over only when the annotation differs from the one it acted on last.</p>
 </li>
 <li>
 <p>Verify that the cluster was annotated (replace the <code>&lt;namespace&gt;</code> placeholder with your value, as usual):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>-o<span class="w"> </span>yaml<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>apiVersion: pgv2.percona.com/v2
+<div class="language-text no-copy highlight"><pre><span></span><code>apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 metadata:
   annotations:
@@ -6866,13 +6866,13 @@ metadata:
 </li>
 <li>
 <p>Now, check instances of your cluster once again to make sure the switchover took place:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-L<span class="w"> </span>postgres-operator.crunchydata.com/instance<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-L<span class="w"> </span>postgres-operator.crunchydata.com/role<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>instance1
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>cluster1-instance1-bmdp-0             4/4     Running     0          24m   cluster1-instance1-bmdp   master
+<div class="language-text no-copy highlight"><pre><span></span><code>cluster1-instance1-bmdp-0             4/4     Running     0          24m   cluster1-instance1-bmdp   master
 cluster1-instance1-fm7w-0             4/4     Running     0          24m   cluster1-instance1-fm7w   replica
 cluster1-instance1-ttm9-0             4/4     Running     0          23m   cluster1-instance1-ttm9   replica
 </code></pre></div>
@@ -6880,7 +6880,7 @@ cluster1-instance1-ttm9-0             4/4     Running     0          23m   clust
 </li>
 <li>
 <p>If you use pgBouncer, check its Pods. After a switchover under client traffic, a pgBouncer Pod can stay on the demoted primary. List the pgBouncer Pods and delete the one that stays on the old primary. The Deployment creates a replacement:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>pgbouncer
 
 kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;pgbouncer-pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;
@@ -6888,7 +6888,7 @@ kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w">
 </li>
 <li>
 <p>Set <code>patroni.switchover.enabled</code> Custom Resource option to <code>false</code> once the switchover is done:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">  "spec": {</span>
 <span class="s1">    "patroni": {</span>
 <span class="s1">      "switchover": {</span>
@@ -6901,7 +6901,7 @@ kubectl<span class="w"> </span>delete<span class="w"> </span>pod<span class="w">
 </li>
 <li>
 <p>Remove the annotation, so that it doesn’t trigger a switchover the next time you enable switchover:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>postgres-operator.crunchydata.com/trigger-switchover-
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>annotate<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>postgres-operator.crunchydata.com/trigger-switchover-
 </code></pre></div>
 <p>Setting <code>patroni.switchover.enabled</code> to <code>false</code> clears the Operator’s record of the last completed switchover, but it leaves the annotation on the cluster. Without this step, the next time you set <code>enabled</code> to <code>true</code>, the Operator sees an annotation it hasn’t acted on and switches over immediately.</p>
 </li>

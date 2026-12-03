@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-openshift.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-openshift.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-openshift.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7080,7 +7080,7 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <p>If you need to customize the Operator Deployment (for example, to adjust resource limits or set environment variables), you can do it through the Subscription.</p>
 <p>A Subscription is the OLM resource that defines which operator you want to install and how you want it to be upgraded. A Subscription connects your cluster to an Operator package in a CatalogSource and ensures that OLM continuously manages that Operator according to your chosen update strategy.</p>
 <p>Here’s how you can customize the Operator Deployment. This example command sets an environment variable for the Operator:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>subscription<span class="w"> </span>percona-postgresql-operator<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>subscription<span class="w"> </span>percona-postgresql-operator<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--type<span class="w"> </span>merge<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec":{"config":{"env":[{"name":"LOG_LEVEL","value":"DEBUG"}]}}}'</span>
 </code></pre></div>
@@ -7121,7 +7121,7 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <p>Open the YAML manifest for the Operator installation. Verify the target namespace settings for the <code>targetNamespaces</code> option. </p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>oc<span class="w"> </span>get<span class="w"> </span>operatorgroup<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>-o<span class="w"> </span>yaml
+<div class="language-bash highlight"><pre><span></span><code>oc<span class="w"> </span>get<span class="w"> </span>operatorgroup<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>-o<span class="w"> </span>yaml
 </code></pre></div>
 </div>
 </div>
@@ -7130,14 +7130,14 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <ul>
 <li>A <strong>single-namespace</strong> install usually defines target namespaces explicitly:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">targetNamespaces</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;target-namespace&gt;</span>
 </code></pre></div>
 <ul>
 <li>An <strong>all-namespaces</strong> install has no <code>spec.targetNamespaces</code> configured:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
 </code></pre></div>
 </li>
 <li>
@@ -7154,23 +7154,23 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <ol>
 <li>
 <p>Export the namespaces and the cluster name you use in the commands. Use your Operator namespace and the namespace where each cluster Custom Resource lives. They may differ in multi-namespace setups.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">OPERATOR_NAMESPACE</span><span class="o">=</span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">OPERATOR_NAMESPACE</span><span class="o">=</span>postgres-operator
 <span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAMESPACE</span><span class="o">=</span>postgres-operator
 <span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span>cluster1
 </code></pre></div>
 </li>
 <li>
 <p>Retrieve the current Operator image to reuse for <code>initContainer.image</code>:</p>
-<div class="highlight"><pre><span></span><code>oc<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>percona-postgresql-operator<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$OPERATOR_NAMESPACE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>oc<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>percona-postgresql-operator<span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$OPERATOR_NAMESPACE</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.template.spec.containers[*].image}'</span>
 </code></pre></div>
 <p>Find the <code>image</code> value in the output, for example:</p>
-<div class="highlight"><pre><span></span><code><span class="l l-Scalar l-Scalar-Plain">registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:986941a8c5f5d00a0c9cc7bd12acc9f78aa51fdcc98c7d0acddff05392d4b9a0</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="l l-Scalar l-Scalar-Plain">registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:986941a8c5f5d00a0c9cc7bd12acc9f78aa51fdcc98c7d0acddff05392d4b9a0</span>
 </code></pre></div>
 </li>
 <li>
 <p>Patch each PostgreSQL cluster Custom Resource. Replace <code>&lt;IMAGE_FROM_PREVIOUS_COMMAND&gt;</code> with the image value from the previous command:</p>
-<div class="highlight"><pre><span></span><code>oc<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAME</span><span class="s2">"</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAMESPACE</span><span class="s2">"</span><span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>oc<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAME</span><span class="s2">"</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAMESPACE</span><span class="s2">"</span><span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">    "spec": {</span>
 <span class="s1">      "initContainer": { "image": "&lt;IMAGE_FROM_PREVIOUS_COMMAND&gt;" }</span>
 <span class="s1">    }}'</span>
@@ -7205,17 +7205,17 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <ol>
 <li>
 <p>Export the namespace and the name of your cluster as environment variables:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAMESPACE</span><span class="o">=</span>&lt;my-namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAMESPACE</span><span class="o">=</span>&lt;my-namespace&gt;
 <span class="nb">export</span><span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span>cluster1
 </code></pre></div>
 </li>
 <li>
 <p>Find the <strong>new</strong> initial Operator installation image name (it had changed during the Operator upgrade) and other image names for the components of your cluster with the <code>kubectl get deploy</code> command:</p>
-<div class="highlight"><pre><span></span><code>kubectl get deploy percona-postgresql-operator -n &lt;operator-namespace&gt; -o yaml
+<div class="language-text highlight"><pre><span></span><code>kubectl get deploy percona-postgresql-operator -n &lt;operator-namespace&gt; -o yaml
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code><span class="p">{</span>
+<div class="language-json no-copy highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"initContainer"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:ae9b319eaf3367f73d135fdda4ce69f58bcb9a2b05eea71903b7d631bd8b56c2"</span>
 <span class="w">  </span><span class="p">},</span>
@@ -7248,7 +7248,7 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio"><input id="__tabbed_3_2" name="__tabbed_3" type="radio"><div data-markdown-ignore class="tabbed-labels"><label for="__tabbed_3_1">With PMM Client</label><label for="__tabbed_3_2">Without PMM Client</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAME</span><span class="s2">"</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAMESPACE</span><span class="s2">"</span><span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAME</span><span class="s2">"</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAMESPACE</span><span class="s2">"</span><span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">"spec": {</span>
 <span class="s1">"crVersion":"3.1.1",</span>
 <span class="s1">"initContainer": { "image": "registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:&lt;INIT_CONTAINER_SHA256&gt;" },</span>
@@ -7260,7 +7260,7 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAME</span><span class="s2">"</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAMESPACE</span><span class="s2">"</span><span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>patch<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAME</span><span class="s2">"</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER_NAMESPACE</span><span class="s2">"</span><span class="w"> </span>--type<span class="o">=</span>merge<span class="w"> </span>--patch<span class="w"> </span><span class="s1">'{</span>
 <span class="s1">"spec": {</span>
 <span class="s1">"crVersion":"3.1.1",</span>
 <span class="s1">"initContainer": { "image": "registry.connect.redhat.com/percona/percona-postgresql-operator@sha256:&lt;INIT_CONTAINER_SHA256&gt;" },</span>
@@ -7277,11 +7277,11 @@ However, OLM doesn’t modify the <code>PerconaPGCluster</code> Custom Resource.
 <p>The deployment rollout will be automatically triggered by the applied patch.
     You can track the rollout process in real time with the
     <code>kubectl rollout status</code> command with the name of your cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployments<span class="w"> </span>percona-postgresql-operator<span class="w"> </span>-n<span class="w"> </span>postgres-operator
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployments<span class="w"> </span>percona-postgresql-operator<span class="w"> </span>-n<span class="w"> </span>postgres-operator
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>deployment "percona-postgresql-operator" successfully rolled out
+<div class="language-text no-copy highlight"><pre><span></span><code>deployment "percona-postgresql-operator" successfully rolled out
 </code></pre></div>
 </details>
 </li>

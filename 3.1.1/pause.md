@@ -12,7 +12,7 @@ When paused, all changes to the cluster’s current state are suspended and no s
 
 Set the `spec.pause` option to `true` in your `deploy/cr.yaml` Custom Resource:
 
-```
+```yaml
 spec:
   pause: true
   # ... rest of your spec
@@ -20,23 +20,23 @@ spec:
 
 Apply the change:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml
 ```
 
-The Operator will gracefully stop the cluster (primary, replicas, pgBackRest, and related jobs). [Logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html) Pods keep running, but the apply workers stop while the primary is down.
+The Operator will gracefully stop the cluster (primary, replicas, pgBackRest, and related jobs). [Logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md) Pods keep running, but the apply workers stop while the primary is down.
 
 ### How to resume
 
 Set `spec.pause` back to `false` in the same Custom Resource and apply:
 
-```
+```yaml
 spec:
   pause: false
   # ... rest of your spec
 ```
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml
 ```
 
@@ -48,7 +48,7 @@ The Operator will start the cluster again using the existing data volumes.
 
 If a backup job is running, the Operator will not pause the cluster and will log a warning. Remove a running backup job so you can pause:
 
-```
+```bash
 kubectl delete job -l postgres-operator.crunchydata.com/pgbackrest-backup -n <namespace>
 ```
 
@@ -60,4 +60,4 @@ Standby PostgreSQL clusters provide a continuously replicated copy of your prima
 
 The standby mode for a cluster is controlled with the `spec.standby.enabled` option plus the `spec.standby.repoName` and/or `spec.standby.host` and `spec.standby.port` options in the Custom Resource. What options to specify depends on the standby cluster type.
 
-Read more about the supported types of standby clusters and their setup in the [Deploy a standby cluster for Disaster Recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.html) documentation.
+Read more about the supported types of standby clusters and their setup in the [Deploy a standby cluster for Disaster Recovery](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby.md) documentation.

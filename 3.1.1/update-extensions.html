@@ -4,7 +4,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation">
+        <meta name="description" content="Percona Operator for PostgreSQL 3.0, a Kubernetes operator that deploys and manages Percona Distribution for PostgreSQL clusters, with guides for installation, configuration, backups, upgrades and monitoring">
       
       
         <meta name="author" content="Percona LLC">
@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-extensions.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-extensions.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-extensions.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6906,13 +6906,13 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <ol>
 <li>
 <p>Find the primary instance of your PostgreSQL cluster. You can do this using Kubernetes Labels as follows (replace the <code>&lt;namespace&gt;</code> placeholder with your value):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1<span class="w"> </span><span class="se">\ </span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-l<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1<span class="w"> </span><span class="se">\ </span>
 <span class="w">    </span>-L<span class="w"> </span>postgres-operator.crunchydata.com/instance<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-L<span class="w"> </span>postgres-operator.crunchydata.com/role<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>instance1
 </code></pre></div>
 <details class="example" open="open">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>cluster1-instance1-bmdp-0             4/4     Running   0          2m23s   cluster1-instance1-bmdp   replica
+<div class="language-text no-copy highlight"><pre><span></span><code>cluster1-instance1-bmdp-0             4/4     Running   0          2m23s   cluster1-instance1-bmdp   replica
 cluster1-instance1-fm7w-0             4/4     Running   0          2m22s   cluster1-instance1-fm7w   replica
 <span class="hll">cluster1-instance1-ttm9-0             4/4     Running   0          2m22s   cluster1-instance1-ttm9   master
 </span></code></pre></div>
@@ -6921,19 +6921,19 @@ cluster1-instance1-fm7w-0             4/4     Running   0          2m22s   clust
 </li>
 <li>
 <p>Log in to a primary instance (<code>cluster1-instance1-ttm9-0</code> in the above example) as an administrative user:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w">  </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-ti<span class="w"> </span>cluster1-instance1-ttm9-0<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>psql<span class="w"> </span>postgres
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w">  </span>-n<span class="w"> </span>&lt;namespace&gt;<span class="w"> </span>-ti<span class="w"> </span>cluster1-instance1-ttm9-0<span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span>psql<span class="w"> </span>postgres
 </code></pre></div>
 </li>
 <li>
 <p>Execute the following SQL statement:</p>
-<div class="highlight" data-prompt="postgres=#"><pre><span></span><code><span class="n">postgres</span><span class="o">=#</span><span class="w"> </span><span class="k">alter</span><span class="w"> </span><span class="n">extension</span><span class="w"> </span><span class="n">pg_stat_monitor</span><span class="w"> </span><span class="k">update</span><span class="p">;</span>
+<div class="language-sql highlight" data-prompt="postgres=#"><pre><span></span><code><span class="n">postgres</span><span class="o">=#</span><span class="w"> </span><span class="k">alter</span><span class="w"> </span><span class="n">extension</span><span class="w"> </span><span class="n">pg_stat_monitor</span><span class="w"> </span><span class="k">update</span><span class="p">;</span>
 </code></pre></div>
 </li>
 </ol>
 <h2 id="upgrade-postgis-extension">Upgrade PostGIS extension<a data-markdown-ignore class="headerlink" href="#upgrade-postgis-extension" title="Permanent link">¶</a></h2>
 <p>When you <a href="update-db-minor.html">upgrade your database</a> to a new version, this process does <strong>not</strong> automatically update the PostGIS extension inside PostgreSQL. You need to manually update the PostGIS extension in every database where it is enabled.</p>
 <p>To do this, connect to PostgreSQL as a user with <code>SUPERUSER</code> privileges. You can use <a href="postgis.html#enable-postgis-extension">the same user you used to enable the PostGIS extension</a>. Then, execute the following SQL command for each relevant database:</p>
-<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">PostGIS_Extensions_Upgrade</span><span class="p">();</span>
+<div class="language-sql highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">PostGIS_Extensions_Upgrade</span><span class="p">();</span>
 </code></pre></div>
 <h2 id="upgrade-custom-postgresql-extensions">Upgrade custom PostgreSQL extensions<a data-markdown-ignore class="headerlink" href="#upgrade-custom-postgresql-extensions" title="Permanent link">¶</a></h2>
 <p>If you have installed <a href="custom-extensions.html#add-custom-extensions">custom PostgreSQL extensions</a>, you need to build and package each custom extension for the new PostgreSQL major version. During the upgrade, the Operator will install extensions into the upgrade container. </p>

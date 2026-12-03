@@ -12,9 +12,9 @@ This document provides instructions how to change the primary instance manually.
 
 For the following steps, we assume that you have the PostgreSQL cluster up and running. The cluster name is `cluster1`.
 
-1. Check the information about the [cluster instances](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#operator-instances-section). Cluster instances are defined in the `spec.instances` Custom Resource section. By default you have one cluster instance named `instance1` with 3 PostgreSQL instances in it. You can check which cluster instances you have. Do this using Kubernetes Labels as follows (replace the `<namespace>` placeholder with your value):
+1. Check the information about the [cluster instances](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#operator-instances-section). Cluster instances are defined in the `spec.instances` Custom Resource section. By default you have one cluster instance named `instance1` with 3 PostgreSQL instances in it. You can check which cluster instances you have. Do this using Kubernetes Labels as follows (replace the `<namespace>` placeholder with your value):
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> -l postgres-operator.crunchydata.com/cluster=cluster1 \ 
        -L postgres-operator.crunchydata.com/instance \
        -L postgres-operator.crunchydata.com/role | grep instance1
@@ -22,7 +22,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
    Sample output
 
-   ```
+   ```text
    cluster1-instance1-bmdp-0             4/4     Running   0          2m23s   cluster1-instance1-bmdp   replica
    cluster1-instance1-fm7w-0             4/4     Running   0          2m22s   cluster1-instance1-fm7w   replica
    cluster1-instance1-ttm9-0             4/4     Running   0          2m22s   cluster1-instance1-ttm9   master
@@ -36,7 +36,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
    Remove the old annotation before step 2:
 
-   ```
+   ```bash
    kubectl annotate -n <namespace> pg cluster1 postgres-operator.crunchydata.com/trigger-switchover-
    ```
 
@@ -44,7 +44,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. Update the following options in the `patroni.switchover` subsection of the Custom Resource:
 
-   ```
+   ```yaml
    patroni:
      switchover:
        enabled: true
@@ -53,7 +53,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
    You can do it with `kubectl patch` command, specifying the name of the instance that you want to be the new primary. For example, let’s set the `cluster1-instance1-bmdp` as a new PostgreSQL primary:
 
-   ```
+   ```bash
    kubectl -n <namespace> patch pg cluster1 --type=merge --patch '{
      "spec": {
        "patroni": {
@@ -68,7 +68,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. Trigger the switchover by adding the annotation to your Custom Resource. The recommended way is to set the annotation with the timestamp, so you know when switchover took place. Replace the `<namespace>` placeholder with your value:
 
-   ```
+   ```bash
    kubectl annotate --overwrite -n <namespace> pg cluster1 postgres-operator.crunchydata.com/trigger-switchover="$(date)"
    ```
 
@@ -76,13 +76,13 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. Verify that the cluster was annotated (replace the `<namespace>` placeholder with your value, as usual):
 
-   ```
+   ```bash
    kubectl get pg cluster1 -o yaml -n <namespace>
    ```
 
    Sample output
 
-   ```
+   ```text
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -94,7 +94,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. Now, check instances of your cluster once again to make sure the switchover took place:
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> -l postgres-operator.crunchydata.com/cluster=cluster1 \
        -L postgres-operator.crunchydata.com/instance \
        -L postgres-operator.crunchydata.com/role | grep instance1
@@ -102,7 +102,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
    Sample output
 
-   ```
+   ```text
    cluster1-instance1-bmdp-0             4/4     Running     0          24m   cluster1-instance1-bmdp   master
    cluster1-instance1-fm7w-0             4/4     Running     0          24m   cluster1-instance1-fm7w   replica
    cluster1-instance1-ttm9-0             4/4     Running     0          23m   cluster1-instance1-ttm9   replica
@@ -110,7 +110,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. If you use pgBouncer, check its Pods. After a switchover under client traffic, a pgBouncer Pod can stay on the demoted primary. List the pgBouncer Pods and delete the one that stays on the old primary. The Deployment creates a replacement:
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> \
      -l postgres-operator.crunchydata.com/cluster=cluster1,postgres-operator.crunchydata.com/role=pgbouncer
 
@@ -119,7 +119,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. Set `patroni.switchover.enabled` Custom Resource option to `false` once the switchover is done:
 
-   ```
+   ```bash
    kubectl -n <namespace> patch pg cluster1 --type=merge --patch '{
      "spec": {
        "patroni": {
@@ -133,7 +133,7 @@ For the following steps, we assume that you have the PostgreSQL cluster up and r
 
 1. Remove the annotation, so that it doesn’t trigger a switchover the next time you enable switchover:
 
-   ```
+   ```bash
    kubectl annotate -n <namespace> pg cluster1 postgres-operator.crunchydata.com/trigger-switchover-
    ```
 

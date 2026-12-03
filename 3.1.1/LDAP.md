@@ -2,11 +2,11 @@
 
 # LDAP authentication
 
-Version added: [2.9.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN2.9.0.html)
+Version added: [2.9.0](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/Kubernetes-Operator-for-PostgreSQL-RN2.9.0.md)
 
 Authentication is the process of verifying a client identity. When a user connects to the database they must authenticate themselves against it before doing any actions or accessing any resources.
 
-By default, Percona Operator for PostgreSQL authenticates users with a database password stored in Secrets. You can simplify and centralize user management by enabling **LDAP authentication** with Percona Operator for PostgreSQL. Instead of verifying the passwords locally, your PostgreSQL cluster delegates password verification to an LDAP server. The authorization is done based on the [roles and privileges that you define for users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html#adjusting-privileges) in the Custom Resource.
+By default, Percona Operator for PostgreSQL authenticates users with a database password stored in Secrets. You can simplify and centralize user management by enabling **LDAP authentication** with Percona Operator for PostgreSQL. Instead of verifying the passwords locally, your PostgreSQL cluster delegates password verification to an LDAP server. The authorization is done based on the [roles and privileges that you define for users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md#adjusting-privileges) in the Custom Resource.
 
 Using LDAP authentication means you can:
 
@@ -35,7 +35,7 @@ You can connect to the LDAP server over an unencrypted or encrypted channel.
 
 Encryption scope
 
-LDAPS encrypts only the link between PostgreSQL and the LDAP server. To encrypt the connection between the client and PostgreSQL as well, configure [TLS for the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.html).
+LDAPS encrypts only the link between PostgreSQL and the LDAP server. To encrypt the connection between the client and PostgreSQL as well, configure [TLS for the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/TLS.md).
 
 ### Bind modes
 
@@ -56,4 +56,4 @@ To learn more, see [PostgreSQL documentation](https://www.postgresql.org/docs/cu
 
 ## Next steps
 
-[Configure LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.html)
+[Configure LDAP authentication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ldap-setup.md)

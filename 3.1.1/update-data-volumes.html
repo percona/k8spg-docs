@@ -4,7 +4,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Documentation">
+        <meta name="description" content="Percona Operator for PostgreSQL 3.0, a Kubernetes operator that deploys and manages Percona Distribution for PostgreSQL clusters, with guides for installation, configuration, backups, upgrades and monitoring">
       
       
         <meta name="author" content="Percona LLC">
@@ -124,7 +124,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-data-volumes.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-data-volumes.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-data-volumes.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6828,7 +6828,7 @@ Also, you can only reverse such migration by restoring the old cluster from the 
 <ol>
 <li>
 <p>Remove all Replicas from the cluster, keeping only primary running. It is required to assure that Volume of the primary <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">PVC <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2m6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.75.75 0 0 1-1.042-.018.75.75 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1"></path></svg></span></a> does not change. The <code>deploy/cr.yaml</code> configuration file should have it as follows:</p>
-<div class="highlight"><pre><span></span><code><span class="nn">...</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nn">...</span>
 <span class="nt">pgReplicas</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">hotStandby</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
@@ -6836,21 +6836,21 @@ Also, you can only reverse such migration by restoring the old cluster from the 
 </li>
 <li>
 <p>Apply the Custom Resource in a usual way:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
 </code></pre></div>
 </li>
 <li>
 <p>When all Replicas are gone, proceed with removing the cluster. Double check that <code>spec.keepData</code> is in place, otherwise the Operator will delete the volumes!</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1
 </code></pre></div>
 </li>
 <li>
 <p>Find PVC for the Primary and <code>pgBackRest</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>--selector<span class="o">=</span>pg-cluster<span class="o">=</span>cluster1<span class="w"> </span>-n<span class="w"> </span>pgo
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>--selector<span class="o">=</span>pg-cluster<span class="o">=</span>cluster1<span class="w"> </span>-n<span class="w"> </span>pgo
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 cluster1             Bound    pvc-940cdc23-cd4c-4f62-ac3a-dc69850042b0   1Gi        RWO            standard-rwo   57m
 cluster1-pgbr-repo   Bound    pvc-afb00490-5a45-45cb-a1cb-10af8e48bb13   1Gi        RWO            standard-rwo   57m
 </code></pre></div>
@@ -6860,7 +6860,7 @@ cluster1-pgbr-repo   Bound    pvc-afb00490-5a45-45cb-a1cb-10af8e48bb13   1Gi    
 <li>
 <p>Permissions for <code>pgBackRest</code> repo folders are managed differently in version 1 and version 2. We need to change the ownership of the <code>backrest</code> folder on the Persistent Volume to avoid errors during migration. Running a <code>chown</code> command within a container fixes this problem. 
     You can use the following manifest to execute it:</p>
-<div class="highlight"><span class="filename">chown-pod.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<div class="language-yaml highlight"><span class="filename">chown-pod.yaml</span><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pod</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chown-pod</span>
@@ -6882,7 +6882,7 @@ cluster1-pgbr-repo   Bound    pvc-afb00490-5a45-45cb-a1cb-10af8e48bb13   1Gi    
 <span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backrestrepo</span>
 </code></pre></div>
 <p>Apply it as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>chown-pod.yaml<span class="w"> </span>-n<span class="w"> </span>pgo
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>chown-pod.yaml<span class="w"> </span>-n<span class="w"> </span>pgo
 </code></pre></div>
 </li>
 </ol>
@@ -6894,11 +6894,11 @@ cluster1-pgbr-repo   Bound    pvc-afb00490-5a45-45cb-a1cb-10af8e48bb13   1Gi    
 </li>
 <li>
 <p>Run the following command to show the names of PVC belonging to the old cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>--selector<span class="o">=</span>pg-cluster<span class="o">=</span>cluster1<span class="w"> </span>-n<span class="w"> </span>pgo
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>--selector<span class="o">=</span>pg-cluster<span class="o">=</span>cluster1<span class="w"> </span>-n<span class="w"> </span>pgo
 </code></pre></div>
 <details class="example">
 <summary>Expected output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 cluster1             Bound    pvc-db9bf618-04d5-4807-948d-e32e81098575   1Gi        RWO            standard-rwo   87m
 cluster1-pgbr-repo   Bound    pvc-37d93aa9-bf02-4295-bbbc-c1f834ed6045   1Gi        RWO            standard-rwo   87m
 </code></pre></div>
@@ -6906,7 +6906,7 @@ cluster1-pgbr-repo   Bound    pvc-37d93aa9-bf02-4295-bbbc-c1f834ed6045   1Gi    
 </li>
 <li>
 <p>Now edit the Custom Resource manifest (<code>deploy/cr.yaml</code> configuration file) of the version 2.x cluster: add fields to the <code>dataSource.volumes</code> subsection, pointing to the PVCs of the version 1.x cluster:</p>
-<div class="highlight"><pre><span></span><code><span class="nn">...</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nn">...</span>
 <span class="nt">dataSource</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">volumes</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">pgDataVolume</span><span class="p">:</span>
@@ -6920,7 +6920,7 @@ cluster1-pgbr-repo   Bound    pvc-37d93aa9-bf02-4295-bbbc-c1f834ed6045   1Gi    
 <li>
 <p>Do not forget to set the proper PostgreSQL major version. It must be the same version that was used in version 1 cluster.
     You can set the version in the corresponding <code>image</code> sections and <code>postgresVersion</code>. The following example sets version 14:
-    </p><div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+    </p><div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">percona/percona-postgresql-operator:3.1.1-ppg14-postgres</span>
 <span class="w">  </span><span class="nt">postgresVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14</span>
 <span class="w">  </span><span class="nt">proxy</span><span class="p">:</span>
@@ -6933,7 +6933,7 @@ cluster1-pgbr-repo   Bound    pvc-37d93aa9-bf02-4295-bbbc-c1f834ed6045   1Gi    
 </li>
 <li>
 <p>Apply the manifest:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml
 </code></pre></div>
 </li>
 </ol>

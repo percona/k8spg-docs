@@ -9,10 +9,10 @@ Scaling can be vertical or horizontal:
 - **Vertical scaling** adds CPU, memory, or disk to existing PostgreSQL members.
 - **Horizontal scaling** adds more PostgreSQL members to the cluster.
 
-Adding members can look similar to [high availability](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html), but the goals differ. Scaling is about capacity while high availability is about surviving failures.
+Adding members can look similar to [high availability](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md), but the goals differ. Scaling is about capacity while high availability is about surviving failures.
 
-This document explains scaling. For failover, replication modes, and recommended cluster size, see [High availability](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.html).
+This document explains scaling. For failover, replication modes, and recommended cluster size, see [High availability](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ha-deploy.md).
 
 ## Next steps
 
-[Scale horizontally](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-horizontal.html) [Scale vertically](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html)
+[Scale horizontally](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-horizontal.md) [Scale vertically](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md)

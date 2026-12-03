@@ -21,7 +21,7 @@ Use this page to prepare for the upgrade and choose the right upgrade path.
 
 1. Before upgrading the Kubernetes cluster, make sure you have a tested disaster recovery plan and a fresh backup.
 
-1. Plan your Kubernetes cluster or Operator upgrades using version compatibility. Check supported Kubernetes versions in the Operator [release notes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/index.html).
+1. Plan your Kubernetes cluster or Operator upgrades using version compatibility. Check supported Kubernetes versions in the Operator [release notes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/ReleaseNotes/index.md).
 
    Note that the Operator might run on unsupported or untested Kubernetes versions, but this is risky and not recommended. The Operator may fail if deprecated API versions have been removed.
 
@@ -47,7 +47,7 @@ Use this page to prepare for the upgrade and choose the right upgrade path.
 
 1. CRD is compatible **with the newest Operator and the two previous minor versions**. If the Operator is no more than two minor versions behind the CRD, you can use it. Even so, we recommend updating both the CRD and Operator Deployment.
 
-1. You can use newer CRDs with older Operator to upgrade multiple [single-namespace Operator deployments](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html#namespace-scope) in one Kubernetes cluster, where each Operator controls a database cluster in its own namespace. In this case upgrading Operator deployments will look as follows:
+1. You can use newer CRDs with older Operator to upgrade multiple [single-namespace Operator deployments](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md#namespace-scope) in one Kubernetes cluster, where each Operator controls a database cluster in its own namespace. In this case upgrading Operator deployments will look as follows:
 
    - upgrade the CRD (not 3 minor versions far from the oldest Operator installation in the Kubernetes cluster) first
    - upgrade the Operators in each namespace incrementally to the nearest minor version (e.g. first 2.4.0 to 2.5.1, then 2.5.1 to 2.6.0)
@@ -89,11 +89,11 @@ If no legacy CRDs exist, the Operator creates resources with the new API group f
 
 Choose the upgrade instructions below based on how you originally deployed the Operator:
 
-| You use             | Go to                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `kubectl` manifests | [Manual upgrade](#manual-upgrade)                                                                            |
-| Helm chart          | [Upgrade via Helm](#upgrade-via-helm)                                                                        |
-| OpenShift guide     | [Upgrade on OpenShift](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-openshift.html) |
+| You use             | Go to                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `kubectl` manifests | [Manual upgrade](#manual-upgrade)                                                                          |
+| Helm chart          | [Upgrade via Helm](#upgrade-via-helm)                                                                      |
+| OpenShift guide     | [Upgrade on OpenShift](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-openshift.md) |
 
 ## Manual upgrade
 
@@ -103,31 +103,31 @@ You can upgrade the Operator and CRD as follows, considering the Operator uses `
 
    Take the latest versions of the CRD and Role-based access control manifest from the official repository on GitHub with the following commands:
 
-   ```
+   ```bash
    kubectl apply --server-side -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/crd.yaml
    kubectl apply --server-side -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/rbac.yaml -n postgres-operator
    ```
 
    Note
 
-   In case of [cluster-wide installation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.html), use `deploy/cw-rbac.yaml` instead of `deploy/rbac.yaml`.
+   In case of [cluster-wide installation](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cluster-wide.md), use `deploy/cw-rbac.yaml` instead of `deploy/rbac.yaml`.
 
-1. Update the Percona Operator for PostgreSQL Deployment in Kubernetes by changing the container image of the Operator Pod to the latest version. Find the image name for the current Operator release [in the list of certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.html). Use the following command to update the Operator to the `3.1.1` version:
+1. Update the Percona Operator for PostgreSQL Deployment in Kubernetes by changing the container image of the Operator Pod to the latest version. Find the image name for the current Operator release [in the list of certified images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images.md). Use the following command to update the Operator to the `3.1.1` version:
 
-   ```
+   ```bash
    kubectl -n postgres-operator patch deployment percona-postgresql-operator \
    -p'{"spec":{"template":{"spec":{"containers":[{"name":"operator","image":"docker.io/percona/percona-postgresql-operator:3.1.1"}]}}}}'
    ```
 
 1. The deployment rollout starts automatically after the patch. Track it with:
 
-   ```
+   ```bash
    kubectl rollout status deployments percona-postgresql-operator -n postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    deployment "percona-postgresql-operator" successfully rolled out
    ```
 
@@ -135,13 +135,13 @@ You can upgrade the Operator and CRD as follows, considering the Operator uses `
 
 ## Upgrade via Helm
 
-If you have [installed the Operator using Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.html), you can upgrade the Operator deployment with the `helm upgrade` command.
+If you have [installed the Operator using Helm](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/helm.md), you can upgrade the Operator deployment with the `helm upgrade` command.
 
-The `helm upgrade` command updates only the Operator deployment. The [update flow for the database management system (Percona Distribution for PostgreSQL)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-database.html) is the same for all installation methods, whether it was installed via Helm or `kubectl`.
+The `helm upgrade` command updates only the Operator deployment. The [update flow for the database management system (Percona Distribution for PostgreSQL)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-database.md) is the same for all installation methods, whether it was installed via Helm or `kubectl`.
 
 1. You must have the compatible version of the Custom Resource Definition (CRD) in all namespaces that the Operator manages. Starting with version 2.7.0, you can check it using the following command:
 
-   ```
+   ```bash
    kubectl get crd perconapgclusters.pgv2.percona.com --show-labels
    ```
 
@@ -149,7 +149,7 @@ The `helm upgrade` command updates only the Operator deployment. The [update flo
 
    Refer to the [compatibility between CRD and the Operator](#upgrading-the-operator-and-crd) and how you can update the CRD if it is too old. Use the following command and replace the version to the required one until you are safe to update to the latest CRD version.
 
-   ```
+   ```bash
    kubectl apply --server-side --force-conflicts -f https://raw.githubusercontent.com/percona/percona-postgresql-operator/v3.1.1/deploy/crd.yaml
    ```
 
@@ -161,7 +161,7 @@ The `helm upgrade` command updates only the Operator deployment. The [update flo
 
    To upgrade the Operator installed with default parameters, use the following command:
 
-   ```
+   ```bash
    helm upgrade my-operator percona/pg-operator --version 3.1.1
    ```
 
@@ -173,13 +173,13 @@ The `helm upgrade` command updates only the Operator deployment. The [update flo
 
    1. Get the list of used options in YAML format :
 
-      ```
+      ```bash
       helm get values my-operator -a > my-values.yaml
       ```
 
    1. Pass these options to the upgrade command as follows:
 
-      ```
+      ```bash
       helm upgrade my-operator percona/pg-operator --version 3.1.1 -f my-values.yaml
       ```
 
@@ -193,7 +193,7 @@ After the upgrade is complete, you can delete the legacy CRDs with the API group
 
 1. Check if there are clusters that haven’t been migrated to use the new API group CRDs. The following command finds all `PerconaPGCluster` objects whose `APIGroupMigration` condition is missing or `False`, and prints their namespace, name, and condition status:
 
-   ```
+   ```bash
    kubectl get pg -A -o json | jq -r '
      .items[]
      | (
@@ -208,7 +208,7 @@ After the upgrade is complete, you can delete the legacy CRDs with the API group
 
 1. Patch each `PostgresCluster` object and remove the `postgres-operator.crunchydata.com/finalizer` finalizer. This ensures the CRDs can be deleted. Replace the `<cluster-name>` and `<namespace>` placeholders with your values in the following command:
 
-   ```
+   ```bash
    kubectl patch postgresclusters.postgres-operator.crunchydata.com <cluster-name> \
      -n <namespace> \
      --type=json \
@@ -217,7 +217,7 @@ After the upgrade is complete, you can delete the legacy CRDs with the API group
 
 1. Delete the CRDs with the API group `postgres-operator.crunchydata.com`.
 
-   ```
+   ```bash
    kubectl delete crd \
    crunchybridgeclusters.postgres-operator.crunchydata.com \
    pgadmins.postgres-operator.crunchydata.com \
@@ -229,4 +229,4 @@ After the upgrade is complete, you can delete the legacy CRDs with the API group
 
 ## Next steps
 
-[Upgrade the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-database.html)
+[Upgrade the database](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-database.md)

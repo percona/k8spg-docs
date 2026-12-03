@@ -12,8 +12,8 @@ The Percona Operator for PostgreSQL makes it straightforward to deploy and manag
 
 You can use the Percona Operator for PostgreSQL to set up several types of standby clusters, each suited to different recovery strategies:
 
-1. A repo-based standby that recovers WAL files from a `pgBackRest` repo stored in external storage. For this setup, you reference the `pgBackRest` repo name and the cloud-based backup configuration that matches the one from the primary site. Refer to the [Standby cluster deployment based on pgBackRest](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-backup.html) tutorial for the setup steps.
-1. A streaming standby receives WAL files by connecting to the primary over the network. The primary site must be accessible over the network and allow secure authentication with TLS. The standby cluster must securely authenticate to the primary. For this reason, the custom TLS certificates of both sites must be signed by the same certificate authority (CA). For the setup, you provide the host and port of the primary cluster and the certificates. Learn more about the setup in the [Standby cluster deployment based on streaming replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.html) tutorial.
+1. A repo-based standby that recovers WAL files from a `pgBackRest` repo stored in external storage. For this setup, you reference the `pgBackRest` repo name and the cloud-based backup configuration that matches the one from the primary site. Refer to the [Standby cluster deployment based on pgBackRest](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-backup.md) tutorial for the setup steps.
+1. A streaming standby receives WAL files by connecting to the primary over the network. The primary site must be accessible over the network and allow secure authentication with TLS. The standby cluster must securely authenticate to the primary. For this reason, the custom TLS certificates of both sites must be signed by the same certificate authority (CA). For the setup, you provide the host and port of the primary cluster and the certificates. Learn more about the setup in the [Standby cluster deployment based on streaming replication](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/standby-streaming.md) tutorial.
 1. Streaming standby with external repository is the combination of two previous types and is configured with the options from both types. In this setup, the standby cluster streams WAL records from the primary. If the streaming replication falls behind, the cluster recovers WAL from the backup repo.
 
 While a standby cluster is read-only, its pgBouncer can’t log in to PostgreSQL, so applications can’t connect through it. Connect to the database Service of the standby directly instead. In a repo-based standby, pgBouncer starts working after you promote the cluster.
@@ -26,9 +26,9 @@ A repo-based standby receives WAL only through the pgBackRest repository. Postgr
 
 A standby that also streams loses only what had not yet streamed, usually seconds.
 
-To shorten the window for a repo-based standby, lower `archive_timeout` on the Main site. The Operator lets you override it under `patroni.dynamicConfiguration.postgresql.parameters`. See [PostgreSQL parameters that can be overridden](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.html#postgresql-parameters-that-can-be-overridden).
+To shorten the window for a repo-based standby, lower `archive_timeout` on the Main site. The Operator lets you override it under `patroni.dynamicConfiguration.postgresql.parameters`. See [PostgreSQL parameters that can be overridden](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/immutable-options.md#postgresql-parameters-that-can-be-overridden).
 
-```
+```yaml
 spec:
   patroni:
     dynamicConfiguration:
@@ -43,7 +43,7 @@ The change applies without restarting the database Pods. A lower value creates m
 
 If your primary cluster has a large volume of WAL files, the standby cluster may not be able to apply them quickly enough. This may cause the standby to fall behind. This lag can result in replication issues and temporarily leave some data unavailable on the standby cluster.
 
-You can enable replication lag detection for any standby type by setting the [`standby.maxAcceptableLag`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.html#standbymaxacceptablelag) option in the Custom Resource.
+You can enable replication lag detection for any standby type by setting the [`standby.maxAcceptableLag`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/operator.md#standbymaxacceptablelag) option in the Custom Resource.
 
 ### How replication lag is detected and handled
 
@@ -59,13 +59,13 @@ When the WAL lag exceeds the value you specified in the `standby.maxAcceptableLa
 
 - The primary pod in the standby cluster is marked as `Unready`
 - The cluster goes into the `initializing` state
-- The `StandbyLagging` condition is set in the cluster status. You can check the conditions with the `kubectl describe pg <cluster-name> -n <namespace>` command. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.html#conditions) for the full list of conditions.
+- The `StandbyLagging` condition is set in the cluster status. You can check the conditions with the `kubectl describe pg <cluster-name> -n <namespace>` command. See [Custom resource statuses](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/cr-statuses.md#conditions) for the full list of conditions.
 
 ### Monitor lag in the cluster status
 
 When lag detection is enabled, the cluster status includes a `standby` section that shows the current lag and when it was last computed. Use `kubectl get pg <cluster-name> -n <namespace> -o yaml` and look at `status.standby`:
 
-```
+```yaml
 status:
   standby:
     lagBytes: 2343212
@@ -86,7 +86,7 @@ For WAL lag detection to work in this standby type, the Operator must find the M
 
 If the Operator can’t find the Main site, for example when it runs in another Kubernetes cluster, the `StandbyLagging` condition is `Unknown` with the reason `MainSiteNotFound`, and no lag limit is enforced. The standby stays ready. To check the condition, run:
 
-```
+```bash
 kubectl get pg <cluster-name> -n <namespace> \
   -o jsonpath='{.status.conditions[?(@.type=="StandbyLagging")]}'
 ```

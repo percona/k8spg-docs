@@ -10,14 +10,14 @@ You can deploy and manage PostGIS-enabled PostgreSQL starting from the Operator 
 
 1. Clone the `percona-postgresql-operator` repository because you will need to modify the cluster’s Custom Resource. Specify your desired version for the `-b` flag:
 
-   ```
+   ```bash
    git clone -b v3.1.1 https://github.com/percona/percona-postgresql-operator
    cd percona-postgresql-operator
    ```
 
 1. Create the namespace where the Operator and the cluster will run. Export it as an environment variable. Replace the `<namespace>` placeholder with your value:
 
-   ```
+   ```bash
    kubectl create namespace <namespace>
    export NAMESPACE=<namespace>
    ```
@@ -26,7 +26,7 @@ You can deploy and manage PostGIS-enabled PostgreSQL starting from the Operator 
 
 Create the Custom Resource Definition, role-based access control (RBAC) and the Operator deployment. To do that in one go, apply the `deploy/bundle.yaml` manifest:
 
-```
+```bash
 kubectl apply --server-side -f deploy/bundle.yaml -n $NAMESPACE
 ```
 
@@ -34,7 +34,7 @@ kubectl apply --server-side -f deploy/bundle.yaml -n $NAMESPACE
 
 1. Modify the `deploy/cr.yaml` configuration file. Specify the image for PostGIS in the `spec.image` option. Use `docker.io/percona/percona-distribution-postgresql-with-postgis:18.7.1-2` instead of `docker.io/percona/percona-distribution-postgresql:18.7.1-2`
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -47,13 +47,13 @@ kubectl apply --server-side -f deploy/bundle.yaml -n $NAMESPACE
 
 1. Create a cluster with the following command:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
 1. The creation process may take some time. Check the cluster status with the following command:
 
-   ```
+   ```bash
    kubectl get pg -n $NAMESPACE
    ```
 
@@ -61,7 +61,7 @@ kubectl apply --server-side -f deploy/bundle.yaml -n $NAMESPACE
 
    Expected output
 
-   ```
+   ```text
    NAME       ENDPOINT                         STATUS   POSTGRES   PGBOUNCER   AGE
    cluster1   cluster1-pgbouncer.default.svc   ready    3          3           30m
    ```
@@ -81,51 +81,51 @@ By default, superusers cannot connect to PostgreSQL via `pgBouncer` due to secur
 - Update the `pgBouncer` configuration to allow superuser access (not recommended for general security reasons), or
 - Connect to PostgreSQL primary Pod using the `<cluster-name>-primary` Kubernetes Service bypassing `pgBouncer`.
 
-For details on managing users, roles, and configuring `pgBouncer` access, refer to the [Application and system users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.html) documentation.
+For details on managing users, roles, and configuring `pgBouncer` access, refer to the [Application and system users](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/users.md) documentation.
 
 ### Option 1. Connect to the primary Pod
 
 1. Find the primary Pod:
 
-   ```
+   ```bash
    kubectl get pods -n $NAMESPACE -l postgres-operator.crunchydata.com/role=primary
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME                        READY   STATUS    RESTARTS   AGE
    cluster1-instance1-ccsr-0   4/4     Running   0          14m
    ```
 
 1. Exec into the primary Pod and establish the `psql` session:
 
-   ```
+   ```bash
    kubectl -n $NAMESPACE exec -it <primary-pod-name> -- psql
    ```
 
 1. For example, you can create the new database named `mygisdata` as follows:
 
-   ```
+   ```sql
    CREATE database mygisdata;
    ```
 
 1. Connect to this database and create a schema to separate your spacial data.
 
-   ```
+   ```sql
    \c mygisdata;
    CREATE SCHEMA gis;
    ```
 
 1. Enable the `postgis` extension for this database. Make sure you are connected to the database you created earlier and run the following command:
 
-   ```
+   ```sql
    CREATE EXTENSION postgis;
    ```
 
 1. Check that the extension is enabled:
 
-   ```
+   ```sql
    SELECT postgis_full_version();
    ```
 
@@ -133,7 +133,7 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
    Expected output
 
-   ```
+   ```sql
    postgis_full_version
    -----------------------------------------------------------------------------------------------------------------------------------------------------------------
    POSTGIS="3.5.5 0" [EXTENSION] PGSQL="170" GEOS="3.11.2-CAPI-1.17.2" PROJ="9.5.1 NETWORK_ENABLED=OFF
@@ -146,7 +146,7 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
 1. Grant your default user superuser privileges. The following command updates privileges for the `cluster1` user. Replace with your user name of needed:
 
-   ```
+   ```sql
    ALTER USER cluster1 WITH SUPERUSER;
    ```
 
@@ -154,7 +154,7 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
 1. Retrieve the connection string URL from a Secret. List the Secrets:
 
-   ```
+   ```bash
    kubectl get secrets -n $NAMESPACE
    ```
 
@@ -162,31 +162,31 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
 1. The `data.uri` value in the Secret contains the connection string URL to the primary service. Export it as an environment variable:
 
-   ```
+   ```bash
    URI=$(kubectl get secret `<cluster-name>-pguser-<username>` --namespace $NAMESPACE -o jsonpath='{.data.uri}' | base64 --decode) | echo $URI
    ```
 
 1. Create a Pod where you start Percona Distribution for PostgreSQL and connect to the database. The following command starts a Pod `pg-client` and connects it to the database using the connection string URL:
 
-   ```
+   ```bash
    kubectl run -i --rm --tty pg-client --image=perconalab/percona-distribution-postgresql:18.7.1-2 --restart=Never -- psql $URI
    ```
 
    Sample output
 
-   ```
+   ```sql
    cluster1=#
    ```
 
 1. When the Operator creates a user, it also creates the database and schema with the name that matches the username. You are now connected to this database. Create the `postgis` extension for it.
 
-   ```
+   ```sql
    CREATE EXTENSION postgis;
    ```
 
 1. Check that the extension is enabled:
 
-   ```
+   ```sql
    SELECT postgis_full_version();
    ```
 
@@ -194,7 +194,7 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
    Expected output
 
-   ```
+   ```sql
    postgis_full_version
    -----------------------------------------------------------------------------------------------------------------------------------------------------------------
    POSTGIS="3.5.5 0" [EXTENSION] PGSQL="170" GEOS="3.11.2-CAPI-1.17.2" PROJ="9.5.1 NETWORK_ENABLED=OFF
@@ -205,7 +205,7 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
 1. Edit the Custom Resource and add a user that you will use to manage spatial data. For example, this user is called `gis`. List the databases this user has access to and grant it superuser privileges:
 
-   ```
+   ```yaml
    spec:
      users:
        - name: gis
@@ -217,43 +217,43 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
 1. Update the cluster configuration:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n $NAMESPACE
    ```
 
 1. The Operator creates a user and a Secret object with user credentials named `<cluster-name>-pguser-<username>`. List the Secrets to verify it is created:
 
-   ```
+   ```bash
    kubectl get secrets -n $NAMESPACE
    ```
 
 1. Retrieve the connection string URI to the primary Pod from the Secret and export it as an environment variable:
 
-   ```
+   ```text
    URI=$(kubectl get secret `<cluster-name>-pguser-<username>` --namespace $NAMESPACE -o jsonpath='{.data.uri}' | base64 --decode) | echo $URI
    ```
 
 1. Create a Pod where you start Percona Distribution for PostgreSQL and use it to connect to the database. The following command starts a Pod `pg-client` and connects it to the database using the connection string URL:
 
-   ```
+   ```bash
    kubectl run -i --rm --tty pg-client --image=perconalab/percona-distribution-postgresql:18.7.1-2 --restart=Never -- psql $URI
    ```
 
    Sample output
 
-   ```
+   ```sql
    mygisdata=#
    ```
 
 1. When the Operator creates a user, it also creates the database and schema with the name that matches the username. You are now connected to this database. Create the `postgis` extension for it.
 
-   ```
+   ```sql
    CREATE EXTENSION postgis;
    ```
 
 1. Check that the extension is enabled:
 
-   ```
+   ```sql
    SELECT postgis_full_version();
    ```
 
@@ -261,7 +261,7 @@ For details on managing users, roles, and configuring `pgBouncer` access, refer 
 
    Expected output
 
-   ```
+   ```sql
    postgis_full_version
    -----------------------------------------------------------------------------------------------------------------------------------------------------------------
    POSTGIS="3.5.5 0" [EXTENSION] PGSQL="170" GEOS="3.11.2-CAPI-1.17.2" PROJ="9.5.1 NETWORK_ENABLED=OFF

@@ -2,7 +2,7 @@
 
 # 5 Monitor the database
 
-Finally, when we are [done with backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-tutorial.html), it’s time for one more step. In this section you will learn how to monitor the health of Percona Distribution for PostgreSQL with [Percona Monitoring and Management (PMM)](https://docs.percona.com/percona-monitoring-and-management/3/setting-up/client/postgresql.html) .
+Finally, when we are [done with backup](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backup-tutorial.md), it’s time for one more step. In this section you will learn how to monitor the health of Percona Distribution for PostgreSQL with [Percona Monitoring and Management (PMM)](https://docs.percona.com/percona-monitoring-and-management/3/setting-up/client/postgresql.html) .
 
 PMM is a client/server application. It includes the [PMM Server](https://docs.percona.com/percona-monitoring-and-management/3/reference/index.html#pmm-server) and the number of [PMM Clients](https://docs.percona.com/percona-monitoring-and-management/3/reference/index.html#pmm-client) running on each node with the database you wish to monitor.
 
@@ -34,7 +34,7 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
 
    Specify the service account token as the `PMM_SERVER_TOKEN` value in the secrets file:
 
-   ```
+   ```yaml
    apiVersion: v1
    kind: Secret
    metadata:
@@ -46,13 +46,13 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
 
 1. Create the Secrets object using the `deploy/secrets.yaml` file.
 
-   ```
+   ```bash
    kubectl apply -f deploy/secrets.yaml -n postgres-operator
    ```
 
    Expected output
 
-   ```
+   ```text
    secret/cluster1-pmm-secret created
    ```
 
@@ -64,7 +64,7 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
    - Specify your PMM Server hostname / an IP address for the `pmm.serverHost` option. The PMM Server IP address should be resolvable and reachable from within your cluster.
    - Specify the name of the Secret object that you created earlier
 
-   ```
+   ```yaml
      pmm:
        enabled: true
        image: percona/pmm-client:3.11.0
@@ -75,13 +75,13 @@ Now you must pass the credentials to the Operator. To do so, create a Secret obj
 
 1. Update the cluster
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n postgres-operator
    ```
 
 1. Check that corresponding Pods are not in a cycle of stopping and restarting. This cycle occurs if there are errors on the previous steps:
 
-   ```
+   ```bash
    kubectl get pods -n postgres-operator
    kubectl logs <pod_name> -c pmm-client
    ```
@@ -96,4 +96,4 @@ Let’s see how the collected data is visualized in PMM.
 
 ## Next steps
 
-[What’s next](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/what-next.html)
+[What’s next](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/what-next.md)

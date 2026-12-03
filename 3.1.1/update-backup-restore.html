@@ -124,7 +124,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-backup-restore.md"></head>
   
   
     
@@ -134,7 +134,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-backup-restore.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/update-backup-restore.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -6814,7 +6814,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li>
 <p>Create the backup on the version 1.x cluster, following the <a href="https://docs.percona.com/percona-operator-for-postgresql/1.0/backups.html#making-on-demand-backup">official guide for manual (on-demand) backups</a>.
     This involves preparing the manifest in YAML and applying it in the usual way:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/backup/backup.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/backup/backup.yaml
 </code></pre></div>
 </li>
 <li>
@@ -6823,7 +6823,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p class="admonition-title">Warning</p>
 <p>Before deleting the cluster, make sure that the <a href="https://docs.percona.com/percona-operator-for-postgresql/1.0/operator.html#spec-keepbackups">spec.keepBackups</a> Custom Resource option is set to <code>true</code>.
 When it’s set, local backups will be kept after the cluster deletion, so you can proceed with deleting your cluster as follows:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>perconapgcluster<span class="w"> </span>cluster1
 </code></pre></div>
 </div>
 </li>
@@ -6836,7 +6836,7 @@ When it’s set, local backups will be kept after the cluster deletion, so you c
     subsection in your version 2.x cluster Custom Resource to point to the backup storage system. Just follow the repository documentation instruction for
     <a href="backups-storage-s3.html">Amazon S3 or S3-compatible storage</a> or <a href="backups-storage-gcs.html">Google Cloud Storage</a>.
     For example, for GCS you can define the repository similar to the following:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgbackrest</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">repos</span><span class="p">:</span>
@@ -6851,7 +6851,7 @@ When it’s set, local backups will be kept after the cluster deletion, so you c
 </li>
 <li>
 <p>Set the repository path in the <code>backups.pgbackrest.global</code> subsection. By default it is <code>/backrestrepo/&amp;lt;clusterName&gt;-backrest-shared-repo</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">  </span><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgbackrest</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">global</span><span class="p">:</span>
@@ -6860,7 +6860,7 @@ When it’s set, local backups will be kept after the cluster deletion, so you c
 </li>
 <li>
 <p>Set the <code>spec.dataSource</code> option to create the version 2.x cluster from the specific repository:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">dataSource</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">postgresCluster</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">repoName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">repo1</span>
@@ -6869,7 +6869,7 @@ When it’s set, local backups will be kept after the cluster deletion, so you c
 </li>
 <li>
 <p>Create the version 2.x cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>cr.yaml
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>cr.yaml
 </code></pre></div>
 </li>
 </ol>

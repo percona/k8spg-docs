@@ -2,7 +2,7 @@
 
 # Percona Operator for PostgreSQL 3.1.1 (2026-12-01)
 
-[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.html)
+[Get started with the Operator](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/quickstart.md)
 
 This release includes the fixes for security vulnerabilities, among which are CVE-2026-111943, CVE-2026-114406. It also adds support for PostgreSQL 19, improves Operator behavior with PgBouncer 1.26 and provides updated images for Percona Distribution for PostgreSQL.
 
@@ -94,7 +94,7 @@ This list only includes the platforms that the Percona Operators are specificall
 
 ## PostgreSQL Community images
 
-Community images are available on UBI 9 and UBI 8. pgBouncer and pgBackRest community images are compatible with both UBI 8 and 9. See [PostgreSQL community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images-community.html).
+Community images are available on UBI 9 and UBI 8. pgBouncer and pgBackRest community images are compatible with both UBI 8 and 9. See [PostgreSQL community images](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/images-community.md).
 
 ## Percona certified images
 

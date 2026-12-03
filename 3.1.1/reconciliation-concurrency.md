@@ -24,13 +24,13 @@ The general recommendation is to set the number of concurrent workers equal to t
 
 1. Check the index of the `PGO_WORKERS` environment variable using the following command:
 
-   ```
+   ```bash
    kubectl get deployment percona-postgresql-operator -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="PGO_WORKERS")].value}'
    ```
 
    Sample output
 
-   ```
+   ```json
    [
      {
        "name": "WATCH_NAMESPACE",
@@ -73,13 +73,13 @@ The general recommendation is to set the number of concurrent workers equal to t
 
 1. List deployments to find the right one:
 
-   ```
+   ```bash
    kubectl get deployment
    ```
 
    Sample output
 
-   ```
+   ```text
    NAME                          READY   UP-TO-DATE   AVAILABLE   AGE
    cluster1-pgbouncer            3/3     3            3           3h49m
    percona-postgresql-operator   0/1     1            0           3h50m
@@ -87,7 +87,7 @@ The general recommendation is to set the number of concurrent workers equal to t
 
 1. To set a new value, run the following command to patch the deployment:
 
-   ```
+   ```bash
    kubectl patch deployment percona-postgresql-operator \
      --type='json' \
      -p='[{"op": "replace", "path": "/spec/template/spec/containers/0/env/5", "value": {"name": "PGO_WORKERS", "value": "2"}}]'
@@ -104,7 +104,7 @@ The value can be set to any number greater than 0.
 
 To verify that the change has been applied, run the following command:
 
-```
+```bash
 kubectl get deployment percona-postgresql-operator -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="PGO_WORKERS")].value}'
 ```
 

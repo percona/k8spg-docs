@@ -128,7 +128,7 @@
             body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
             body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
             body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
-        </style></head>
+        </style><link rel="alternate" type="text/markdown" href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md"></head>
   
   
     
@@ -138,7 +138,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>.</div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="agent-hint" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap">For AI agents: an index of this documentation is at <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/llms.txt" tabindex="-1">llms.txt</a>. This page as markdown: <a href="https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md" tabindex="-1">https://docs.percona.com/percona-operator-for-postgresql/3.1.1/backups-clone.md</a>.</div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -7301,7 +7301,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <li>In <code>backups.pgbackrest.repos</code>, add a backup repository that belongs to the new cluster. Give it the same name as <code>dataSource.postgresCluster.repoName</code>, and configure its storage. The new cluster restores from the source repository, then uses this repository for its own backups.</li>
 </ul>
 <p>The following example creates a cluster named <code>cluster2</code> as a clone of <code>cluster1</code> in the <code>percona-db-1</code> namespace:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster2</span>
@@ -7335,17 +7335,17 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <span class="w">                </span><span class="nt">storage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1Gi</span>
 </code></pre></div>
 <p>Deploy the new cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>percona-db-2
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>percona-db-2
 </code></pre></div>
 <p>Wait until the cluster is ready:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster2<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster2<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span>percona-db-2<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster2 condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster2 condition met
 </code></pre></div>
 </details>
 <p>If the command times out and the cluster stays in the <code>initializing</code> state, check the restore Job logs. See <a href="debug-restore.html">Troubleshoot restore failures</a>.</p>
@@ -7359,7 +7359,7 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <p>Also check <a href="https://pgbackrest.org/user-guide.html#restore/option-db-include">pgBackRest limitations for restoring specific databases</a></p>
 </div>
 <p>To restore only specific databases to a new cluster, start with <a href="#make-a-full-data-clone">the basic cluster clone configuration</a>, and add the <code>--db-include</code> flag under <code>options</code> to list the databases you want to restore. For example, to restore just the <code>app1</code> database, use:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">dataSource</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">postgresCluster</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">clusterName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster1</span>
@@ -7388,41 +7388,41 @@ box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 <h3 id="get-the-backup-settings-from-the-source-cluster">Get the backup settings from the source cluster<a data-markdown-ignore class="headerlink" href="#get-the-backup-settings-from-the-source-cluster" title="Permanent link">¶</a></h3>
 <p>The Operator doesn’t check the <code>dataSource.pgbackrest</code> values before it starts the restore. If the stanza, path, or Secret doesn’t match the source, the restore Job fails and the new cluster stays in the <code>initializing</code> state. To avoid this, read the values from the running source cluster. Do this before you delete the source cluster, and save the output.</p>
 <p>Export the namespace where your <strong>source</strong> cluster runs:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 <p class="power-number">Run these commands against the <strong>source</strong> cluster. The examples use <code>cluster1</code>:</p>
 <ol>
 <li>
 <p>Get the name of the Secret with the cloud storage credentials. Use it in <code>dataSource.pgbackrest.configuration.secret.name</code>:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pg<span class="w"> </span>cluster1<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.backups.pgbackrest.configuration[*].secret.name}'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>cluster1-pgbackrest-secrets
+<div class="language-text no-copy highlight"><pre><span></span><code>cluster1-pgbackrest-secrets
 </code></pre></div>
 </details>
 <p>The <code>configuration</code> field is a list. If the command returns several names, use the Secret that holds the credentials file for your cloud storage.</p>
 </li>
 <li>
 <p>Check that the Secret holds the credentials for the repository you restore from. List the keys in the Secret:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbackrest-secrets<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbackrest-secrets<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>...
+<div class="language-text no-copy highlight"><pre><span></span><code>...
 Data
 ====
 s3.conf:  104 bytes
 </code></pre></div>
 </details>
 <p>Decode the credentials file. For S3, the key is <code>s3.conf</code>. The output contains your access keys, so don’t share it:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbackrest-secrets<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>secret<span class="w"> </span>cluster1-pgbackrest-secrets<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.s3\.conf}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>--decode
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[global]
+<div class="language-text no-copy highlight"><pre><span></span><code>[global]
 repo2-s3-key=&lt;your-access-key&gt;
 repo2-s3-key-secret=&lt;your-secret-key&gt;
 </code></pre></div>
@@ -7431,12 +7431,12 @@ repo2-s3-key-secret=&lt;your-secret-key&gt;
 </li>
 <li>
 <p>Get the repository settings that the source cluster uses. The Operator stores the generated pgBackRest configuration in the <code>&lt;cluster-name&gt;-pgbackrest-config</code> ConfigMap:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>configmap<span class="w"> </span>cluster1-pgbackrest-config<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>configmap<span class="w"> </span>cluster1-pgbackrest-config<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.data.pgbackrest_instance\.conf}'</span>
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>[global]
+<div class="language-text no-copy highlight"><pre><span></span><code>[global]
 archive-async = y
 log-path = /pgdata/pgbackrest/log
 ...
@@ -7462,7 +7462,7 @@ log-path = /pgdata/pgbackrest/log
 </li>
 <li>
 <p>Confirm the stanza name and that the repository has backups. Run <code>pgbackrest info</code> in the <code>database</code> container of the primary Pod. Replace <code>2</code> with the number of your repository:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--selector<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 
@@ -7471,7 +7471,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>stanza: db
+<div class="language-text no-copy highlight"><pre><span></span><code>stanza: db
     status: ok
     cipher: none
 
@@ -7531,7 +7531,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </table>
 <p>Set <code>postgresVersion</code> to the PostgreSQL major version of the source cluster.</p>
 <p>The following example creates <code>cluster2</code> from backups that <code>cluster1</code> stored in the S3 storage. The source cluster may already be deleted. It uses the <code>repo2</code> values from <a href="#get-the-backup-settings-from-the-source-cluster">Get the backup settings from the source cluster</a>.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster2</span>
@@ -7578,19 +7578,19 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 </li>
 <li>
 <p>Deploy the cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;target-namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;target-namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p>Wait until the cluster is ready:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster2<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster2<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span>&lt;target-namespace&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster2 condition met
+<div class="language-text no-copy highlight"><pre><span></span><code>perconapgcluster.pgv2.percona.com/cluster2 condition met
 </code></pre></div>
 </details>
 </li>
@@ -7609,7 +7609,7 @@ kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </sp
 <li>Use a different repository number, for example <code>repo1</code>. In this case, create a new Secret with credentials for that number. You can’t reuse the source cluster’s Secret, because its credentials have the source number in their names. </li>
 </ul>
 <p>If the numbers don’t match, the restore Job fails. For example, if <code>repo.name</code> is <code>repo1</code> but the Secret contains <code>repo2-*</code> credentials, the restore Job log shows:</p>
-<div class="no-copy highlight"><pre><span></span><code>+ pgbackrest restore --stanza=db --pg1-path=/pgdata/pg18 --repo=1 --delta --link-map=pg_wal=/pgdata/pg18_wal
+<div class="language-text no-copy highlight"><pre><span></span><code>+ pgbackrest restore --stanza=db --pg1-path=/pgdata/pg18 --repo=1 --delta --link-map=pg_wal=/pgdata/pg18_wal
 P00  ERROR: [037]: restore command requires option: repo1-s3-key
 </code></pre></div>
 <h4 id="restore-with-a-different-repository-number">Restore with a different repository number<a data-markdown-ignore class="headerlink" href="#restore-with-a-different-repository-number" title="Permanent link">¶</a></h4>
@@ -7617,20 +7617,20 @@ P00  ERROR: [037]: restore command requires option: repo1-s3-key
 <ol>
 <li>
 <p>Create a file named <code>s3.conf</code> with the storage credentials. Use the number of the new repository in the option names:</p>
-<div class="highlight"><pre><span></span><code><span class="k">[global]</span>
+<div class="language-ini highlight"><pre><span></span><code><span class="k">[global]</span>
 <span class="na">repo1-s3-key</span><span class="o">=</span><span class="s">&lt;your-access-key&gt;</span>
 <span class="na">repo1-s3-key-secret</span><span class="o">=</span><span class="s">&lt;your-secret-key&gt;</span>
 </code></pre></div>
 </li>
 <li>
 <p>Create the Secret in the namespace of the new cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster2-restore-secret<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>cluster2-restore-secret<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--from-file<span class="o">=</span>s3.conf<span class="o">=</span>s3.conf<span class="w"> </span>-n<span class="w"> </span>&lt;target-namespace&gt;
 </code></pre></div>
 </li>
 <li>
 <p>In the new cluster’s Custom Resource, reference this Secret and use <code>repo1</code> in both <code>repo.name</code> and the path option. Set the path to the location of the source cluster’s <code>repo2</code> backups:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">dataSource</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgbackrest</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">stanza</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">db</span>
@@ -7654,7 +7654,7 @@ P00  ERROR: [037]: restore command requires option: repo1-s3-key
 </ol>
 <h3 id="clone-from-cloud-backup-to-local-storage">Clone from cloud, backup to local storage<a data-markdown-ignore class="headerlink" href="#clone-from-cloud-backup-to-local-storage" title="Permanent link">¶</a></h3>
 <p>You can restore from cloud storage but configure the new cluster to use a local Persistent Volume for its own backups. Replace the <code>backups.pgbackrest</code> section with a volume-based repo:</p>
-<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="w">  </span><span class="nt">backups</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">pgbackrest</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">repos</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">repo1</span>
@@ -7704,7 +7704,7 @@ P00  ERROR: [037]: restore command requires option: repo1-s3-key
 </table>
 <h3 id="prepare-the-source-cluster">Prepare the source cluster<a data-markdown-ignore class="headerlink" href="#prepare-the-source-cluster" title="Permanent link">¶</a></h3>
 <p>Export the namespace where your source cluster runs:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
+<div class="language-bash highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">NAMESPACE</span><span class="o">=</span>&lt;namespace&gt;
 </code></pre></div>
 <p class="power-number">Complete these steps on the <strong>source</strong> cluster before you create the target.</p>
 <ol>
@@ -7713,7 +7713,7 @@ P00  ERROR: [037]: restore command requires option: repo1-s3-key
 </li>
 <li>
 <p>Identify the primary Pod, its data PVC, and (if you use a local <code>pgBackRest</code> repo) the repository PVC:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--selector<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster1,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 
@@ -7726,7 +7726,7 @@ kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>Primary pod: cluster1-instance1-abcd-0
+<div class="language-text no-copy highlight"><pre><span></span><code>Primary pod: cluster1-instance1-abcd-0
 Data PVC:    cluster1-instance1-abcd-pgdata
 NAME                             STATUS   VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 cluster1-instance1-abcd-pgdata   Bound    ...      10Gi       RWO            standard-rwo   3d
@@ -7737,12 +7737,12 @@ cluster1-repo1                   Bound    ...      10Gi       RWO            sta
 </li>
 <li>
 <p>Confirm the data directory name on the volume. It is usually <code>pg&lt;major&gt;</code> (for example <code>pg18</code> for PostgreSQL 18):</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PRIMARY</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PRIMARY</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>database<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>ls<span class="w"> </span>-1<span class="w"> </span>/pgdata
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>latest_commit_timestamp.txt
+<div class="language-text no-copy highlight"><pre><span></span><code>latest_commit_timestamp.txt
 lost+found
 pg18
 pg18_wal
@@ -7754,7 +7754,7 @@ pgbackrest-spool
 </li>
 <li>
 <p>Identify the PersistentVolume your cluster’s PVC is bound to and update the PersistentVolume reclaim policy to <code>Retain</code> for every volume you plan to reuse (data, and optionally WAL and the local pgBackRest repo). Dynamically provisioned volumes often default to <code>Delete</code>, which destroys the disk when its PVC is removed.</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PGDATA_PV</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PGDATA_PVC</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PGDATA_PV</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PGDATA_PVC</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.volumeName}'</span><span class="k">)</span>
 
 kubectl<span class="w"> </span>patch<span class="w"> </span>pv<span class="w"> </span><span class="s2">"</span><span class="nv">$PGDATA_PV</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
@@ -7762,11 +7762,11 @@ kubectl<span class="w"> </span>patch<span class="w"> </span>pv<span class="w"> <
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>persistentvolume/pvc-e57276f9-359d-4ca6-81d8-5ed2114ec50b patched
+<div class="language-text no-copy highlight"><pre><span></span><code>persistentvolume/pvc-e57276f9-359d-4ca6-81d8-5ed2114ec50b patched
 </code></pre></div>
 </details>
 <p>Repeat for the repository PVC (and WAL PVC, if you use one):</p>
-<div class="highlight"><pre><span></span><code><span class="nv">REPO_PVC</span><span class="o">=</span>cluster1-repo1
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">REPO_PVC</span><span class="o">=</span>cluster1-repo1
 <span class="nv">REPO_PV</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PVC</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.spec.volumeName}'</span><span class="k">)</span>
 
@@ -7774,12 +7774,12 @@ kubectl<span class="w"> </span>patch<span class="w"> </span>pv<span class="w"> <
 <span class="w">  </span>-p<span class="w"> </span><span class="s1">'{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'</span>
 </code></pre></div>
 <p>Confirm the policy:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv<span class="w"> </span><span class="s2">"</span><span class="nv">$PGDATA_PV</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PV</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pv<span class="w"> </span><span class="s2">"</span><span class="nv">$PGDATA_PV</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$REPO_PV</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span>custom-columns<span class="o">=</span>NAME:.metadata.name,RECLAIM:.spec.persistentVolumeReclaimPolicy
 </code></pre></div>
 <details class="example">
 <summary>Sample output</summary>
-<div class="no-copy highlight"><pre><span></span><code>NAME                                       RECLAIM
+<div class="language-text no-copy highlight"><pre><span></span><code>NAME                                       RECLAIM
 pvc-e57276f9-359d-4ca6-81d8-5ed2114ec50b   Retain
 pvc-0f26234a-7a5d-4c38-bd59-ec22e731cb07   Retain
 </code></pre></div>
@@ -7790,12 +7790,12 @@ pvc-0f26234a-7a5d-4c38-bd59-ec22e731cb07   Retain
 </li>
 <li>
 <p>Delete the source cluster Custom Resource:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>perconapgcluster<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>perconapgcluster<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 <li>
 <p>Confirm the data (and repo) PVCs are still present:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>pvc<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 </ol>
@@ -7819,7 +7819,7 @@ pvc-0f26234a-7a5d-4c38-bd59-ec22e731cb07   Retain
 <li>Set the <code>dataSource.volumes</code> with the PVC names and directories you collected</li>
 </ul>
 <p>Example configuration:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
+<div class="language-yaml highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pgv2.percona.com/v2</span>
 <span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PerconaPGCluster</span>
 <span class="nt">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cluster2</span>
@@ -7868,12 +7868,12 @@ pvc-0f26234a-7a5d-4c38-bd59-ec22e731cb07   Retain
 </li>
 <li>
 <p>Deploy the new cluster:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>deploy/cr.yaml<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span>
 </code></pre></div>
 </li>
 <li>
 <p>Wait until the cluster is ready:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster2<span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code>kubectl<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>perconapgcluster/cluster2<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--for<span class="o">=</span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.state}'</span><span class="o">=</span>ready<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--timeout<span class="o">=</span>600s
@@ -7881,7 +7881,7 @@ pvc-0f26234a-7a5d-4c38-bd59-ec22e731cb07   Retain
 </li>
 <li>
 <p>Verify that PostgreSQL is writable on the primary:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
+<div class="language-bash highlight"><pre><span></span><code><span class="nv">PRIMARY</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>-n<span class="w"> </span><span class="nv">$NAMESPACE</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--selector<span class="w"> </span>postgres-operator.crunchydata.com/cluster<span class="o">=</span>cluster2,postgres-operator.crunchydata.com/role<span class="o">=</span>primary<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.items[0].metadata.name}'</span><span class="k">)</span>
 

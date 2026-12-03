@@ -22,38 +22,38 @@ Here’s what you need to do:
 
 1. Create a `sleep-forever` file in the data directory with the following command:
 
-   ```
+   ```bash
    kubectl exec cluster1-instance1-24b8-0 -- touch /pgdata/sleep-forever
    ```
 
 1. Delete the Pod:
 
-   ```
+   ```bash
    kubectl delete pod cluster1-instance1-24b8-0
    ```
 
 1. After the Pod restarts, it won’t start PostgreSQL. You can check it with the following command:
 
-   ```
+   ```bash
    kubectl logs cluster1-instance1-24b8-0 database
    ```
 
    Expected output
 
-   ```
+   ```text
    The pgdata/sleep-forever file is detected, node entered an infinite sleep
    If you want to exit from the infinite sleep, remove the pgdata/sleep-forever file
    ```
 
 1. Now you can start PostgreSQL manually:
 
-   ```
+   ```bash
    kubectl exec cluster1-instance1-24b8-0 -- pg_ctl -D /pgdata/pg17 start
    ```
 
    Expected output
 
-   ```
+   ```text
    2025-04-01 16:27:41.850 UTC [1434] LOG:  pgaudit extension initialized
    2025-04-01 16:27:42.075 UTC [1434] LOG:  redirecting log output to logging collector process
    2025-04-01 16:27:42.075 UTC [1434] HINT:  Future log output will appear in directory "log".
@@ -63,7 +63,7 @@ Here’s what you need to do:
 
 1. When you are done with the maintenance, remove the `sleep-forever` file to re-enable the liveness probe.
 
-   ```
+   ```bash
    kubectl exec cluster1-instance1-24b8-0 -- rm /pgdata/sleep-forever
    ```
 
@@ -75,7 +75,7 @@ By doing this, the Operator might interfere with your operations during the main
 
 Edit the `deploy/cr.yaml` Custom Resource manifest and set the `spec.unmanaged` option to `true`:
 
-```
+```yaml
 apiVersion: pgv2.percona.com/v2
 kind: PerconaPGCluster
 metadata:
@@ -87,7 +87,7 @@ spec:
 
 Apply the changes:
 
-```
+```bash
 kubectl apply -f deploy/cr.yaml -n <namespace>
 ```
 
@@ -103,13 +103,13 @@ The Operator creates a ConfigMap called `<cluster-name>-config` to store a Patro
 
 Here is the example command for the cluster named `cluster1`:
 
-```
+```bash
 kubectl annotate cm cluster1-config pgv2.percona.com/override-config=true
 ```
 
 Expected output
 
-```
+```text
 configmap/cluster1-config annotated
 ```
 
@@ -123,7 +123,7 @@ Before applying any changes, consult the [Patroni documentation](https://patroni
 
 It takes some time for your changes of ConfigMap to propagate to running containers. You can verify if changes are propagated by checking the mounted file in containers. For example:
 
-```
+```bash
 kubectl exec -it cluster1-instance1-24b8-0 -- cat /etc/patroni/~postgres-operator_cluster.yaml
 ```
 
@@ -135,7 +135,7 @@ Don’t forget to remove this annotation once you’ve finished. It’s not reco
 
 To remove the annotation, use the following command:
 
-```
+```bash
 kubectl annotate cm cluster1-config pgv2.percona.com/override-config-
 ```
 
@@ -143,13 +143,13 @@ kubectl annotate cm cluster1-config pgv2.percona.com/override-config-
 
 Operator creates a ConfigMap called `<pod-name>-config` to store Patroni instance configuration for each Pod. If you just edit the ConfigMap contents, the Operator will immediately rewrite and remove your changes. To override anything in these ConfigMaps and keep the changes, you need to annotate them using a special annotation:
 
-```
+```bash
 kubectl annotate cm cluster1-instance1-24b8-config pgv2.percona.com/override-config=true
 ```
 
 Expected output
 
-```
+```text
 configmap/cluster1-instance1-24b8-config annotated
 ```
 
@@ -163,7 +163,7 @@ Before applying any changes, consult the [Patroni documentation](https://patroni
 
 It takes some time for your changes of ConfigMap to propagate to running containers. You can verify if changes are propagated by checking the mounted file in containers for a Pod. For example:
 
-```
+```bash
 kubectl exec -it cluster1-instance1-24b8-0 -- cat /etc/patroni/~postgres-operator_cluster.yaml
 ```
 
@@ -171,13 +171,13 @@ Operator doesn’t apply a new configuration automatically. You must run `patron
 
 To find the cluster name, run:
 
-```
+```bash
 kubectl exec -it cluster1-instance1-24b8-0 -- patronictl list
 ```
 
 Expected output
 
-```
+```text
 Cluster: cluster1-ha (7523193408153182293) -------------------------+---------+-----------+----+-----------+
 | Member                    | Host                                    | Role    | State     | TL | Lag in MB |
 +---------------------------+-----------------------------------------+---------+-----------+----+-----------+
@@ -193,7 +193,7 @@ Don’t forget to remove this annotation once you’ve finished. It’s not reco
 
 To remove the annotation, use the following command:
 
-```
+```bash
 kubectl annotate cm cluster1-instance1-24b8-0 pgv2.percona.com/override-config-
 ```
 
@@ -201,13 +201,13 @@ kubectl annotate cm cluster1-instance1-24b8-0 pgv2.percona.com/override-config-
 
 Use the `patronictl show-config` command to print PostgreSQL parameters used in the cluster. For example:
 
-```
+```bash
 kubectl exec cluster1-instance1-24b8-0 -- patronictl show-config
 ```
 
 Expected output
 
-```
+```text
 loop_wait: 10
 postgresql:
   parameters:
@@ -245,13 +245,13 @@ Use the `patronictl edit-config` command to change any PostgreSQL parameter.
 
 For example, run the following command to change the `restore_command` parameter:
 
-```
+```bash
 kubectl exec -it cluster1-instance1-24b8-0 -- patronictl edit-config --pg restore_command=/bin/true
 ```
 
 Expected output
 
-```
+```text
 ---
 +++
 @@ -9,7 +9,7 @@
@@ -269,13 +269,13 @@ Apply these changes? [y/N]:
 
 This command changes the `shared_preload_libraries` parameter:
 
-```
+```bash
 kubectl exec -it cluster1-instance1-24b8-0 -- patronictl edit-config --pg shared_preload_libraries=""
 ```
 
 Expected output
 
-```
+```text
 ---
 +++
 @@ -11,7 +11,6 @@
@@ -298,7 +298,7 @@ If you update any object controlled by the Operator, it’ll reconcile the clust
 
 You may want to append entries to `pg_hba`. You can use the `spec.patroni.postgresl.pg_hba` field to add your rules.
 
-```
+```yaml
   patroni:
     dynamicConfiguration:
       postgresql:
@@ -309,7 +309,7 @@ You may want to append entries to `pg_hba`. You can use the `spec.patroni.postgr
 
 The order of parameters matters in `pg_hba.conf`, so consider overriding the list completely. For this, you can use the `patronictl edit-config` command:
 
-```
+```bash
 kubectl exec -it cluster1-instance1-24b8-0 -- patronictl edit-config --set postgresql.pg_hba='[
   "local all all trust",
   "reject all all all"

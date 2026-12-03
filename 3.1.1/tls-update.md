@@ -14,13 +14,13 @@ This document focuses on how to update manually generated certificates.
 
 1. First, check the necessary Secrets names (`cluster1-cluster-cert` and `cluster1-replication-cert` by default):
 
-   ```
+   ```bash
    kubectl get secrets -n <namespace>
    ```
 
    You will have the following response:
 
-   ```
+   ```text
    NAME                            TYPE     DATA   AGE
    cluster1-cluster-cert           Opaque   3      11m
    ...
@@ -30,7 +30,7 @@ This document focuses on how to update manually generated certificates.
 
    If cert-manager is installed, you can also list `Certificate` resources:
 
-   ```
+   ```bash
    kubectl get certificate -n <namespace>
    ```
 
@@ -38,13 +38,13 @@ This document focuses on how to update manually generated certificates.
 
    **Namespace-scoped Issuer (default)**
 
-   ```
+   ```bash
    kubectl get issuer -n <namespace>
    ```
 
    The response should be as follows:
 
-   ```
+   ```text
    NAME                     READY   AGE
    cluster1-ca-issuer       True    61m
    cluster1-tls-issuer      True    61m
@@ -56,9 +56,9 @@ This document focuses on how to update manually generated certificates.
 
    **ClusterIssuer**
 
-   If you configured [`tls.issuerConf.kind: ClusterIssuer`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#use-an-existing-clusterissuer), check cluster-scoped issuers:
+   If you configured [`tls.issuerConf.kind: ClusterIssuer`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#use-an-existing-clusterissuer), check cluster-scoped issuers:
 
-   ```
+   ```bash
    kubectl get clusterissuer
    ```
 
@@ -70,7 +70,7 @@ This document focuses on how to update manually generated certificates.
 
 1. Now use the following command to find out the certificates validity dates, substituting Secrets names if necessary:
 
-   ```
+   ```bash
    {
      kubectl -n <namespace> get secret/cluster1-replication-cert -o jsonpath='{.data.tls\.crt}' | base64 --decode | openssl x509 -noout -dates
      kubectl -n <namespace> get secret/cluster1-cluster-cert -o jsonpath='{.data.ca\.crt}' | base64 --decode | openssl x509 -noout -dates
@@ -79,7 +79,7 @@ This document focuses on how to update manually generated certificates.
 
    The resulting output will be self-explanatory:
 
-   ```
+   ```text
    notBefore=Jun 28 10:20:19 2023 GMT
    notAfter=Jun 27 11:20:19 2024 GMT
    notBefore=Jun 28 10:20:18 2023 GMT
@@ -102,13 +102,13 @@ Your cluster is deployed in the `postgres-operator` namespace.
 
 1. Set the context for the cluster:
 
-   ```
+   ```bash
    export NAMESPACE=postgres-operator
    ```
 
 1. Create a YAML manifest for the `cluster1-cert` Secret. Run the following command to generate a YAML manifest (adjust file paths if needed):
 
-   ```
+   ```bash
    kubectl create secret generic cluster1-cert \
       --from-file=tls.crt=server.pem \
       --from-file=tls.key=server-key.pem \
@@ -119,7 +119,7 @@ Your cluster is deployed in the `postgres-operator` namespace.
 
 1. Create a YAML manifest for the `cluster1-replication-cert` Secret. Run the following command to generate a YAML manifest (adjust file paths if needed):
 
-   ```
+   ```bash
    kubectl create secret generic cluster1-replication-cert \
       --from-file=tls.crt=replica.pem \
       --from-file=tls.key=replica-key.pem \
@@ -130,7 +130,7 @@ Your cluster is deployed in the `postgres-operator` namespace.
 
 1. Apply the manifests to update the Secrets:
 
-   ```
+   ```bash
    kubectl apply -f cluster1-cert.yaml -f cluster1-replication-cert.yaml -n "$NAMESPACE"
    ```
 
@@ -142,20 +142,20 @@ Here’s what you need to know if you wish to update a custom root CA certificat
 
 - If you change a root CA certificate, you must also change your custom TLS certificates for external and internal communications as these must be signed with the same root CA.
 - The new root CA and associated certs must be stored in new Secrets (not overwriting existing ones). This ensures rollback capability in case of misconfiguration or validation issues.
-- You must [pause the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause.html) before applying changes. This prevents the Operator from restarting or reconfiguring Pods mid-update.
+- You must [pause the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/pause.md) before applying changes. This prevents the Operator from restarting or reconfiguring Pods mid-update.
 
 To update a custom root CA certificate, do the following:
 
 1. Generate a new root CA certificate and key. For example, you have them in files named `new-ca.pem` and `new-ca-key.pem`.
 
-1. Generate all dependent certificates for external and internal communication and sign them using the new root CA certificate. Check the [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html#generate-certificates-manually) section for the steps. For example, you end up with the following certificates:
+1. Generate all dependent certificates for external and internal communication and sign them using the new root CA certificate. Check the [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md#generate-certificates-manually) section for the steps. For example, you end up with the following certificates:
 
    - `server.pem` and `server-key.pem` for external communication
    - `replication.pem` and `replication-key.pem` for internal communication
 
 1. Create a new Secret object for the new root CA certificate and define the new CA certificate and key within. Let’s name it `cluster1-ca-cert-new`.
 
-   ```
+   ```bash
    kubectl create secret generic -n postgres-operator cluster1-ca-cert-new \
      --from-file=ca.crt=new-ca.pem \
      --from-file=ca.key=new-ca-key.pem
@@ -163,14 +163,14 @@ To update a custom root CA certificate, do the following:
 
 1. Create new Secrets for external and internal communications, named `cluster1-tls` and `cluster1-replication-tls` respectively
 
-   ```
+   ```bash
    kubectl create secret generic -n postgres-operator cluster1-tls \
      --from-file=ca.crt=ca.pem \
      --from-file=tls.key=server-key.pem \
      --from-file=tls.crt=server.pem
    ```
 
-   ```
+   ```bash
    kubectl create secret generic -n postgres-operator cluster1-replication-tls \
      --from-file=ca.crt=ca.pem \
      --from-file=tls.key=replication-key.pem \
@@ -179,7 +179,7 @@ To update a custom root CA certificate, do the following:
 
 1. Pause the cluster to prevent the Operator to restart the Pods mid-update.
 
-   ```
+   ```bash
    kubectl patch pg cluster1 \
      --type merge \
      --patch '{"spec": {"pause": true}}' \
@@ -188,7 +188,7 @@ To update a custom root CA certificate, do the following:
 
 1. Specify details about new custom certificates in the `deploy/cr.yaml`. Since this is a provisioned cluster, apply the patch as follows:
 
-   ```
+   ```bash
    kubectl patch pg cluster1 \
        --type merge \
        --patch '{
@@ -221,7 +221,7 @@ To update a custom root CA certificate, do the following:
 
 1. Unpause the cluster to resume the Operator control:
 
-   ```
+   ```bash
    kubectl patch pg cluster1 \
      --type merge \
      --patch '{"spec": {"pause": false}}' \

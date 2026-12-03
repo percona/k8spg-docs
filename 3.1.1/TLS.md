@@ -30,16 +30,16 @@ You can configure TLS in these ways:
 | Manual Secrets                                                   | Full control, air-gapped or custom PKI workflows    | Manual                   |
 
 - Have the Operator generate certificates automatically during cluster creation,
-- Use the [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html) to manage certificates and their lifecycle. By default the Operator creates namespace-scoped issuers in the database namespace. Starting with Operator 3.1.0, you can also point it at a [`ClusterIssuer`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html#use-an-existing-clusterissuer) so PostgreSQL certificates are signed by your organization’s CA,
-- [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html).
+- Use the [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md) to manage certificates and their lifecycle. By default the Operator creates namespace-scoped issuers in the database namespace. Starting with Operator 3.1.0, you can also point it at a [`ClusterIssuer`](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md#use-an-existing-clusterissuer) so PostgreSQL certificates are signed by your organization’s CA,
+- [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md).
 
-You can [migrate your running cluster to cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.html) to benefit from automatic renewal and centralized management.
+You can [migrate your running cluster to cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.md) to benefit from automatic renewal and centralized management.
 
 Known limitation for Operator 2.9.0
 
-If you had **cert-manager** installed and used the Operator-generated TLS certificates, upgrading the Operator to version **2.9.0** could put the cluster in an inconsistent state: the root CA stayed on internal PKI, but leaf certificates were handed to cert-manager. See [TLS and cert-manager (Operator 2.9.0)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.html#tls-and-cert-manager) for more information.
+If you had **cert-manager** installed and used the Operator-generated TLS certificates, upgrading the Operator to version **2.9.0** could put the cluster in an inconsistent state: the root CA stayed on internal PKI, but leaf certificates were handed to cert-manager. See [TLS and cert-manager (Operator 2.9.0)](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md#tls-and-cert-manager) for more information.
 
-To fix this, either [move fully to cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.html#switch-to-use-only-the-certificates-managed-by-the-cert-manager) or [switch to custom TLS Secrets](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-from-cert-manager.html). This issue is fixed in Operator **3.0.0** and later.
+To fix this, either [move fully to cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/limitations.md#switch-to-use-only-the-certificates-managed-by-the-cert-manager) or [switch to custom TLS Secrets](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-from-cert-manager.md). This issue is fixed in Operator **3.0.0** and later.
 
 Additionally, you can *force* your database cluster to use only encrypted channels for both internal and external communications. To do this, set the `tlsOnly` Custom Resource option to `true`.
 
@@ -50,7 +50,7 @@ The Operator can generate long-term certificates and enable TLS encryption autom
 Upon cluster creation, the Operator reviews the Custom Resource configuration and chooses a TLS source in this order:
 
 - Your custom TLS certificate Secrets if you created and referenced them in the cluster spec.
-- [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html), if it is installed and no custom Secrets are specified. The Operator generates certificates and issuer and delegates certificate lifecycle management to cert-manager.
+- [cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md), if it is installed and no custom Secrets are specified. The Operator generates certificates and issuer and delegates certificate lifecycle management to cert-manager.
 - If neither condition is met, the Operator generates the necessary certificates and Secrets itself.
 
 Operator-generated certificates are not renewed automatically by cert-manager. Plan manual rotation if your security policy requires it.
@@ -63,18 +63,18 @@ Beginning with version 2.5.0, the Operator creates a dedicated root CA for each 
 
 The following sections provide guidelines how to:
 
-- [Configure TLS security with the Operator using cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.html)
-- [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html)
-- [Migrate from Operator-generated certificates to cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.html)
-- [Migrate from cert-manager to custom TLS certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-from-cert-manager.html)
-- [Trust additional CAs for PgBouncer client mTLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.html)
-- [Update certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.html)
-- [Configure the TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.html)
-- [Check TLS communication to a cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-verify-communication.html)
+- [Configure TLS security with the Operator using cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-manager.md)
+- [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md)
+- [Migrate from Operator-generated certificates to cert-manager](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-to-cert-manager.md)
+- [Migrate from cert-manager to custom TLS certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-migrate-from-cert-manager.md)
+- [Trust additional CAs for PgBouncer client mTLS](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-pgbouncer-trusted-cas.md)
+- [Update certificates](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-update.md)
+- [Configure the TLS certificate management policy](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-cert-management-policy.md)
+- [Check TLS communication to a cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-verify-communication.md)
 
 ## Keep certificates after deleting the cluster
 
-When you [delete the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/delete.html), the Operator handles SSL objects (Secrets, certificates, and issuer) as follows:
+When you [delete the cluster](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/delete.md), the Operator handles SSL objects (Secrets, certificates, and issuer) as follows:
 
 - The Operator doesn’t delete TLS Secrets, certificates, and issuer it generated by default.
 - The Operator removes the namespace-scoped cert-manager Issuers and Certificates it owns (via owner references) but keeps the Secrets.
@@ -84,4 +84,4 @@ If you want to clean up SSL objects, set the `finalizers.percona.com/delete-ssl`
 
 ## Logical replica connections
 
-A [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.html) presents the cluster TLS certificate. Prefer `sslmode=verify-ca`. Hostname verification (`sslmode=verify-full`) can fail because the certificate SANs may not include the logical replica Service DNS name (`<cluster-name>-lr-<replica-name>`). If you use custom certificates, add that name to the server certificate. See [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.html).
+A [logical replica](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/logical-replication.md) presents the cluster TLS certificate. Prefer `sslmode=verify-ca`. Hostname verification (`sslmode=verify-full`) can fail because the certificate SANs may not include the logical replica Service DNS name (`<cluster-name>-lr-<replica-name>`). If you use custom certificates, add that name to the server certificate. See [Generate certificates manually](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/tls-manual.md).

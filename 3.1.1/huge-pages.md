@@ -76,13 +76,13 @@ Run this check before either procedure, and again whenever you add nodes or chan
 
 1. List the huge pages each node can allocate:
 
-   ```
+   ```bash
    kubectl get nodes -o custom-columns='NODE:.metadata.name,HUGEPAGES_2MI:.status.allocatable.hugepages-2Mi,HUGEPAGES_1GI:.status.allocatable.hugepages-1Gi'
    ```
 
    Sample output
 
-   ```
+   ```text
    NODE     HUGEPAGES_2MI   HUGEPAGES_1GI
    node-1   0               0
    node-2   8800Mi          0
@@ -90,13 +90,13 @@ Run this check before either procedure, and again whenever you add nodes or chan
 
 1. Check how many huge pages on a node are still free. Pods that already run on the node may have taken some of them:
 
-   ```
+   ```bash
    kubectl describe node <node-name> | grep -E '^(Capacity|Allocatable):|^Allocated resources:|^  Resource +Requests|^  hugepages-'
    ```
 
    Sample output
 
-   ```
+   ```text
    Capacity:
      hugepages-1Gi:      0
      hugepages-2Mi:      8800Mi
@@ -113,13 +113,13 @@ Run this check before either procedure, and again whenever you add nodes or chan
 
    To read only the capacity and allocatable values of a node, for example in a script, run:
 
-   ```
+   ```bash
    kubectl get node <node-name> -o jsonpath='{.status.capacity}{"\n"}{.status.allocatable}{"\n"}'
    ```
 
 1. Check the pool and the default huge page size on the node itself. Note `Hugepagesize`: both procedures need it. This command starts a temporary debug Pod on the node:
 
-   ```
+   ```bash
    kubectl debug node/<node-name> -it --profile=general --image=busybox -- grep -i huge /proc/meminfo
    ```
 
@@ -129,7 +129,7 @@ Run this check before either procedure, and again whenever you add nodes or chan
 
    Sample output
 
-   ```
+   ```text
    AnonHugePages:         0 kB
    ShmemHugePages:        0 kB
    FileHugePages:         0 kB
@@ -147,13 +147,13 @@ Run this check before either procedure, and again whenever you add nodes or chan
 
 1. If you use 1 GiB pages, or the node has huge pages of more than one size, check each size. `/proc/meminfo` shows only the default size:
 
-   ```
+   ```bash
    kubectl debug node/<node-name> -it --profile=general --image=busybox -- sh -c 'for d in /sys/kernel/mm/hugepages/hugepages-*; do echo "$(basename $d): total $(cat $d/nr_hugepages), free $(cat $d/free_hugepages)"; done'
    ```
 
    Sample output
 
-   ```
+   ```text
    hugepages-1048576kB: total 0, free 0
    hugepages-2048kB: total 4400, free 4400
    ```
@@ -162,7 +162,7 @@ Run this check before either procedure, and again whenever you add nodes or chan
 
 1. Delete each debug Pod you created, using the name from its `Creating debugging pod` line. The Pods are in your current namespace:
 
-   ```
+   ```bash
    kubectl delete pod <debug-pod-name>
    ```
 
@@ -174,13 +174,13 @@ THP is a kernel setting of the worker node and applies to every Pod on it, so ch
 
 1. Check the current value on a node:
 
-   ```
+   ```bash
    kubectl debug node/<node-name> -it --profile=general --image=busybox -- cat /sys/kernel/mm/transparent_hugepage/enabled /sys/kernel/mm/transparent_hugepage/defrag
    ```
 
    Sample output
 
-   ```
+   ```text
    always [madvise] never
    always defer defer+madvise [madvise] never
    ```
@@ -203,13 +203,13 @@ Do this if other workloads run on the huge pages nodes. Huge pages reserved on a
 
 1. Add a [taint](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) to each node. The taint keeps off every new Pod that doesn’t have a matching toleration:
 
-   ```
+   ```bash
    kubectl taint nodes <node-name> dedicated=postgres:NoSchedule
    ```
 
 1. Add a label to each node. PostgreSQL Pods use it to select these nodes:
 
-   ```
+   ```bash
    kubectl label nodes <node-name> dedicated=postgres
    ```
 
@@ -227,19 +227,19 @@ On PostgreSQL 14, which doesn’t report the size, [estimate the size](#estimate
 
 1. Find the primary Pod of your cluster:
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> -l postgres-operator.crunchydata.com/cluster=<cluster-name>,postgres-operator.crunchydata.com/role=primary
    ```
 
 1. Connect to PostgreSQL in the primary Pod:
 
-   ```
+   ```bash
    kubectl exec -it <primary-pod> -c database -n <namespace> -- psql
    ```
 
 1. Read what PostgreSQL needs:
 
-   ```
+   ```sql
    SHOW shared_buffers;
    SHOW shared_memory_size;
    SHOW shared_memory_size_in_huge_pages;
@@ -251,7 +251,7 @@ On PostgreSQL 14, which doesn’t report the size, [estimate the size](#estimate
 
    Sample output
 
-   ```
+   ```text
     shared_buffers
    ----------------
     735MB
@@ -300,7 +300,7 @@ On PostgreSQL 14, which doesn’t report the size, [estimate the size](#estimate
 
 1. Edit the `deploy/cr.yaml` Custom Resource of your cluster. In each instance set, set the new `memory` request and limit and add the huge pages limit:
 
-   ```
+   ```yaml
    spec:
      instances:
        - name: instance1
@@ -323,7 +323,7 @@ On PostgreSQL 14, which doesn’t report the size, [estimate the size](#estimate
 
    If you [dedicated the nodes to PostgreSQL](#optional-dedicate-the-nodes-to-postgresql), add the toleration and node affinity to the same instance set:
 
-   ```
+   ```yaml
          tolerations:
            - key: dedicated
              operator: Equal
@@ -340,11 +340,11 @@ On PostgreSQL 14, which doesn’t report the size, [estimate the size](#estimate
                          - postgres
    ```
 
-   If the instance set already has an `affinity` section, for example with Pod anti-affinity, add `nodeAffinity` to it. See [Binding Percona Distribution for PostgreSQL components to specific nodes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.html) for more options.
+   If the instance set already has an `affinity` section, for example with Pod anti-affinity, add `nodeAffinity` to it. See [Binding Percona Distribution for PostgreSQL components to specific nodes](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/constraints.md) for more options.
 
 1. Apply the Custom Resource:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    ```
 
@@ -352,7 +352,7 @@ On PostgreSQL 14, which doesn’t report the size, [estimate the size](#estimate
 
 1. Wait until the cluster is ready:
 
-   ```
+   ```bash
    kubectl get pg <cluster-name> -n <namespace>
    kubectl get pods -n <namespace> -l postgres-operator.crunchydata.com/cluster=<cluster-name>
    ```
@@ -373,7 +373,7 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
    hp-sizing.yaml
 
-   ```
+   ```yaml
    apiVersion: pgv2.percona.com/v2
    kind: PerconaPGCluster
    metadata:
@@ -415,7 +415,7 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
 1. Deploy the temporary cluster and wait until it’s ready:
 
-   ```
+   ```bash
    kubectl apply -f hp-sizing.yaml -n <namespace>
    kubectl wait pg/hp-sizing --for=jsonpath='{.status.state}'=ready --timeout=10m -n <namespace>
    ```
@@ -424,12 +424,12 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
 1. Connect to PostgreSQL Pod and read what it needs:
 
-   ```
+   ```bash
    kubectl get pods -n <namespace> 
    kubectl exec -it <pod-name> -c database -n <namespace> -- psql
    ```
 
-   ```
+   ```sql
    SHOW shared_memory_size;
    SHOW huge_page_size;
    ```
@@ -448,13 +448,13 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
 1. Delete the temporary cluster:
 
-   ```
+   ```bash
    kubectl delete pg hp-sizing -n <namespace>
    ```
 
    Check that nothing is left:
 
-   ```
+   ```bash
    kubectl get pvc,secret -n <namespace> -l postgres-operator.crunchydata.com/cluster=hp-sizing
    ```
 
@@ -462,7 +462,7 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
 1. Configure the production cluster in the `deploy/cr.yaml` Custom Resource. Set the same image, PostgreSQL version, parameters and extensions as in `hp-sizing.yaml`, and add the huge pages request to each instance set. Size `memory` for everything except shared memory: connections, `work_mem`, maintenance operations and the other processes in the Pod.
 
-   ```
+   ```yaml
    spec:
      image: docker.io/percona/percona-distribution-postgresql:18.7.1-2
      postgresVersion: 18
@@ -497,7 +497,7 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
    If you [dedicated the nodes to PostgreSQL](#optional-dedicate-the-nodes-to-postgresql), add the toleration and node affinity to the same instance set:
 
-   ```
+   ```yaml
          tolerations:
            - key: dedicated
              operator: Equal
@@ -518,7 +518,7 @@ If you can’t run a temporary cluster, [estimate the size](#estimate-without-a-
 
 1. Deploy the production cluster and wait until it’s ready:
 
-   ```
+   ```bash
    kubectl apply -f deploy/cr.yaml -n <namespace>
    kubectl wait pg/<cluster-name> --for=jsonpath='{.status.state}'=ready --timeout=15m -n <namespace>
    ```
@@ -533,13 +533,13 @@ Run these checks at the end of both procedures, and after every change to the pa
 
 1. Connect to PostgreSQL in a database Pod:
 
-   ```
+   ```bash
    kubectl exec -it <pod-name> -c database -n <namespace> -- psql
    ```
 
 1. Check the parameter:
 
-   ```
+   ```sql
    SHOW huge_pages;
    ```
 
@@ -547,7 +547,7 @@ Run these checks at the end of both procedures, and after every change to the pa
 
 1. On PostgreSQL 17 and later, check the actual status:
 
-   ```
+   ```sql
    SHOW huge_pages_status;
    ```
 
@@ -555,7 +555,7 @@ Run these checks at the end of both procedures, and after every change to the pa
 
 1. On PostgreSQL 15 and later, compare the size PostgreSQL needs with what you requested:
 
-   ```
+   ```sql
    SHOW shared_memory_size_in_huge_pages;
    ```
 
@@ -563,7 +563,7 @@ Run these checks at the end of both procedures, and after every change to the pa
 
 1. On PostgreSQL 14 to 16, which don’t have `huge_pages_status`, check the huge pages the Pod reserved. For 2 MiB pages on a node with cgroup v2, run:
 
-   ```
+   ```bash
    kubectl exec <pod-name> -c database -n <namespace> -- cat /sys/fs/cgroup/hugetlb.2MB.rsvd.current
    ```
 
@@ -582,7 +582,7 @@ For what each value does when the request is too small, see [How huge pages work
 
 To set `on`, override the Operator default in the Custom Resource:
 
-```
+```yaml
 spec:
   patroni:
     dynamicConfiguration:
@@ -636,7 +636,7 @@ Use this method only if you can’t read the size from PostgreSQL, for example o
 
 1. Count the process slots:
 
-   ```
+   ```text
    slots = max_connections + max_worker_processes + max_wal_senders
            + max_prepared_transactions + autovacuum slots
    ```
@@ -651,7 +651,7 @@ Use this method only if you can’t read the size from PostgreSQL, for example o
 
 1. Calculate the cost of one slot in bytes:
 
-   ```
+   ```text
    slot cost = 8192 + 420 × max_locks_per_transaction + 270 × max_pred_locks_per_transaction
    ```
 
@@ -720,7 +720,7 @@ The request is `hugepages-2Mi: 8530Mi`. For this configuration, PostgreSQL 17.5 
 
 1. After you correct the request or the nodes, delete the `Pending` Pod:
 
-   ```
+   ```bash
    kubectl delete pod <pod-name> -n <namespace>
    ```
 
@@ -740,7 +740,7 @@ The request is `hugepages-2Mi: 8530Mi`. For this configuration, PostgreSQL 17.5 
 
 1. If a Pod stays in the `Init` state after the change, delete it so that it’s recreated with the new resources:
 
-   ```
+   ```bash
    kubectl delete pod <pod-name> -n <namespace>
    ```
 
@@ -775,7 +775,7 @@ The request is `hugepages-2Mi: 8530Mi`. For this configuration, PostgreSQL 17.5 
 
 **Fix:** Upgrade the container runtime on your nodes, or set `huge_pages` to `off` until you can. See [Huge pages and Postgres in containers](https://www.crunchydata.com/blog/huge-pages-and-postgres-in-containers) for details.
 
-For other issues, see [Initial troubleshooting](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug.html).
+For other issues, see [Initial troubleshooting](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/debug.md).
 
 ## Stop using huge pages
 
@@ -787,7 +787,7 @@ The Operator sets `huge_pages` to `off` and recreates the PostgreSQL Pods with t
 
 ## See also
 
-- [Changing PostgreSQL options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/options.html) to set `shared_buffers`, `max_connections` and other parameters that affect the huge pages size
-- [Vertical scaling](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.html) to change CPU and memory resources for PostgreSQL Pods
-- [Monitor the database with PMM](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.html) to track memory use, and to see which query source enables `pg_stat_monitor`
+- [Changing PostgreSQL options](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/options.md) to set `shared_buffers`, `max_connections` and other parameters that affect the huge pages size
+- [Vertical scaling](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/scaling-vertical.md) to change CPU and memory resources for PostgreSQL Pods
+- [Monitor the database with PMM](https://docs.percona.com/percona-operator-for-postgresql/3.1.1/monitoring.md) to track memory use, and to see which query source enables `pg_stat_monitor`
 - [Huge pages in the PostgreSQL documentation](https://www.postgresql.org/docs/17/kernel-resources.html#LINUX-HUGE-PAGES) for how PostgreSQL uses huge pages on Linux
