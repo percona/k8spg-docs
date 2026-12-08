@@ -1,22 +1,19 @@
 # Percona Operator for PostgreSQL documentation
 
+> [!IMPORTANT]
+> **The documentation has moved.** The sources of the Percona Operator for PostgreSQL documentation now live in the Operator repository, in the [`docs/`](https://github.com/percona/percona-postgresql-operator/tree/main/docs) directory of [percona/percona-postgresql-operator](https://github.com/percona/percona-postgresql-operator).
+>
+> This repository is archived and no longer accepts changes. Please open issues and pull requests in the Operator repository. See the [Documentation Contribution Guide](https://github.com/percona/percona-postgresql-operator/blob/main/CONTRIBUTING-documentation.md) for how to contribute.
+
 [![CC BY 4.0][cc-by-shield]][cc-by]
 
-## Introduction
+The published documentation is at [docs.percona.com/percona-operator-for-postgresql](https://docs.percona.com/percona-operator-for-postgresql/index.html).
 
-Percona Operator for PostgreSQL automates and simplifies deploying and managing open source PostgreSQL clusters on Kubernetes. 
-
-The Percona Operator for PostgreSQL code is [here](https://github.com/percona/percona-postgresql-operator).
-
-This repository contains the source files for [Percona Operator for PostgreSQL documentation](https://docs.percona.com/percona-operator-for-postgresql/index.html). The documentation is written in [Markdown markup language](https://en.wikipedia.org/wiki/Markdown) and is converted to HTML using [MkDocs](https://www.mkdocs.org/).
-
-## Contributing
-
-Percona welcomes and encourages community contributions. See the [Contribution Guide](CONTRIBUTING.md) for more information.
+This repository keeps the history of the documentation up to version 3.1.1, and the sources of the 2.x documentation in the `2.0` branch.
 
 ## License
 
-Percona Server for MongoDB documentation is licensed under a
+The Percona Operator for PostgreSQL documentation is licensed under a
 [Creative Commons Attribution 4.0 International License][cc-by].
 
 [![CC BY 4.0][cc-by-image]][cc-by]
